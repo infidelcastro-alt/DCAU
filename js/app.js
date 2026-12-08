@@ -465,13 +465,13 @@
           return;
         }
 
-        // Shuffle comic on Home
+        // Shuffle comic in Pick Your Pace
         if (e.target.closest('#shuffleComic')) {
           const { pool } = Store.nextComic();
           const others = pool.filter(i => i.id !== Store.chosenComicId);
           if (others.length) {
             Store.chosenComicId = others[Math.floor(Math.random() * others.length)].id;
-            DCAU.renderHome();
+            this.renderAll();
           }
           return;
         }

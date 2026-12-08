@@ -80,74 +80,10 @@
     const ch = CHAPTERS[Store.activeChapter];
     const [doneAll, totalAll] = Store.totals(GROUPS);
     const pctNum = totalAll ? (doneAll / totalAll) * 100 : 0;
-    const watchGroups = GROUPS.filter(g => g.kind === 'watch');
-    const readGroups = GROUPS.filter(g => g.kind === 'read');
-    const [wDone, wTot] = Store.totals(watchGroups);
-    const [rDone, rTot] = Store.totals(readGroups);
-    const wTime = Store.timeTotals(watchGroups);
-    const rTime = Store.timeTotals(readGroups);
 
-    const nw = Store.nextWatch();
-    const { item: nc, pool: comicPool } = Store.nextComic();
     const epGroup = GROUP_MAP.get('epilogue');
     const epDone = Store.done.has('epilogue-1');
     const remBeforeEp = ALL_ITEMS.filter(i => i.ch !== 4 && !Store.done.has(i.id)).length;
-
-    const watchCardHTML = nw
-      ? `<div class="continue-card">
-          <div class="continue-cover"><img src="${esc(itemCover(nw))}" alt="${esc(nw.group.title)}"></div>
-          <div class="continue-body">
-            <div class="continue-top">
-              <span class="lab">Up Next on Screen</span>
-              <span class="dur-pill">${formatDuration(nw.minutes)}</span>
-            </div>
-            <h3>${esc(nw.label)}</h3>
-            <p>${nw.label === nw.group.title ? nice(nw.group.sub) : nice(nw.group.title)}</p>
-            <div class="continue-actions">
-              <button type="button" class="primary" data-complete="${nw.id}">${ICONS.check}<span>Mark watched</span></button>
-              <button type="button" data-inspect="${nw.id}">${ICONS.edit}<span>Notes</span></button>
-            </div>
-          </div>
-        </div>`
-      : `<div class="continue-card">
-          <div class="continue-cover"><img src="${esc(epGroup.cover)}" alt="Epilogue"></div>
-          <div class="continue-body">
-            <span class="lab">${epDone ? 'Screen Journey Complete' : 'Final Curtain Ready'}</span>
-            <h3>${epDone ? 'All 313 episodes, films &amp; shorts watched!' : 'Justice League Unlimited — Epilogue'}</h3>
-            <p>${epDone ? 'Revisit your favorites and notes in My Archive.' : 'The finale awaits.'}</p>
-            <div class="continue-actions">
-              <button type="button" class="primary" data-route="${epDone ? 'archive' : 'watch'}">${epDone ? 'Open My Archive' : 'Go to Finale'}</button>
-            </div>
-          </div>
-        </div>`;
-
-    const comicCardHTML = nc
-      ? `<div class="continue-card">
-          <div class="continue-cover"><img src="${esc(itemCover(nc))}" alt="${esc(nc.label)}" onerror="this.src='${esc(nc.group.cover)}'"></div>
-          <div class="continue-body">
-            <div class="continue-top">
-              <span class="lab">Next in Comic Vault</span>
-              <span class="dur-pill">${formatDuration(nc.minutes)} read</span>
-            </div>
-            <h3>${esc(nc.label)}</h3>
-            <p>${nice(nc.group.title)}</p>
-            <div class="continue-actions">
-              <button type="button" class="primary" data-complete="${nc.id}">${ICONS.check}<span>Mark read</span></button>
-              <button type="button" id="shuffleComic" ${comicPool.length < 2 ? 'disabled' : ''} title="Pick another edition">${ICONS.shuffle}<span>Shuffle</span></button>
-              <button type="button" data-inspect="${nc.id}" title="View cover &amp; notes" aria-label="Details">${ICONS.edit}</button>
-            </div>
-          </div>
-        </div>`
-      : `<div class="continue-card">
-          <div class="continue-body">
-            <span class="lab">Comic Vault Complete</span>
-            <h3>Every issue across all 6 editions is read!</h3>
-            <p>Browse your 226 issue cover gallery anytime in the Comic Vault.</p>
-            <div class="continue-actions">
-              <button type="button" class="primary" data-route="comics">Open Comic Vault</button>
-            </div>
-          </div>
-        </div>`;
 
     const erasHTML = CHAPTERS.map((c, idx) => {
       const gs = GROUPS.filter(g => g.ch === idx);
@@ -228,46 +164,9 @@
             <p class="lab">Choose a Chapter</p>
             <h2 class="sec-title">Four Chapters, One Legacy</h2>
           </div>
-          <small>Select any era to view its episodes, films, and comic reading together</small>
+          <button type="button" class="sec-link" data-route="timeline">Pick Your Pace &amp; Stats ${ICONS.arrowRight}</button>
         </div>
         <div class="eras-grid">${erasHTML}</div>
-      </section>
-
-      <section aria-label="Continue your journey">
-        <div class="sec-head">
-          <div>
-            <p class="lab">Pick Your Pace</p>
-            <h2 class="sec-title">Continue Your Journey</h2>
-          </div>
-          <button type="button" class="sec-link" data-route="timeline">Full Timeline &amp; Stats ${ICONS.arrowRight}</button>
-        </div>
-        <div class="continue-grid">
-          ${watchCardHTML}
-          ${comicCardHTML}
-        </div>
-      </section>
-
-      <section class="kpi-strip" aria-label="Progress telemetry">
-        <button type="button" class="kpi-card is-btn" data-route="timeline">
-          <span class="kpi-label">Universe Complete</span>
-          <b class="kpi-val accent">${pctLabel(doneAll, totalAll)}</b>
-          <small>${doneAll} of ${totalAll} checkpoints</small>
-        </button>
-        <button type="button" class="kpi-card is-btn" data-route="watch">
-          <span class="kpi-label">Episodes &amp; Films</span>
-          <b class="kpi-val">${wDone}<i>/ ${wTot}</i></b>
-          <small>${formatDuration(wTime.doneMins)} watched · ${formatDuration(wTime.remMins)} left</small>
-        </button>
-        <button type="button" class="kpi-card is-btn" data-route="comics">
-          <span class="kpi-label">Comic Vault</span>
-          <b class="kpi-val">${rDone}<i>/ ${rTot}</i></b>
-          <small>${formatDuration(rTime.doneMins)} read · 226 issue covers</small>
-        </button>
-        <button type="button" class="kpi-card is-btn" data-route="archive">
-          <span class="kpi-label">My Archive</span>
-          <b class="kpi-val">${Store.favorites.size}<i>★ fav</i></b>
-          <small>${Object.keys(Store.ratings).length} rated · ${Object.keys(Store.notes).length} notes</small>
-        </button>
       </section>
 
       <section class="finale-banner" aria-label="The Final Curtain">

@@ -4,7 +4,7 @@
   const DCAU = (global.DCAU = global.DCAU || {});
 
   DCAU.renderTimelineView = function renderTimelineView() {
-    const { Store, CHAPTERS, GROUPS, $, esc, nice, pctLabel, ringSVG, bar, formatDuration, ICONS } = DCAU;
+    const { Store, CHAPTERS, GROUPS, GROUP_MAP, $, esc, nice, pctLabel, ringSVG, bar, formatDuration, itemCover, ICONS } = DCAU;
     const root = $('view-timeline');
     if (!root) return;
 
@@ -30,7 +30,65 @@
     const avg = Store.averageRating();
 
     const nw = Store.nextWatch();
+    const { item: nc, pool: comicPool } = Store.nextComic();
+    const epGroup = GROUP_MAP.get('epilogue');
     const currentWatchGroupId = nw ? nw.groupId : (!epDone ? 'epilogue' : null);
+
+    const watchCardHTML = nw
+      ? `<div class="continue-card">
+          <div class="continue-cover"><img src="${esc(itemCover(nw))}" alt="${esc(nw.group.title)}"></div>
+          <div class="continue-body">
+            <div class="continue-top">
+              <span class="lab">Up Next on Screen</span>
+              <span class="dur-pill">${formatDuration(nw.minutes)}</span>
+            </div>
+            <h3>${esc(nw.label)}</h3>
+            <p>${nw.label === nw.group.title ? nice(nw.group.sub) : nice(nw.group.title)}</p>
+            <div class="continue-actions">
+              <button type="button" class="primary" data-complete="${nw.id}">${ICONS.check}<span>Mark watched</span></button>
+              <button type="button" data-inspect="${nw.id}">${ICONS.edit}<span>Notes</span></button>
+            </div>
+          </div>
+        </div>`
+      : `<div class="continue-card">
+          <div class="continue-cover"><img src="${esc(epGroup.cover)}" alt="Epilogue"></div>
+          <div class="continue-body">
+            <span class="lab">${epDone ? 'Screen Journey Complete' : 'Final Curtain Ready'}</span>
+            <h3>${epDone ? 'All 313 episodes, films &amp; shorts watched!' : 'Justice League Unlimited — Epilogue'}</h3>
+            <p>${epDone ? 'Revisit your favorites and notes in My Archive.' : 'The finale awaits.'}</p>
+            <div class="continue-actions">
+              <button type="button" class="primary" data-route="${epDone ? 'archive' : 'watch'}">${epDone ? 'Open My Archive' : 'Go to Finale'}</button>
+            </div>
+          </div>
+        </div>`;
+
+    const comicCardHTML = nc
+      ? `<div class="continue-card">
+          <div class="continue-cover"><img src="${esc(itemCover(nc))}" alt="${esc(nc.label)}" onerror="this.src='${esc(nc.group.cover)}'"></div>
+          <div class="continue-body">
+            <div class="continue-top">
+              <span class="lab">Next in Comic Vault</span>
+              <span class="dur-pill">${formatDuration(nc.minutes)} read</span>
+            </div>
+            <h3>${esc(nc.label)}</h3>
+            <p>${nice(nc.group.title)}</p>
+            <div class="continue-actions">
+              <button type="button" class="primary" data-complete="${nc.id}">${ICONS.check}<span>Mark read</span></button>
+              <button type="button" id="shuffleComic" ${comicPool.length < 2 ? 'disabled' : ''} title="Pick another edition">${ICONS.shuffle}<span>Shuffle</span></button>
+              <button type="button" data-inspect="${nc.id}" title="View cover &amp; notes" aria-label="Details">${ICONS.edit}</button>
+            </div>
+          </div>
+        </div>`
+      : `<div class="continue-card">
+          <div class="continue-body">
+            <span class="lab">Comic Vault Complete</span>
+            <h3>Every issue across all 6 editions is read!</h3>
+            <p>Browse your 226 issue cover gallery anytime in the Comic Vault.</p>
+            <div class="continue-actions">
+              <button type="button" class="primary" data-route="comics">Open Comic Vault</button>
+            </div>
+          </div>
+        </div>`;
 
     const chapterCardsHTML = CHAPTERS.map((c, idx) => {
       const gs = GROUPS.filter(g => g.ch === idx);
@@ -160,6 +218,19 @@
             <div class="curate-stat"><b>${avg ? avg.toFixed(1) + '★' : '—'}</b><span>Avg Rating</span></div>
             <div class="curate-stat"><b>${notesCount}</b><span>Notes</span></div>
           </div>
+        </div>
+      </section>
+
+      <section aria-label="Pick your pace">
+        <div class="sec-head">
+          <div>
+            <p class="lab">Pick Your Pace</p>
+            <h2 class="sec-title">Continue Your Journey</h2>
+          </div>
+        </div>
+        <div class="continue-grid">
+          ${watchCardHTML}
+          ${comicCardHTML}
         </div>
       </section>
 
