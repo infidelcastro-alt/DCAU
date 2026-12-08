@@ -237,8 +237,8 @@ kbd, .kbd {
 
 .rail-brand-copy strong {
   display: block;
-  font: 400 17px / 1.12 var(--display);
-  letter-spacing: 0.055em;
+  font: 700 17.5px / 1.08 var(--deco-sub);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text);
 }

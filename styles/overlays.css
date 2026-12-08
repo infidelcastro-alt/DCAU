@@ -72,8 +72,8 @@
 
 .drawer-meta { flex: 1; display: grid; gap: 6px; }
 .drawer-meta h2 {
-  font: 400 25px / 1.12 var(--display);
-  letter-spacing: 0.04em;
+  font: 400 34px / 1.02 var(--display);
+  letter-spacing: 0.045em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -341,7 +341,7 @@
   display: grid;
   gap: 14px;
 }
-.ask-title { font: 400 21px / 1.12 var(--display); letter-spacing: 0.045em; text-transform: uppercase; }
+.ask-title { font: 400 28px / 1.04 var(--display); letter-spacing: 0.05em; text-transform: uppercase; }
 .ask-body { font-size: 14.5px; line-height: 1.55; color: var(--muted); }
 .shortcut-table { display: grid; gap: 8px; margin-top: 4px; }
 .shortcut-row {
@@ -427,8 +427,8 @@
     background: transparent;
     padding: 0;
     gap: 10px;
-    font: 400 15px / 1.1 var(--display);
-    letter-spacing: 0.055em;
+    font: 700 16px / 1.05 var(--deco-sub);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .mob-brand .dc-logo-wrap { width: 36px; height: 36px; }
