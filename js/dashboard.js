@@ -40,7 +40,7 @@
       const chTime = Store.timeTotals(gs);
       const pct = b ? (a / b) * 100 : 0;
 
-      return `<button type="button" class="ch-ring-card" data-open-watch-era="${idx}" style="--c:${c.theme.accent}">
+      return `<button type="button" class="ch-ring-card" data-open-chapter="${idx}" style="--c:${c.theme.accent}">
         <div class="ch-ring-top">
           <div class="ch-ring-title">
             <span class="lab" style="color:${c.theme.accent}">Chapter ${c.tag}</span>

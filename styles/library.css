@@ -1,6 +1,119 @@
 /* Episodes Screening Room & Visual Comic Vault Cover Gallery */
 
 /* Page Header & Controls */
+.chapter-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chapter-hub-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 26px;
+  border-radius: var(--radius-xl);
+  border: 1px solid color-mix(in oklab, var(--c, var(--accent)) 40%, var(--line));
+  background:
+    radial-gradient(65% 130% at 100% 0%, color-mix(in oklab, var(--c, var(--accent)) 22%, transparent) 0%, transparent 70%),
+    linear-gradient(125deg, var(--panel-2) 0%, var(--bg-deep) 100%);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.chapter-hub-poster {
+  width: 108px;
+  aspect-ratio: 2 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  flex: none;
+  background: #06070a;
+  box-shadow: var(--shadow-cover);
+}
+.chapter-hub-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.chapter-hub-poster img.worldsfinest { object-position: 28% 50%; }
+
+.chapter-hub-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.chapter-hub-copy h1 {
+  font: 800 clamp(40px, 4.8vw, 68px) / 0.88 var(--display);
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+}
+.chapter-hub-copy > p {
+  color: var(--text-soft);
+  font-size: 15px;
+  max-width: 58ch;
+}
+.chapter-hub-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.chapter-hub-ring {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.chapter-hub-ring-label {
+  position: absolute;
+  text-align: center;
+}
+.chapter-hub-ring-label strong {
+  display: block;
+  font: 800 24px / 1 var(--display);
+  color: var(--c, var(--accent));
+  font-variant-numeric: tabular-nums;
+}
+.chapter-hub-ring-label span {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chapter-section-divider {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.chapter-section-divider h2 {
+  font: 800 clamp(26px, 2.8vw, 36px) / 0.96 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.chapter-section-divider small {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .chapter-hub-hero { flex-wrap: wrap; padding: 18px; gap: 16px; }
+  .chapter-hub-poster { width: 76px; }
+  .chapter-hub-ring { display: none; }
+}
+
 .page-head {
   display: flex;
   align-items: flex-end;

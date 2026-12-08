@@ -3,7 +3,7 @@
   'use strict';
   const DCAU = (global.DCAU = global.DCAU || {});
 
-  const ROUTES = ['home', 'watch', 'comics', 'timeline', 'archive'];
+  const ROUTES = ['home', 'chapter', 'watch', 'comics', 'timeline', 'archive'];
 
   const SYNC_TEXT = {
     local: 'Saved automatically in this browser. Export a JSON backup anytime to move across devices.',
@@ -36,6 +36,7 @@
       }
 
       if (Store.route === 'home') DCAU.renderHome();
+      else if (Store.route === 'chapter') DCAU.renderChapterView();
       else if (Store.route === 'watch') DCAU.renderWatchView();
       else if (Store.route === 'comics') DCAU.renderComicsView();
       else if (Store.route === 'timeline') DCAU.renderTimelineView();
@@ -315,6 +316,36 @@
           return;
         }
 
+        // Open unified Chapter Hub (Watch + Comics for that chapter)
+        const openCh = e.target.closest('[data-open-chapter]');
+        if (openCh) {
+          const idx = Number(openCh.dataset.openChapter);
+          Store.activeChapter = idx;
+          Store.chapterTab = 'all';
+          Store.chapterFilter = 'all';
+          Store.chapterSearch = '';
+          const firstUnf = GROUPS.find(g => g.ch === idx && g.kind === 'watch' && Store.groupDoneCount(g) < g.items.length)
+            || GROUPS.find(g => g.ch === idx && g.kind === 'watch');
+          if (firstUnf) Store.openWatchGroups.add(firstUnf.id);
+          Store.save();
+          this.navigate('chapter');
+          return;
+        }
+
+        const chTab = e.target.closest('[data-chapter-tab]');
+        if (chTab) {
+          Store.chapterTab = chTab.dataset.chapterTab;
+          DCAU.renderChapterView();
+          return;
+        }
+
+        const chFilt = e.target.closest('[data-chapter-filter]');
+        if (chFilt) {
+          Store.chapterFilter = chFilt.dataset.chapterFilter;
+          DCAU.renderChapterView();
+          return;
+        }
+
         // Select Era (shifts theme; in Watch view also filters to that era)
         const eraBtn = e.target.closest('[data-select-era]');
         if (eraBtn) {
@@ -414,7 +445,8 @@
         const cView = e.target.closest('[data-comic-view]');
         if (cView) {
           Store.comicView = cView.dataset.comicView;
-          DCAU.renderComicsView();
+          if (Store.route === 'chapter') DCAU.renderChapterView();
+          else DCAU.renderComicsView();
           return;
         }
 
@@ -560,8 +592,8 @@
           if (Store.drawerItemId) { DCAU.closeDrawer(); return; }
         }
 
-        // Keyboard activate comic-cover-wrap or era-poster-art role=button
-        if ((e.key === 'Enter' || e.key === ' ') && ae && ae.matches('[role="button"][data-inspect], [role="button"][data-select-era]')) {
+        // Keyboard activate comic-cover-wrap or era-poster-card role=button
+        if ((e.key === 'Enter' || e.key === ' ') && ae && ae.matches('[role="button"][data-inspect], [role="button"][data-open-chapter], [role="button"][data-select-era]')) {
           e.preventDefault();
           ae.click();
           return;
@@ -579,7 +611,16 @@
         else if (k === 'a') { e.preventDefault(); this.navigate('archive'); }
         else if (['1', '2', '3', '4'].includes(e.key)) {
           e.preventDefault();
-          Store.setActiveChapter(Number(e.key) - 1);
+          const idx = Number(e.key) - 1;
+          Store.activeChapter = idx;
+          Store.chapterTab = 'all';
+          Store.chapterFilter = 'all';
+          Store.chapterSearch = '';
+          const firstUnf = GROUPS.find(g => g.ch === idx && g.kind === 'watch' && Store.groupDoneCount(g) < g.items.length)
+            || GROUPS.find(g => g.ch === idx && g.kind === 'watch');
+          if (firstUnf) Store.openWatchGroups.add(firstUnf.id);
+          Store.save();
+          this.navigate('chapter');
         }
       });
     }

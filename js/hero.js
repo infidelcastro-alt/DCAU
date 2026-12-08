@@ -46,13 +46,13 @@
       }
     });
 
-    // Four Eras Quick-Switch in Rail
+    // Four Eras Quick-Switch in Rail (opens Chapter Hub directly)
     const erasEl = $('railEras');
     if (erasEl) {
       erasEl.innerHTML = CHAPTERS.map((c, idx) => {
         const [a, b] = Store.totals(GROUPS.filter(g => g.ch === idx));
-        const active = idx === Store.activeChapter;
-        return `<button type="button" class="rail-era ${active ? 'active' : ''}" data-select-era="${idx}" style="--c:${c.theme.accent}">
+        const active = Store.route === 'chapter' && idx === Store.activeChapter;
+        return `<button type="button" class="rail-era ${active ? 'active' : ''}" data-open-chapter="${idx}" style="--c:${c.theme.accent}">
           <span class="era-dot"></span>
           <span class="rail-era-name">${c.tag} · ${esc(c.name)}</span>
           <span class="rail-era-pct">${pctLabel(a, b)}</span>
@@ -157,8 +157,8 @@
       const pct = b ? (a / b) * 100 : 0;
       const isActive = idx === Store.activeChapter;
 
-      return `<article class="era-poster-card ${isActive ? 'active' : ''}" style="--c:${c.theme.accent}">
-        <div class="era-poster-art" data-select-era="${idx}" role="button" tabindex="0" aria-label="Switch theme to Chapter ${c.tag}: ${esc(c.name)}">
+      return `<article class="era-poster-card ${isActive ? 'active' : ''}" data-open-chapter="${idx}" role="button" tabindex="0" style="--c:${c.theme.accent}" aria-label="Open Chapter ${c.tag}: ${esc(c.name)} — Watch and Comics">
+        <div class="era-poster-art">
           <div class="era-poster-top">
             <span class="era-roman-tag">Chapter ${c.tag}</span>
             <div class="era-mini-ring">
@@ -174,14 +174,14 @@
         </div>
         <div class="era-poster-foot">
           <div class="era-foot-meta">
-            <span>${a} of ${b} checkpoints</span>
-            <span>${cw}/${cwt} screen${crt ? ` · ${cr}/${crt} comics` : ''}</span>
+            <span>${cw}/${cwt} on screen</span>
+            <span>${crt ? `${cr}/${crt} comics` : 'Screen only'}</span>
           </div>
           ${bar(a, b, c.theme.accent)}
-          <div class="era-foot-btns">
-            <button type="button" data-open-watch-era="${idx}">${ICONS.play}<span>Watch</span></button>
-            <button type="button" data-open-comic-era="${idx}" ${crt ? '' : 'disabled'}>${ICONS.book}<span>${crt ? 'Comics' : 'No comics'}</span></button>
-          </div>
+          <span class="era-open-cta">
+            <span>Open Watch &amp; ${crt ? 'Comics' : 'Episodes'}</span>
+            ${ICONS.arrowRight}
+          </span>
         </div>
       </article>`;
     }).join('');
@@ -222,6 +222,17 @@
         </div>
       </section>
 
+      <section aria-label="Four Chapters">
+        <div class="sec-head">
+          <div>
+            <p class="lab">Choose a Chapter</p>
+            <h2 class="sec-title">Four Chapters, One Legacy</h2>
+          </div>
+          <small>Select any era to view its episodes, films, and comic reading together</small>
+        </div>
+        <div class="eras-grid">${erasHTML}</div>
+      </section>
+
       <section aria-label="Continue your journey">
         <div class="sec-head">
           <div>
@@ -257,16 +268,6 @@
           <b class="kpi-val">${Store.favorites.size}<i>★ fav</i></b>
           <small>${Object.keys(Store.ratings).length} rated · ${Object.keys(Store.notes).length} notes</small>
         </button>
-      </section>
-
-      <section aria-label="Four Chapters">
-        <div class="sec-head">
-          <div>
-            <p class="lab">Select an Era to Shift Theme</p>
-            <h2 class="sec-title">Four Chapters, One Legacy</h2>
-          </div>
-        </div>
-        <div class="eras-grid">${erasHTML}</div>
       </section>
 
       <section class="finale-banner" aria-label="The Final Curtain">

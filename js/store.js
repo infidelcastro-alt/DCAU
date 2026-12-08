@@ -17,7 +17,11 @@
     updatedAt: 0,
 
     // UI navigation & view state
-    route: 'home',          // 'home' | 'watch' | 'comics' | 'timeline' | 'archive'
+    route: 'home',          // 'home' | 'chapter' | 'watch' | 'comics' | 'timeline' | 'archive'
+    chapterTab: 'all',      // 'all' | 'watch' | 'read'
+    chapterFilter: 'all',   // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
+    chapterSearch: '',
+
     watchEra: 'all',        // 'all' | 0 | 1 | 2 | 3 | 4
     watchFilter: 'all',     // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
     watchSearch: '',

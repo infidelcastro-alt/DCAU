@@ -1,4 +1,4 @@
-/* Episodes & Films Screening Room + Visual 226-Issue Comic Vault Cover Gallery */
+/* Unified Chapter Hub + Episodes Screening Room + Visual 226-Issue Comic Vault Cover Gallery */
 (function (global) {
   'use strict';
   const DCAU = (global.DCAU = global.DCAU || {});
@@ -24,9 +24,310 @@
     );
   }
 
-  /* ==================== SCREENING ROOM (EPISODES, FILMS & SHORTS) ==================== */
+  /* Reusable Watch Series Block */
+  function renderWatchGroupBlock(g, filter, q) {
+    const { Store, CHAPTERS, esc, nice, bar, coverHTML, formatDuration, ICONS } = DCAU;
+    const items = g.items
+      .map(i => DCAU.ITEM_MAP.get(i.id))
+      .filter(item => matchesStatus(item, filter) && matchesSearch(item, q));
+
+    if (!items.length) return '';
+
+    const doneCnt = Store.groupDoneCount(g);
+    const len = g.items.length;
+    const isOpen = Store.openWatchGroups.has(g.id) || Boolean(q) || filter !== 'all';
+    const chColor = g.ch === 4 ? 'var(--gold)' : CHAPTERS[g.ch].theme.accent;
+    const remMins = (len - doneCnt) * g.minutesPerItem;
+
+    const cardsHTML = items.map(item => {
+      const isDone = Store.done.has(item.id);
+      const isFav = Store.favorites.has(item.id);
+      const rating = Store.ratings[item.id] || 0;
+      const hasNote = Boolean(Store.notes[item.id]);
+
+      const badges = [];
+      if (rating) badges.push(`<span class="mini-pill">${ICONS.starFilled}${rating}</span>`);
+      if (hasNote) badges.push(`<span class="mini-pill note-pill">${ICONS.note}</span>`);
+
+      return `<div class="ep-card ${isDone ? 'done' : ''}">
+        <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} watched">
+        <button type="button" class="ep-open" data-inspect="${item.id}" title="${esc(item.label)} — Notes &amp; rating">
+          ${item.episodeNum ? `<span class="ep-num">${String(item.episodeNum).padStart(2, '0')}</span>` : ''}
+          <span class="ep-title">${esc(item.shortTitle)}</span>
+        </button>
+        ${badges.length ? `<span class="item-badges">${badges.join('')}</span>` : ''}
+        <button type="button" class="item-fav-btn ${isFav ? 'active' : ''}" data-fav="${item.id}" title="Toggle favorite" aria-label="Toggle favorite">
+          ${isFav ? ICONS.starFilled : ICONS.starOutline}
+        </button>
+      </div>`;
+    }).join('');
+
+    return `<details class="series-block ${doneCnt === len ? 'complete' : ''}" data-watch-group="${g.id}" style="--c:${chColor}" ${isOpen ? 'open' : ''}>
+      <summary>
+        ${coverHTML(g)}
+        <div class="series-meta">
+          <div class="series-title-line">
+            <strong>${nice(g.title)}</strong>
+            <span class="media-tag">${esc(g.mediaBadge)}</span>
+          </div>
+          <small>${nice(g.sub)} · ${doneCnt === len ? formatDuration(len * g.minutesPerItem) + ' complete' : formatDuration(remMins) + ' remaining'}</small>
+        </div>
+        <div class="series-progress">
+          <span><b>${doneCnt}</b> / ${len}</span>
+          ${bar(doneCnt, len, doneCnt === len ? 'var(--ok)' : chColor)}
+        </div>
+        ${ICONS.chevronDown}
+      </summary>
+      <div class="series-body">
+        <div class="group-actions">
+          <button type="button" class="primary" data-next="${g.id}" ${doneCnt === len ? 'disabled' : ''}>${ICONS.check}<span>Mark next watched</span></button>
+          <button type="button" data-all="${g.id}">${doneCnt === len ? 'Uncheck series' : 'Complete series'}</button>
+          ${g.source ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">Episode listing ${ICONS.external}</a>` : ''}
+        </div>
+        <div class="ep-grid">${cardsHTML}</div>
+        ${g.note ? `<p class="note">${esc(g.note)}</p>` : ''}
+      </div>
+    </details>`;
+  }
+
+  /* Reusable Comic Edition Cover Gallery Block */
+  function renderComicEditionBlock(g, filter, q) {
+    const { Store, esc, nice, coverHTML, formatDuration, itemCover, issueBadgeText, ICONS } = DCAU;
+    const items = g.items
+      .map(i => DCAU.ITEM_MAP.get(i.id))
+      .filter(item => matchesStatus(item, filter) && matchesSearch(item, q));
+
+    if (!items.length) return '';
+
+    const d = Store.groupDoneCount(g);
+    const len = g.items.length;
+
+    let galleryHTML = '';
+    if (Store.comicView === 'list') {
+      galleryHTML = `<div class="ep-grid">${items.map(item => {
+        const isDone = Store.done.has(item.id);
+        const isFav = Store.favorites.has(item.id);
+        const rating = Store.ratings[item.id] || 0;
+        const hasNote = Boolean(Store.notes[item.id]);
+        const badges = [];
+        if (rating) badges.push(`<span class="mini-pill">${ICONS.starFilled}${rating}</span>`);
+        if (hasNote) badges.push(`<span class="mini-pill note-pill">${ICONS.note}</span>`);
+        return `<div class="ep-card ${isDone ? 'done' : ''}">
+          <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} read">
+          <button type="button" class="ep-open" data-inspect="${item.id}">
+            <span class="ep-title">${esc(item.label)}</span>
+          </button>
+          ${badges.length ? `<span class="item-badges">${badges.join('')}</span>` : ''}
+          <button type="button" class="item-fav-btn ${isFav ? 'active' : ''}" data-fav="${item.id}" aria-label="Toggle favorite">
+            ${isFav ? ICONS.starFilled : ICONS.starOutline}
+          </button>
+        </div>`;
+      }).join('')}</div>`;
+    } else {
+      galleryHTML = `<div class="cover-wall ${Store.comicSize === 'lg' ? 'size-lg' : ''}">${items.map(item => {
+        const isDone = Store.done.has(item.id);
+        const isFav = Store.favorites.has(item.id);
+        const rating = Store.ratings[item.id] || 0;
+        const hasNote = Boolean(Store.notes[item.id]);
+        const coverSrc = itemCover(item);
+        const badge = issueBadgeText(item);
+
+        return `<article class="comic-card ${isDone ? 'is-done' : ''}">
+          <div class="comic-cover-wrap" data-inspect="${item.id}" role="button" tabindex="0" aria-label="Inspect ${esc(item.label)} from ${esc(g.title)}">
+            <div class="comic-cover-fallback">${esc(item.label)}</div>
+            <img class="comic-cover-img" src="${esc(coverSrc)}" alt="${esc(g.title)} — ${esc(item.label)}" loading="lazy" decoding="async"
+              onerror="if(this.src!=='${esc(g.cover)}'){this.src='${esc(g.cover)}'}else{this.style.display='none'}">
+            <span class="comic-issue-badge">${esc(badge)}</span>
+            <button type="button" class="comic-check-btn ${isDone ? 'done' : ''}" data-complete="${item.id}" title="${isDone ? 'Mark unread' : 'Mark read'}" aria-label="${isDone ? 'Mark unread' : 'Mark read'}">
+              ${ICONS.check}
+            </button>
+            <div class="comic-cover-bottom">
+              <div class="comic-pills">
+                ${rating ? `<span class="cover-pill">${ICONS.starFilled}${rating}</span>` : ''}
+                ${hasNote ? `<span class="cover-pill note-p">${ICONS.note}</span>` : ''}
+              </div>
+              <button type="button" class="comic-fav-btn ${isFav ? 'active' : ''}" data-fav="${item.id}" title="${isFav ? 'Remove favorite' : 'Favorite'}" aria-label="Toggle favorite">
+                ${isFav ? ICONS.starFilled : ICONS.starOutline}
+              </button>
+            </div>
+          </div>
+          <div class="comic-caption">
+            <button type="button" class="comic-caption-btn" data-inspect="${item.id}">${esc(item.label)}</button>
+            <small>${nice(g.title)}</small>
+          </div>
+        </article>`;
+      }).join('')}</div>`;
+    }
+
+    return `<section class="vault-edition-block" data-comic-group="${g.id}">
+      <div class="vault-edition-head">
+        <div class="vault-edition-left">
+          ${coverHTML(g)}
+          <div>
+            <h2>${nice(g.title)}</h2>
+            <small>${nice(g.sub)} · <strong>${d} of ${len}</strong> read · ${formatDuration((len - d) * g.minutesPerItem)} left</small>
+          </div>
+        </div>
+        <div class="vault-edition-actions">
+          <button type="button" class="primary" data-next="${g.id}" ${d === len ? 'disabled' : ''}>${ICONS.check}<span>Mark next read</span></button>
+          <button type="button" data-all="${g.id}">${d === len ? 'Uncheck edition' : 'Complete edition'}</button>
+          ${g.source ? `<a href="${esc(g.source)}" target="_blank" rel="noopener" style="font-size:12.5px;padding:0 6px">Contents ${ICONS.external}</a>` : ''}
+        </div>
+      </div>
+      ${galleryHTML}
+      ${g.note ? `<p class="note">${esc(g.note)}</p>` : ''}
+    </section>`;
+  }
+
+  /* ==================== UNIFIED CHAPTER HUB (WATCH + COMICS FOR ONE ERA) ==================== */
+  DCAU.renderChapterView = function renderChapterView() {
+    const { Store, CHAPTERS, GROUPS, $, esc, nice, pctLabel, ringSVG, formatDuration, ICONS } = DCAU;
+    const root = $('view-chapter');
+    if (!root) return;
+
+    const idx = Store.activeChapter;
+    const ch = CHAPTERS[idx];
+    if (!ch) return;
+
+    const chGroups = GROUPS.filter(g => g.ch === idx);
+    const watchGroups = chGroups.filter(g => g.kind === 'watch');
+    const readGroups = chGroups.filter(g => g.kind === 'read');
+
+    const [totDone, totAll] = Store.totals(chGroups);
+    const [wDone, wTot] = Store.totals(watchGroups);
+    const [rDone, rTot] = Store.totals(readGroups);
+    const wTime = Store.timeTotals(watchGroups);
+    const rTime = Store.timeTotals(readGroups);
+    const pctNum = totAll ? (totDone / totAll) * 100 : 0;
+
+    // If this chapter has no comics and tab was 'read', reset cleanly to 'all'
+    if (!readGroups.length && Store.chapterTab === 'read') Store.chapterTab = 'all';
+
+    const q = Store.chapterSearch.toLowerCase().trim();
+    const filter = Store.chapterFilter;
+
+    const watchBlocksHTML = watchGroups.map(g => renderWatchGroupBlock(g, filter, q)).join('');
+    const comicBlocksHTML = readGroups.map(g => renderComicEditionBlock(g, filter, q)).join('');
+
+    const sectionTabs = [
+      ['all', `All (${totDone}/${totAll})`],
+      ['watch', `On Screen (${wDone}/${wTot})`],
+      ...(readGroups.length ? [['read', `Comic Vault (${rDone}/${rTot})`]] : [])
+    ];
+
+    const filterPills = [
+      ['all', 'All'],
+      ['remaining', 'Unfinished'],
+      ['done', 'Completed'],
+      ['favorites', '★ Favorites'],
+      ['notes', 'Notes']
+    ];
+
+    const preserveSearchFocus = document.activeElement && document.activeElement.id === 'chapterSearchInput';
+    const selStart = preserveSearchFocus ? document.activeElement.selectionStart : null;
+
+    root.innerHTML = `
+      <div class="chapter-topbar">
+        <button type="button" data-route="home">${ICONS.arrowLeft}<span>All Chapters</span></button>
+        <div class="pill-strip" role="group" aria-label="Switch chapter">
+          ${CHAPTERS.map((c, i) => `<button type="button" class="pill-btn ${i === idx ? 'active' : ''}" data-open-chapter="${i}">${c.tag}. ${esc(c.name)}</button>`).join('')}
+        </div>
+      </div>
+
+      <header class="chapter-hub-hero" style="--c:${ch.theme.accent}">
+        <div class="chapter-hub-poster">
+          <img class="${ch.art}" src="${ch.artwork.src}" alt="${esc(ch.artwork.alt)}" draggable="false">
+        </div>
+        <div class="chapter-hub-copy">
+          <span class="lab" style="color:${ch.theme.accent}">Chapter ${ch.tag} · ${nice(ch.period)}</span>
+          <h1>${esc(ch.name)}</h1>
+          <p>${esc(ch.desc)}</p>
+          <div class="chapter-hub-stats">
+            <span class="pill-chip">${ICONS.play} ${wDone}/${wTot} watched · ${formatDuration(wTime.remMins)} left</span>
+            ${readGroups.length
+              ? `<span class="pill-chip">${ICONS.book} ${rDone}/${rTot} comic issues · ${formatDuration(rTime.remMins)} left</span>`
+              : `<span class="pill-chip">${ICONS.book} No comics assigned to this era</span>`}
+          </div>
+        </div>
+        <div class="chapter-hub-ring">
+          ${ringSVG(pctNum, ch.theme.accent, 92, 6.5)}
+          <div class="chapter-hub-ring-label">
+            <strong>${pctLabel(totDone, totAll)}</strong>
+            <span>chapter</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="seg" role="tablist" aria-label="Chapter section">
+            ${sectionTabs.map(([val, label]) => `<button type="button" role="tab" class="${Store.chapterTab === val ? 'selected' : ''}" data-chapter-tab="${val}" aria-selected="${Store.chapterTab === val}">${label}</button>`).join('')}
+          </div>
+          <div class="page-head-right">
+            ${readGroups.length && Store.chapterTab !== 'watch' ? `
+              <div class="seg" role="group" aria-label="Comic display">
+                <button type="button" class="${Store.comicView === 'wall' ? 'selected' : ''}" data-comic-view="wall">Covers</button>
+                <button type="button" class="${Store.comicView === 'list' ? 'selected' : ''}" data-comic-view="list">List</button>
+              </div>` : ''}
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="seg" role="group" aria-label="Filter items">
+            ${filterPills.map(([val, label]) => `<button type="button" class="${Store.chapterFilter === val ? 'selected' : ''}" data-chapter-filter="${val}">${label}</button>`).join('')}
+          </div>
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="chapterSearchInput" class="inline-search" type="search" value="${esc(Store.chapterSearch)}" placeholder="Search episodes, comics, or notes in this chapter…" aria-label="Search this chapter">
+          </div>
+        </div>
+      </div>
+
+      ${Store.chapterTab !== 'read' ? `
+        <section class="series-stack" aria-label="On Screen in Chapter ${ch.tag}">
+          <div class="chapter-section-divider">
+            <h2>On Screen · Viewing Order</h2>
+            <small>${wDone} / ${wTot} watched · ${formatDuration(wTime.remMins)} remaining</small>
+          </div>
+          ${watchBlocksHTML || '<div class="empty">No matching episodes, films, or shorts in this chapter.</div>'}
+        </section>` : ''}
+
+      ${Store.chapterTab !== 'watch' ? `
+        <section class="series-stack" aria-label="Comic Reading in Chapter ${ch.tag}">
+          <div class="chapter-section-divider">
+            <h2>Comic Vault · Reading Companion</h2>
+            <small>${readGroups.length ? `${rDone} / ${rTot} issues read · ${formatDuration(rTime.remMins)} remaining` : 'No comics assigned to this era'}</small>
+          </div>
+          ${readGroups.length
+            ? (comicBlocksHTML || '<div class="empty">No matching comic issues in this chapter.</div>')
+            : '<div class="empty">No comics are assigned to Chapter III — enjoy the full Justice League &amp; Justice League Unlimited run!</div>'}
+        </section>` : ''}`;
+
+    root.querySelectorAll('details[data-watch-group]').forEach(el => {
+      el.addEventListener('toggle', () => {
+        if (!Store.chapterSearch && Store.chapterFilter === 'all') {
+          if (el.open) Store.openWatchGroups.add(el.dataset.watchGroup);
+          else Store.openWatchGroups.delete(el.dataset.watchGroup);
+        }
+      });
+    });
+
+    const inp = $('chapterSearchInput');
+    if (inp) {
+      inp.addEventListener('input', e => {
+        Store.chapterSearch = e.target.value;
+        DCAU.renderChapterView();
+      });
+      if (preserveSearchFocus) {
+        inp.focus();
+        if (selStart !== null) inp.setSelectionRange(selStart, selStart);
+      }
+    }
+  };
+
+  /* ==================== SCREENING ROOM (ALL EPISODES, FILMS & SHORTS) ==================== */
   DCAU.renderWatchView = function renderWatchView() {
-    const { Store, GROUPS, CHAPTERS, $, esc, nice, bar, coverHTML, formatDuration, ICONS } = DCAU;
+    const { Store, GROUPS, CHAPTERS, $, esc, formatDuration } = DCAU;
     const root = $('view-watch');
     if (!root) return;
 
@@ -56,69 +357,7 @@
       ['notes', 'Notes']
     ];
 
-    const blocksHTML = eraGroups.map(g => {
-      const items = g.items
-        .map(i => DCAU.ITEM_MAP.get(i.id))
-        .filter(item => matchesStatus(item, Store.watchFilter) && matchesSearch(item, q));
-
-      if (!items.length) return '';
-
-      const doneCnt = Store.groupDoneCount(g);
-      const len = g.items.length;
-      const isOpen = Store.openWatchGroups.has(g.id) || Boolean(q) || Store.watchFilter !== 'all';
-      const chColor = g.ch === 4 ? 'var(--gold)' : CHAPTERS[g.ch].theme.accent;
-      const remMins = (len - doneCnt) * g.minutesPerItem;
-
-      const cardsHTML = items.map(item => {
-        const isDone = Store.done.has(item.id);
-        const isFav = Store.favorites.has(item.id);
-        const rating = Store.ratings[item.id] || 0;
-        const hasNote = Boolean(Store.notes[item.id]);
-
-        const badges = [];
-        if (rating) badges.push(`<span class="mini-pill">${ICONS.starFilled}${rating}</span>`);
-        if (hasNote) badges.push(`<span class="mini-pill note-pill">${ICONS.note}</span>`);
-
-        return `<div class="ep-card ${isDone ? 'done' : ''}">
-          <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} watched">
-          <button type="button" class="ep-open" data-inspect="${item.id}" title="${esc(item.label)} — Notes &amp; rating">
-            ${item.episodeNum ? `<span class="ep-num">${String(item.episodeNum).padStart(2, '0')}</span>` : ''}
-            <span class="ep-title">${esc(item.shortTitle)}</span>
-          </button>
-          ${badges.length ? `<span class="item-badges">${badges.join('')}</span>` : ''}
-          <button type="button" class="item-fav-btn ${isFav ? 'active' : ''}" data-fav="${item.id}" title="Toggle favorite" aria-label="Toggle favorite">
-            ${isFav ? ICONS.starFilled : ICONS.starOutline}
-          </button>
-        </div>`;
-      }).join('');
-
-      return `<details class="series-block ${doneCnt === len ? 'complete' : ''}" data-watch-group="${g.id}" style="--c:${chColor}" ${isOpen ? 'open' : ''}>
-        <summary>
-          ${coverHTML(g)}
-          <div class="series-meta">
-            <div class="series-title-line">
-              <strong>${nice(g.title)}</strong>
-              <span class="media-tag">${esc(g.mediaBadge)}</span>
-            </div>
-            <small>${nice(g.sub)} · ${doneCnt === len ? formatDuration(len * g.minutesPerItem) + ' complete' : formatDuration(remMins) + ' remaining'}</small>
-          </div>
-          <div class="series-progress">
-            <span><b>${doneCnt}</b> / ${len}</span>
-            ${bar(doneCnt, len, doneCnt === len ? 'var(--ok)' : chColor)}
-          </div>
-          ${ICONS.chevronDown}
-        </summary>
-        <div class="series-body">
-          <div class="group-actions">
-            <button type="button" class="primary" data-next="${g.id}" ${doneCnt === len ? 'disabled' : ''}>${ICONS.check}<span>Mark next watched</span></button>
-            <button type="button" data-all="${g.id}">${doneCnt === len ? 'Uncheck series' : 'Complete series'}</button>
-            ${g.source ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">Episode listing ${ICONS.external}</a>` : ''}
-          </div>
-          <div class="ep-grid">${cardsHTML}</div>
-          ${g.note ? `<p class="note">${esc(g.note)}</p>` : ''}
-        </div>
-      </details>`;
-    }).join('');
+    const blocksHTML = eraGroups.map(g => renderWatchGroupBlock(g, Store.watchFilter, q)).join('');
 
     const preserveSearchFocus = document.activeElement && document.activeElement.id === 'watchSearchInput';
     const selStart = preserveSearchFocus ? document.activeElement.selectionStart : null;
@@ -176,9 +415,9 @@
     }
   };
 
-  /* ==================== VISUAL COMIC VAULT (226 REAL ISSUE COVERS!) ==================== */
+  /* ==================== VISUAL COMIC VAULT (ALL 226 REAL ISSUE COVERS) ==================== */
   DCAU.renderComicsView = function renderComicsView() {
-    const { Store, GROUPS, $, esc, nice, bar, coverHTML, formatDuration, itemCover, issueBadgeText, ICONS } = DCAU;
+    const { Store, GROUPS, $, esc, nice, bar, formatDuration } = DCAU;
     const root = $('view-comics');
     if (!root) return;
 
@@ -223,92 +462,7 @@
       ['notes', 'Notes']
     ];
 
-    const editionsBlocksHTML = activeEditions.map(g => {
-      const items = g.items
-        .map(i => DCAU.ITEM_MAP.get(i.id))
-        .filter(item => matchesStatus(item, Store.comicFilter) && matchesSearch(item, q));
-
-      if (!items.length) return '';
-
-      const d = Store.groupDoneCount(g);
-      const len = g.items.length;
-
-      let galleryHTML = '';
-      if (Store.comicView === 'list') {
-        galleryHTML = `<div class="ep-grid">${items.map(item => {
-          const isDone = Store.done.has(item.id);
-          const isFav = Store.favorites.has(item.id);
-          const rating = Store.ratings[item.id] || 0;
-          const hasNote = Boolean(Store.notes[item.id]);
-          const badges = [];
-          if (rating) badges.push(`<span class="mini-pill">${ICONS.starFilled}${rating}</span>`);
-          if (hasNote) badges.push(`<span class="mini-pill note-pill">${ICONS.note}</span>`);
-          return `<div class="ep-card ${isDone ? 'done' : ''}">
-            <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} read">
-            <button type="button" class="ep-open" data-inspect="${item.id}">
-              <span class="ep-title">${esc(item.label)}</span>
-            </button>
-            ${badges.length ? `<span class="item-badges">${badges.join('')}</span>` : ''}
-            <button type="button" class="item-fav-btn ${isFav ? 'active' : ''}" data-fav="${item.id}" aria-label="Toggle favorite">
-              ${isFav ? ICONS.starFilled : ICONS.starOutline}
-            </button>
-          </div>`;
-        }).join('')}</div>`;
-      } else {
-        galleryHTML = `<div class="cover-wall ${Store.comicSize === 'lg' ? 'size-lg' : ''}">${items.map(item => {
-          const isDone = Store.done.has(item.id);
-          const isFav = Store.favorites.has(item.id);
-          const rating = Store.ratings[item.id] || 0;
-          const hasNote = Boolean(Store.notes[item.id]);
-          const coverSrc = itemCover(item);
-          const badge = issueBadgeText(item);
-
-          return `<article class="comic-card ${isDone ? 'is-done' : ''}">
-            <div class="comic-cover-wrap" data-inspect="${item.id}" role="button" tabindex="0" aria-label="Inspect ${esc(item.label)} from ${esc(g.title)}">
-              <div class="comic-cover-fallback">${esc(item.label)}</div>
-              <img class="comic-cover-img" src="${esc(coverSrc)}" alt="${esc(g.title)} — ${esc(item.label)}" loading="lazy" decoding="async"
-                onerror="if(this.src!=='${esc(g.cover)}'){this.src='${esc(g.cover)}'}else{this.style.display='none'}">
-              <span class="comic-issue-badge">${esc(badge)}</span>
-              <button type="button" class="comic-check-btn ${isDone ? 'done' : ''}" data-complete="${item.id}" title="${isDone ? 'Mark unread' : 'Mark read'}" aria-label="${isDone ? 'Mark unread' : 'Mark read'}">
-                ${ICONS.check}
-              </button>
-              <div class="comic-cover-bottom">
-                <div class="comic-pills">
-                  ${rating ? `<span class="cover-pill">${ICONS.starFilled}${rating}</span>` : ''}
-                  ${hasNote ? `<span class="cover-pill note-p">${ICONS.note}</span>` : ''}
-                </div>
-                <button type="button" class="comic-fav-btn ${isFav ? 'active' : ''}" data-fav="${item.id}" title="${isFav ? 'Remove favorite' : 'Favorite'}" aria-label="Toggle favorite">
-                  ${isFav ? ICONS.starFilled : ICONS.starOutline}
-                </button>
-              </div>
-            </div>
-            <div class="comic-caption">
-              <button type="button" class="comic-caption-btn" data-inspect="${item.id}">${esc(item.label)}</button>
-              <small>${nice(g.title)}</small>
-            </div>
-          </article>`;
-        }).join('')}</div>`;
-      }
-
-      return `<section class="vault-edition-block" data-comic-group="${g.id}">
-        <div class="vault-edition-head">
-          <div class="vault-edition-left">
-            ${coverHTML(g)}
-            <div>
-              <h2>${nice(g.title)}</h2>
-              <small>${nice(g.sub)} · <strong>${d} of ${len}</strong> read · ${formatDuration((len - d) * g.minutesPerItem)} left</small>
-            </div>
-          </div>
-          <div class="vault-edition-actions">
-            <button type="button" class="primary" data-next="${g.id}" ${d === len ? 'disabled' : ''}>${ICONS.check}<span>Mark next read</span></button>
-            <button type="button" data-all="${g.id}">${d === len ? 'Uncheck edition' : 'Complete edition'}</button>
-            ${g.source ? `<a href="${esc(g.source)}" target="_blank" rel="noopener" style="font-size:12.5px;padding:0 6px">Contents ${ICONS.external}</a>` : ''}
-          </div>
-        </div>
-        ${galleryHTML}
-        ${g.note ? `<p class="note">${esc(g.note)}</p>` : ''}
-      </section>`;
-    }).join('');
+    const editionsBlocksHTML = activeEditions.map(g => renderComicEditionBlock(g, Store.comicFilter, q)).join('');
 
     const preserveSearchFocus = document.activeElement && document.activeElement.id === 'comicSearchInput';
     const selStart = preserveSearchFocus ? document.activeElement.selectionStart : null;
