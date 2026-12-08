@@ -1,0 +1,522 @@
+/* Home View — Widescreen Cinema Banner, Continue Journey Cards, Four-Era Showcase & Epilogue */
+
+.cinema-hero {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--line2);
+  background:
+    radial-gradient(85% 95% at 78% 100%, color-mix(in oklab, var(--sky) 88%, transparent) 0%, transparent 66%),
+    radial-gradient(50% 60% at 15% 10%, color-mix(in oklab, var(--sky) 35%, transparent) 0%, transparent 72%),
+    linear-gradient(135deg, #0b0c12 0%, var(--far) 58%, color-mix(in oklab, var(--sky) 60%, #090a0e) 130%);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  isolation: isolate;
+}
+
+.hero-beams {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.beam {
+  position: absolute;
+  bottom: -20px;
+  width: 220px;
+  height: 135%;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--accent) 44%, transparent) 68%, rgba(255, 255, 255, 0.25) 100%);
+  clip-path: polygon(38% 100%, 62% 100%, 100% 0%, 0% 0%);
+  transform-origin: 50% 100%;
+  filter: blur(20px);
+}
+.beam-1 { left: 12%; animation: sweepA 15s ease-in-out infinite alternate; }
+.beam-2 { right: 24%; animation: sweepB 18s ease-in-out infinite alternate; }
+
+@keyframes sweepA { from { transform: rotate(-20deg); } to { transform: rotate(8deg); } }
+@keyframes sweepB { from { transform: rotate(16deg); } to { transform: rotate(-12deg); } }
+
+.hero-skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+  height: clamp(90px, 12vw, 175px);
+  z-index: -1;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.hero-skyline .far { fill: color-mix(in oklab, var(--far) 88%, #000); }
+.hero-skyline .near { fill: color-mix(in oklab, var(--bg) 92%, #000); }
+
+.cinema-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 24px;
+  align-items: end;
+  padding: clamp(26px, 3.6vw, 44px) clamp(24px, 3.6vw, 44px) 0;
+}
+
+.cinema-copy {
+  padding-bottom: clamp(28px, 3.6vw, 44px);
+  display: grid;
+  gap: 14px;
+  align-self: center;
+}
+
+.era-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, rgba(255, 255, 255, 0.14));
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.era-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.cinema-hero h1 {
+  font: 800 clamp(54px, 6.2vw, 98px) / 0.86 var(--display);
+  letter-spacing: 0.004em;
+  text-transform: uppercase;
+  text-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+.cinema-sub {
+  font-size: clamp(15.5px, 1.3vw, 18px);
+  color: var(--text-soft);
+  max-width: 50ch;
+  line-height: 1.55;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.hero-cta-row button {
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 12px;
+}
+
+.hero-cta-secondary {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.hero-cta-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+/* Hero Art Composition */
+.cinema-art {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 400px);
+  aspect-ratio: 1 / 0.96;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.moon-svg {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 88%;
+  translate: -50% -50%;
+  overflow: visible;
+  filter: drop-shadow(0 0 64px color-mix(in oklab, var(--accent) 46%, transparent));
+}
+.moon-svg .inner-ring { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 0.6; stroke-dasharray: 2 3.5; }
+.moon-svg .track { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
+.moon-svg .arc {
+  fill: none; stroke: var(--text); stroke-width: 2.3; stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 110px 110px;
+  transition: stroke-dasharray 0.7s var(--ease-out);
+}
+
+.universe-poster {
+  position: relative;
+  display: block;
+  height: 98%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72));
+  user-select: none;
+}
+
+.moon-badge {
+  position: absolute;
+  top: 16px;
+  right: 10px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(8, 9, 12, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.moon-badge b { color: var(--accent); }
+
+/* Continue Your Journey Dual Spotlight Row */
+.continue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.continue-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%),
+    var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.18s, transform 0.2s var(--ease-out);
+}
+
+.continue-card:hover { border-color: var(--line2); }
+
+.continue-cover {
+  width: 78px;
+  height: 117px;
+  border-radius: 7px;
+  overflow: hidden;
+  flex: none;
+  background: var(--raised);
+  box-shadow: var(--shadow-cover);
+  position: relative;
+}
+.continue-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.continue-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.continue-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dur-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.continue-body h3 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+
+.continue-body p {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.continue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.continue-actions button { min-height: 38px; padding: 7px 13px; font-size: 13px; }
+
+/* 4-Card KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kpi-card {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  justify-content: stretch;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.kpi-card.is-btn { cursor: pointer; }
+.kpi-card.is-btn:hover:not(:disabled) {
+  border-color: var(--line2);
+  background: var(--panel-2);
+  transform: translateY(-2px);
+}
+
+.kpi-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kpi-val {
+  font: 800 38px / 1 var(--display);
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-val.accent { color: var(--accent); }
+.kpi-val i { font-style: normal; font-size: 0.52em; color: var(--muted); margin-left: 5px; font-weight: 600; }
+.kpi-card small { font-size: 12.5px; color: var(--muted); }
+
+/* Section Headers */
+.sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.sec-title {
+  font: 800 clamp(28px, 3vw, 40px) / 0.94 var(--display);
+  letter-spacing: 0.018em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.sec-link {
+  border: 0;
+  background: transparent;
+  padding: 6px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sec-link:hover:not(:disabled) { background: transparent; color: var(--accent); }
+
+/* Four Chapters Widescreen Poster Gallery */
+.eras-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.era-poster-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s var(--ease-out), border-color 0.25s, box-shadow 0.28s;
+  box-shadow: var(--shadow-card);
+}
+
+.era-poster-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--c);
+  box-shadow: 0 28px 54px -22px color-mix(in oklab, var(--c) 55%, #000);
+}
+
+.era-poster-card.active {
+  border-color: var(--c);
+  box-shadow: 0 0 0 1px var(--c), 0 28px 54px -22px color-mix(in oklab, var(--c) 62%, #000);
+}
+
+.era-poster-art {
+  position: relative;
+  aspect-ratio: 2 / 2.65;
+  overflow: hidden;
+  background: #06070a;
+  cursor: pointer;
+}
+
+.era-poster-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s var(--ease-out), filter 0.3s;
+}
+.era-poster-art img.worldsfinest { object-position: 28% 50%; }
+.era-poster-card:hover .era-poster-art img { transform: scale(1.05); }
+
+.era-poster-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, transparent 36%, rgba(8,9,12,0.92) 100%);
+  pointer-events: none;
+}
+
+.era-poster-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.era-roman-tag {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(8, 9, 12, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font: 800 13px / 1 var(--display);
+  letter-spacing: 0.1em;
+  color: var(--c);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.era-mini-ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(8, 9, 12, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.era-mini-ring span {
+  position: absolute;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.era-poster-overlay {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  z-index: 2;
+}
+.era-poster-overlay h3 {
+  font: 800 26px / 0.96 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+}
+.era-poster-overlay small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-soft);
+  opacity: 0.85;
+}
+
+.era-poster-foot {
+  padding: 12px 14px 14px;
+  display: grid;
+  gap: 10px;
+  background: var(--panel);
+}
+
+.era-foot-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.era-foot-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.era-foot-btns button {
+  padding: 7px 8px;
+  font-size: 12px;
+  min-height: 34px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.era-foot-btns button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--c) 20%, var(--raised));
+  border-color: var(--c);
+}
+
+/* The Final Curtain (Epilogue Banner) */
+.finale-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 30px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in oklab, var(--gold) 36%, var(--line2));
+  background:
+    radial-gradient(55% 130% at 100% 50%, color-mix(in oklab, var(--gold) 16%, transparent) 0%, transparent 72%),
+    linear-gradient(110deg, var(--panel-2) 0%, var(--bg-deep) 100%);
+  box-shadow: var(--shadow-card);
+}
+
+.finale-media {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.finale-media .continue-cover { width: 64px; height: 96px; }
+.finale-banner h2 {
+  font: 800 clamp(36px, 4vw, 56px) / 0.88 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  margin: 5px 0 7px;
+}
+.finale-banner p:not(.lab) { color: var(--muted); max-width: 56ch; font-size: 14px; }
+.finale-actions { display: flex; gap: 10px; flex: none; }
+.finale-actions button { min-height: 44px; padding-inline: 18px; }

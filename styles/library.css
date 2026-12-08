@@ -1,0 +1,745 @@
+/* Episodes Screening Room & Visual Comic Vault Cover Gallery */
+
+/* Page Header & Controls */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.page-head h1 {
+  font: 800 clamp(40px, 4.6vw, 66px) / 0.88 var(--display);
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+
+.page-head p {
+  margin-top: 7px;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.page-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Horizontal Pill Strips & Toolbar */
+.toolbar {
+  display: grid;
+  gap: 12px;
+}
+
+.pill-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pill-btn {
+  padding: 7px 13px;
+  min-height: 36px;
+  border-radius: 99px;
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.pill-btn:hover:not(:disabled) { color: var(--text); border-color: var(--line2); }
+.pill-btn.active {
+  background: color-mix(in oklab, var(--accent) 20%, var(--panel-2));
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: 0 13px;
+  min-height: 34px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.seg button:hover:not(:disabled) { background: transparent; color: var(--text); }
+.seg button.selected {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+}
+.search-ico {
+  position: absolute;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.inline-search {
+  width: 100%;
+  height: 40px;
+  padding: 0 34px 0 36px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  font-size: 13.5px;
+}
+.inline-search::placeholder { color: var(--muted-dim); }
+.inline-search:focus { outline: none; border-color: var(--accent); background: var(--bg-deep); }
+
+/* ==================== COMIC VAULT — EDITION SHELF + ISSUE COVER WALL ==================== */
+.editions-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.edition-chip {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  text-align: left;
+  justify-content: flex-start;
+  transition: border-color 0.16s, background-color 0.16s, transform 0.18s var(--ease-out);
+}
+.edition-chip:hover:not(:disabled) {
+  border-color: var(--line2);
+  background: var(--panel-2);
+  transform: translateY(-2px);
+}
+.edition-chip.active {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 14%, var(--panel-2));
+  box-shadow: 0 10px 24px -14px color-mix(in oklab, var(--accent) 60%, #000);
+}
+
+.edition-thumb {
+  width: 38px;
+  height: 57px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex: none;
+  background: var(--raised);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+.edition-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.edition-chip-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.edition-chip-info strong {
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.edition-chip-info small {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Edition Banner Header inside Comic Vault */
+.vault-edition-block {
+  display: grid;
+  gap: 16px;
+}
+
+.vault-edition-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(120deg, color-mix(in oklab, var(--accent) 10%, var(--panel)) 0%, var(--panel) 55%),
+    var(--panel);
+  border: 1px solid var(--line);
+}
+
+.vault-edition-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vault-edition-left .book-cover { width: 52px; height: 78px; }
+
+.vault-edition-left h2 {
+  font: 800 28px / 0.96 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.vault-edition-left small { display: block; margin-top: 3px; font-size: 13px; }
+
+.vault-edition-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* THE ISSUE COVER WALL GRID */
+.cover-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 18px 16px;
+}
+.cover-wall.size-lg {
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 22px 18px;
+}
+
+.comic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  position: relative;
+}
+
+.comic-cover-wrap {
+  position: relative;
+  aspect-ratio: 2 / 3.05;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel-2);
+  box-shadow: var(--shadow-cover);
+  cursor: pointer;
+  transition: transform 0.24s var(--ease-out), box-shadow 0.24s;
+  isolation: isolate;
+}
+
+/* Subtle glossy comic spine highlight */
+.comic-cover-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.16) 0px, rgba(255,255,255,0.02) 4px, rgba(0,0,0,0.22) 7px, transparent 14px),
+    linear-gradient(180deg, rgba(0,0,0,0.28) 0%, transparent 24%, transparent 72%, rgba(0,0,0,0.68) 100%);
+}
+
+.comic-card:hover .comic-cover-wrap {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow:
+    0 26px 46px -14px rgba(0, 0, 0, 0.92),
+    0 0 0 1.5px color-mix(in oklab, var(--accent) 80%, #fff);
+}
+
+.comic-card.is-done .comic-cover-wrap {
+  box-shadow:
+    0 14px 30px -14px rgba(0, 0, 0, 0.85),
+    0 0 0 1.5px color-mix(in oklab, var(--ok) 58%, transparent);
+}
+
+.comic-cover-img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s var(--ease-out), filter 0.2s;
+}
+.comic-card.is-done .comic-cover-img { filter: saturate(0.88) brightness(0.92); }
+.comic-card:hover .comic-cover-img { filter: none; }
+
+.comic-cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  text-align: center;
+  background: linear-gradient(155deg, var(--raised), var(--bg-deep));
+  font: 700 18px / 1.1 var(--display);
+  text-transform: uppercase;
+  color: var(--muted);
+  z-index: 0;
+}
+
+.comic-issue-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(8, 9, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  max-width: calc(100% - 50px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Quick Check Circle on Cover */
+.comic-check-btn {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(8, 9, 12, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.comic-check-btn:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+  transform: scale(1.08);
+}
+.comic-check-btn.done {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #06210f;
+  box-shadow: 0 4px 14px rgba(74, 222, 128, 0.45);
+}
+
+/* Bottom Cover Overlay Badges (Favorite, Rating, Note) */
+.comic-cover-bottom {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.comic-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cover-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(8, 9, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--gold);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.cover-pill.note-p { color: var(--accent); }
+.cover-pill .ico { width: 11px; height: 11px; }
+
+.comic-fav-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(8, 9, 12, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--muted);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.comic-card:hover .comic-fav-btn,
+.comic-card:focus-within .comic-fav-btn,
+.comic-fav-btn.active {
+  opacity: 1;
+}
+.comic-fav-btn.active {
+  color: var(--gold);
+  border-color: color-mix(in oklab, var(--gold) 55%, transparent);
+}
+
+.comic-caption {
+  display: grid;
+  gap: 2px;
+  padding-inline: 2px;
+}
+.comic-caption-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+.comic-caption-btn:hover:not(:disabled) {
+  background: transparent;
+  color: var(--accent);
+}
+.comic-card.is-done .comic-caption-btn { color: var(--muted); }
+.comic-caption small {
+  font-size: 11.5px;
+  color: var(--muted-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== EPISODES & FILMS SCREENING ROOM ==================== */
+.series-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.series-block {
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.18s;
+}
+.series-block:hover, .series-block[open] { border-color: var(--line2); }
+
+.series-block summary {
+  list-style: none;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  user-select: none;
+  background:
+    linear-gradient(95deg, color-mix(in oklab, var(--c, var(--accent)) 10%, transparent) 0%, transparent 45%);
+}
+.series-block summary::-webkit-details-marker { display: none; }
+
+.book-cover {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 84px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--raised);
+  box-shadow: var(--shadow-cover);
+  isolation: isolate;
+}
+.book-cover .cover-fallback {
+  padding: 4px;
+  font-size: 9px;
+  font-weight: 650;
+  color: var(--muted);
+  text-align: center;
+}
+.book-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.book-cover img.cover-loaded { opacity: 1; }
+.book-cover img.cover-failed { display: none; }
+
+.series-block.complete summary .book-cover::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306210f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") 50% / 12px no-repeat;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+.series-meta { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.series-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.series-meta strong {
+  font: 800 25px / 1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.media-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--c, var(--accent));
+}
+.series-meta small { font-size: 13px; color: var(--muted); }
+
+.series-progress {
+  flex: none;
+  width: 130px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.series-progress b { color: var(--text); font-weight: 650; }
+.series-block.complete .series-progress b { color: var(--ok); }
+.series-progress .bar { margin-top: 7px; }
+
+.chev {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s var(--ease-out);
+}
+.series-block[open] .chev { transform: rotate(180deg); }
+
+.series-body {
+  padding: 6px 20px 20px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg-deep) 55%, var(--panel));
+}
+
+.group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+.group-actions button { padding: 7px 13px; font-size: 12.5px; min-height: 36px; }
+.group-actions a {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.group-actions a:hover { text-decoration: underline; }
+
+/* Cinema Episode Cards Grid */
+.ep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+
+.ep-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 10px 8px 13px;
+  border-radius: 11px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: border-color 0.14s, background-color 0.14s, transform 0.14s;
+  overflow: hidden;
+}
+.ep-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: transparent;
+  transition: background-color 0.18s;
+}
+.ep-card.done::before { background: var(--ok); }
+.ep-card:hover {
+  border-color: var(--line2);
+  background: var(--panel-2);
+}
+.ep-card.done { background: color-mix(in oklab, var(--panel) 72%, var(--bg)); }
+
+.ep-card input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--line2);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.ep-card input[type="checkbox"]:hover { border-color: var(--accent); }
+.ep-card input[type="checkbox"]:checked {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.ep-card input[type="checkbox"]:checked::after {
+  content: "";
+  width: 10px;
+  height: 5.5px;
+  border: solid #06210f;
+  border-width: 0 0 2.2px 2.2px;
+  transform: translateY(-1.5px) rotate(-45deg);
+}
+
+.ep-open {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 10px;
+}
+.ep-open:hover:not(:disabled) { background: transparent; transform: none; }
+
+.ep-num {
+  font: 800 18px / 1 var(--display);
+  letter-spacing: 0.04em;
+  color: var(--muted-dim);
+  min-width: 24px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ep-card.done .ep-num { color: var(--ok); opacity: 0.75; }
+
+.ep-title {
+  font-size: 13.8px;
+  font-weight: 550;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.ep-card.done .ep-title { color: var(--muted); }
+
+.item-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.mini-pill.note-pill { color: var(--accent); }
+.mini-pill .ico { width: 11px; height: 11px; }
+
+.item-fav-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted-dim);
+  opacity: 0;
+}
+.ep-card:hover .item-fav-btn,
+.ep-card:focus-within .item-fav-btn,
+.item-fav-btn.active { opacity: 1; }
+.item-fav-btn.active { color: var(--gold); }
+
+.note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 2.5px solid var(--accent);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.empty {
+  padding: 32px 20px;
+  border: 1px dashed var(--line2);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+}

@@ -1,0 +1,410 @@
+/* Persistent State Store — 5-Route App Shell, localStorage v2, v1 Legacy Migration, Undo & Cloud Sync */
+(function (global) {
+  'use strict';
+  const DCAU = (global.DCAU = global.DCAU || {});
+
+  const STORAGE_KEY_V2 = 'dcau-companion-v2';
+  const STORAGE_KEY_V1 = 'dcau-companion-v1';
+
+  const Store = {
+    // Persisted user data
+    done: new Set(),
+    completedAt: {},
+    notes: {},
+    ratings: {},
+    favorites: new Set(),
+    activeChapter: 0,
+    updatedAt: 0,
+
+    // UI navigation & view state
+    route: 'home',          // 'home' | 'watch' | 'comics' | 'timeline' | 'archive'
+    watchEra: 'all',        // 'all' | 0 | 1 | 2 | 3 | 4
+    watchFilter: 'all',     // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
+    watchSearch: '',
+    openWatchGroups: new Set(),
+
+    comicEdition: 'all',    // 'all' | 'ba' | 'bra' | 'sa1' | 'sa2' | 'ga' | 'bb' | 'jokerc'
+    comicFilter: 'all',     // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
+    comicSearch: '',
+    comicView: 'wall',      // 'wall' | 'list'
+    comicSize: 'md',        // 'md' | 'lg'
+
+    archiveTab: 'favorites', // 'favorites' | 'rated' | 'notes' | 'activity'
+    chosenComicId: null,
+    drawerItemId: null,
+
+    storageOK: true,
+    undoStack: [],
+    listeners: new Set(),
+
+    // Optional Claude Artifact sync
+    cloudRef: null,
+    cloudOn: false,
+    cloudState: 'local',
+    downloadsNS: null,
+    _writing: false,
+    _writeAgain: false,
+    _cloudTimer: null,
+
+    init() {
+      let loaded = null;
+      try {
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        if (rawV2) loaded = JSON.parse(rawV2);
+        else {
+          const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+          if (rawV1) loaded = JSON.parse(rawV1);
+        }
+      } catch (e) {
+        this.storageOK = false;
+      }
+
+      if (loaded) this._hydrate(loaded);
+
+      // Open the next unfinished watch series by default
+      const nw = this.nextWatch();
+      if (nw) this.openWatchGroups.add(nw.groupId);
+      else this.openWatchGroups.add('btas1');
+    },
+
+    _hydrate(d) {
+      const valid = DCAU.VALID_IDS;
+      this.done = new Set((Array.isArray(d.done) ? d.done : []).filter(id => typeof id === 'string' && valid.has(id)));
+      this.activeChapter = Number.isInteger(d.active) && d.active >= 0 && d.active < 4 ? d.active : 0;
+      this.updatedAt = Number(d.updatedAt) || 0;
+
+      this.completedAt = {};
+      if (d.completedAt && typeof d.completedAt === 'object') {
+        for (const [k, v] of Object.entries(d.completedAt)) {
+          if (valid.has(k) && typeof v === 'number' && v > 0) this.completedAt[k] = v;
+        }
+      }
+
+      this.notes = {};
+      if (d.notes && typeof d.notes === 'object') {
+        for (const [k, v] of Object.entries(d.notes)) {
+          if (valid.has(k) && typeof v === 'string' && v.trim()) this.notes[k] = v;
+        }
+      }
+
+      this.ratings = {};
+      if (d.ratings && typeof d.ratings === 'object') {
+        for (const [k, v] of Object.entries(d.ratings)) {
+          const n = Number(v);
+          if (valid.has(k) && Number.isInteger(n) && n >= 1 && n <= 5) this.ratings[k] = n;
+        }
+      }
+
+      this.favorites = new Set(
+        (Array.isArray(d.favorites) ? d.favorites : []).filter(id => typeof id === 'string' && valid.has(id))
+      );
+    },
+
+    snapshot() {
+      return {
+        version: 2,
+        done: [...this.done],
+        completedAt: { ...this.completedAt },
+        notes: { ...this.notes },
+        ratings: { ...this.ratings },
+        favorites: [...this.favorites],
+        active: this.activeChapter,
+        updatedAt: this.updatedAt
+      };
+    },
+
+    pushUndo(label) {
+      this.undoStack.push({ label, state: this.snapshot() });
+      if (this.undoStack.length > 30) this.undoStack.shift();
+    },
+
+    undo() {
+      const entry = this.undoStack.pop();
+      if (!entry) return null;
+      this._hydrate(entry.state);
+      this.save();
+      this.emit();
+      return entry.label;
+    },
+
+    save() {
+      this.updatedAt = Date.now();
+      const payload = this.snapshot();
+      try {
+        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(payload));
+        localStorage.setItem(STORAGE_KEY_V1, JSON.stringify({
+          done: payload.done,
+          active: payload.active,
+          updatedAt: payload.updatedAt
+        }));
+        this.storageOK = true;
+      } catch (e) {
+        this.storageOK = false;
+      }
+      this._queueCloud();
+    },
+
+    subscribe(fn) {
+      this.listeners.add(fn);
+      return () => this.listeners.delete(fn);
+    },
+
+    emit() {
+      this.listeners.forEach(fn => fn());
+    },
+
+    // Mutations
+    setItemsDone(ids, value, undoLabel) {
+      if (!ids.length) return;
+      if (undoLabel) this.pushUndo(undoLabel);
+      const now = Date.now();
+      for (const id of ids) {
+        if (!DCAU.VALID_IDS.has(id)) continue;
+        if (value) {
+          if (!this.done.has(id)) this.completedAt[id] = now;
+          this.done.add(id);
+        } else {
+          this.done.delete(id);
+          delete this.completedAt[id];
+        }
+      }
+      this.save();
+      this.emit();
+    },
+
+    toggleItemDone(id) {
+      const item = DCAU.ITEM_MAP.get(id);
+      if (!item) return null;
+      const nextVal = !this.done.has(id);
+      const label = nextVal ? `Marked "${item.shortTitle}" complete` : `Unchecked "${item.shortTitle}"`;
+      this.setItemsDone([id], nextVal, label);
+      return { nextVal, label };
+    },
+
+    toggleFavorite(id) {
+      const item = DCAU.ITEM_MAP.get(id);
+      if (!item) return false;
+      const nextVal = !this.favorites.has(id);
+      this.pushUndo(nextVal ? `Favorited "${item.shortTitle}"` : `Removed favorite "${item.shortTitle}"`);
+      if (nextVal) this.favorites.add(id);
+      else this.favorites.delete(id);
+      this.save();
+      this.emit();
+      return nextVal;
+    },
+
+    setRating(id, stars) {
+      if (!DCAU.VALID_IDS.has(id)) return;
+      if (stars >= 1 && stars <= 5) this.ratings[id] = stars;
+      else delete this.ratings[id];
+      this.save();
+      this.emit();
+    },
+
+    setNote(id, text) {
+      if (!DCAU.VALID_IDS.has(id)) return;
+      const str = String(text || '');
+      if (str.trim()) this.notes[id] = str;
+      else delete this.notes[id];
+      this.save();
+      this.emit();
+    },
+
+    setActiveChapter(chIdx) {
+      if (chIdx < 0 || chIdx >= DCAU.CHAPTERS.length) return;
+      this.activeChapter = chIdx;
+      this.chosenComicId = null;
+      this.save();
+      this.emit();
+    },
+
+    importBackup(data) {
+      if (!data || typeof data !== 'object' || !Array.isArray(data.done)) {
+        throw new Error('Invalid backup format');
+      }
+      const validIds = data.done.filter(id => typeof id === 'string' && DCAU.VALID_IDS.has(id));
+      if (data.done.length > 0 && validIds.length === 0) {
+        throw new Error('No recognized DCAU checkpoints in backup');
+      }
+      this.pushUndo('Imported backup');
+      this._hydrate(data);
+      this.chosenComicId = null;
+      this.save();
+      this.emit();
+      return { imported: validIds.length, skipped: data.done.length - validIds.length };
+    },
+
+    resetAll() {
+      this.pushUndo('Reset all progress');
+      this.done.clear();
+      this.completedAt = {};
+      this.notes = {};
+      this.ratings = {};
+      this.favorites.clear();
+      this.activeChapter = 0;
+      this.chosenComicId = null;
+      this.save();
+      this.emit();
+    },
+
+    // Selectors
+    groupDoneCount(g) {
+      let c = 0;
+      for (const i of g.items) if (this.done.has(i.id)) c++;
+      return c;
+    },
+
+    totals(groups) {
+      let a = 0, b = 0;
+      for (const g of groups) {
+        a += this.groupDoneCount(g);
+        b += g.items.length;
+      }
+      return [a, b];
+    },
+
+    timeTotals(groups) {
+      let doneMins = 0, totalMins = 0;
+      for (const g of groups) {
+        const d = this.groupDoneCount(g);
+        doneMins += d * g.minutesPerItem;
+        totalMins += g.items.length * g.minutesPerItem;
+      }
+      return { doneMins, totalMins, remMins: Math.max(0, totalMins - doneMins) };
+    },
+
+    firstUnfinishedInGroup(g) {
+      const found = g.items.find(i => !this.done.has(i.id));
+      return found ? DCAU.ITEM_MAP.get(found.id) : null;
+    },
+
+    nextWatch() {
+      for (const g of DCAU.GROUPS) {
+        if (g.kind === 'watch' && g.ch !== 4) {
+          const item = this.firstUnfinishedInGroup(g);
+          if (item) return item;
+        }
+      }
+      return null;
+    },
+
+    comicOptions(ch = null) {
+      const out = [];
+      for (const g of DCAU.GROUPS) {
+        if (g.kind === 'read' && (ch === null || g.ch === ch)) {
+          const item = this.firstUnfinishedInGroup(g);
+          if (item) out.push(item);
+        }
+      }
+      return out;
+    },
+
+    nextComic() {
+      const inEra = this.comicOptions(this.activeChapter);
+      const pool = inEra.length ? inEra : this.comicOptions(null);
+      const picked = pool.find(i => i.id === this.chosenComicId) || pool[0] || null;
+      this.chosenComicId = picked ? picked.id : null;
+      return { item: picked, pool };
+    },
+
+    averageRating() {
+      const vals = Object.values(this.ratings);
+      if (!vals.length) return 0;
+      return vals.reduce((s, v) => s + v, 0) / vals.length;
+    },
+
+    // Optional Claude Artifact Cloud Sync
+    async initCloudSync(onStatusChange) {
+      const C = global.claude;
+      if (!C || typeof C.use !== 'function') {
+        this.cloudState = 'local';
+        if (onStatusChange) onStatusChange();
+        return;
+      }
+      this.cloudState = 'connecting';
+      if (onStatusChange) onStatusChange();
+      C.use('downloads').then(d => { this.downloadsNS = d || null; }).catch(() => {});
+      let db = null, user = null, id = null;
+      try {
+        [db, user] = await Promise.all([C.use('db'), C.use('user')]);
+        id = user ? await user.id() : null;
+      } catch (e) {}
+      if (!db || !id) {
+        this.cloudState = 'local';
+        if (onStatusChange) onStatusChange();
+        return;
+      }
+      try {
+        this.cloudRef = db.doc('data/users/' + id + '/dcau-progress');
+      } catch (e) {
+        this.cloudState = 'local';
+        if (onStatusChange) onStatusChange();
+        return;
+      }
+      this.cloudOn = true;
+      const timeout = setTimeout(() => {
+        if (this.cloudState === 'connecting') {
+          this.cloudState = 'offline';
+          if (onStatusChange) onStatusChange();
+        }
+      }, 10000);
+
+      this.cloudRef.onSnapshot(
+        snap => {
+          if (snap.metadata && snap.metadata.hasPendingWrites) return;
+          const d = snap.exists ? snap.data() : null;
+          const cs = d ? Number(d.updatedAt) || 0 : 0;
+          if (!snap.metadata || !snap.metadata.fromCache) {
+            clearTimeout(timeout);
+            if (this.cloudOn && this.cloudState !== 'local') this.cloudState = 'synced';
+          }
+          if (d && cs > this.updatedAt) {
+            this._hydrate(d);
+            try { localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(this.snapshot())); } catch (e) {}
+            this.emit();
+          } else if ((!snap.metadata || !snap.metadata.fromCache) && this.updatedAt > cs) {
+            this._pushCloud(onStatusChange);
+          }
+          if (onStatusChange) onStatusChange();
+        },
+        err => {
+          clearTimeout(timeout);
+          this.cloudState = err && err.code === 'revoked' ? 'local' : 'offline';
+          if (this.cloudState === 'local') this.cloudOn = false;
+          if (onStatusChange) onStatusChange();
+        }
+      );
+    },
+
+    _queueCloud() {
+      if (!this.cloudRef || !this.cloudOn) return;
+      clearTimeout(this._cloudTimer);
+      this._cloudTimer = setTimeout(() => this._pushCloud(), 700);
+    },
+
+    async _pushCloud(onStatusChange) {
+      if (!this.cloudRef || !this.cloudOn) return;
+      if (this._writing) { this._writeAgain = true; return; }
+      this._writing = true;
+      try {
+        await this.cloudRef.set(this.snapshot());
+        this.cloudState = 'synced';
+      } catch (e) {
+        if (e && (e.code === 'invalid_argument' || e.code === 'revoked' || e.code === 'not_granted')) {
+          this.cloudOn = false;
+          this.cloudState = 'local';
+        } else {
+          this.cloudState = 'offline';
+        }
+      }
+      this._writing = false;
+      if (onStatusChange) onStatusChange();
+      if (this._writeAgain) {
+        this._writeAgain = false;
+        this._pushCloud(onStatusChange);
+      }
+    }
+  };
+
+  DCAU.Store = Store;
+})(window);

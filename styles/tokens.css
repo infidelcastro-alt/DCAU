@@ -1,0 +1,59 @@
+/* Design Tokens — Studio Obsidian & Chapter-Keyed Ambient Noir */
+:root {
+  color-scheme: dark;
+  --h: 18;
+  --accent: #ef6356;
+  --accent-rgb: 239, 99, 86;
+  --moon-hi: #ffa291;
+  --gold: #f0be5b;
+  --text: #f5f2eb;
+  --text-soft: #d5cfc5;
+  --ink: #110c0d;
+
+  /* Crisp studio obsidian surfaces */
+  --bg: #08090c;
+  --bg-deep: #050608;
+  --rail: #0c0d12;
+  --panel: #11131a;
+  --panel-2: #161923;
+  --raised: #1d212e;
+  --glass: rgba(17, 19, 26, 0.78);
+  --line: rgba(255, 255, 255, 0.085);
+  --line2: rgba(255, 255, 255, 0.165);
+  --muted: #9b9aa6;
+  --muted-dim: #6c6c78;
+  --sky: #4a191b;
+  --far: #150e12;
+
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #ff8075;
+
+  --display: "Big Shoulders Display", "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --rail-w: 268px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+
+  --ease-out: cubic-bezier(0.2, 0.78, 0.22, 1);
+  --shadow-card: 0 20px 50px -24px rgba(0, 0, 0, 0.9);
+  --shadow-cover: 0 18px 36px -14px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.11);
+  --shadow-pop: 0 32px 84px rgba(0, 0, 0, 0.85);
+}
+
+@supports (color: oklch(0 0 0)) {
+  :root {
+    --bg: oklch(0.13 0.01 var(--h));
+    --bg-deep: oklch(0.105 0.009 var(--h));
+    --rail: oklch(0.145 0.012 var(--h));
+    --panel: oklch(0.175 0.014 var(--h));
+    --panel-2: oklch(0.205 0.017 var(--h));
+    --raised: oklch(0.245 0.02 var(--h));
+    --sky: oklch(0.35 0.115 var(--h));
+    --far: oklch(0.19 0.032 var(--h));
+  }
+}
