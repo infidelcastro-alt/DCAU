@@ -5,21 +5,6 @@
 
   const PLAYLIST_DEFS = [
     {
-      id: 'essential',
-      title: 'The Essential DCAU',
-      tagline: 'The distilled, landmark canon path from BTAS to Epilogue — every masterpiece & major turning point.',
-      color: '#eab95e',
-      threadId: 'all',
-      arcIds: [
-        'arc-twoface', 'arc-heart', 'arc-clay', 'arc-phantasm', 'arc-robin', 'arc-demon', 'arc-ba-madlove',
-        'arc-subzero', 'arc-overtheedge', 'arc-madlove-ep',
-        'arc-krypton', 'arc-wf', 'arc-apokolips', 'arc-legacy',
-        'arc-origins', 'arc-twilight', 'arc-betterworld', 'arc-starcrossed',
-        'arc-question', 'arc-flashpoint', 'arc-divided', 'arc-destroyer',
-        'arc-rebirth', 'arc-rotj', 'arc-epilogue'
-      ]
-    },
-    {
       id: 'cadmus',
       title: 'Project Cadmus Conspiracy',
       tagline: 'The acclaimed political thriller spanning STAS, Justice League, JLU, and Epilogue.',
@@ -138,7 +123,7 @@
 
     renderHTML() {
       const { Store, ReadingTree, esc, nice, pctLabel, bar, formatDuration, itemCover, ICONS } = DCAU;
-      const activeId = PLAYLIST_MAP.has(Store.activePlaylist) ? Store.activePlaylist : 'essential';
+      const activeId = PLAYLIST_MAP.has(Store.activePlaylist) ? Store.activePlaylist : PLAYLIST_DEFS[0].id;
       const activeDef = PLAYLIST_MAP.get(activeId);
       const stats = this.getStats(activeDef, Store.playlistWatchOnly);
       const nextStep = stats.steps.find(s => !s.isDone) || null;

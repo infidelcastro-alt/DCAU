@@ -19,7 +19,7 @@
 
     // UI navigation & view state
     route: 'home',          // 'home' | 'chapter' | 'watch' | 'comics' | 'timeline' | 'archive'
-    activePlaylist: 'essential', // selected curated storyline playlist id
+    activePlaylist: 'cadmus',    // selected curated storyline playlist id
     playlistWatchOnly: false,
     revealedSpoilers: new Set(), // per-session manually revealed classified items
     chapterTab: 'all',      // 'all' | 'watch' | 'read'
