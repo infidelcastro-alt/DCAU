@@ -473,8 +473,24 @@
         const treeMode = e.target.closest('[data-tree-mode]');
         if (treeMode) {
           DCAU.ReadingTree.mode = treeMode.dataset.treeMode;
+          DCAU.ReadingTree.selectedId = null;
           DCAU.ReadingTree._initializedView = false;
           DCAU.renderTimelineView();
+          return;
+        }
+
+        const treeThread = e.target.closest('[data-tree-thread]');
+        if (treeThread) {
+          const tid = treeThread.dataset.treeThread;
+          DCAU.ReadingTree.activeThread = DCAU.ReadingTree.activeThread === tid && tid !== 'all' ? 'all' : tid;
+          DCAU.renderTimelineView();
+          return;
+        }
+
+        const toggleArc = e.target.closest('[data-tree-toggle-arc]');
+        if (toggleArc) {
+          const msg = DCAU.ReadingTree.toggleArc(toggleArc.dataset.treeToggleArc);
+          if (msg) this.toast(msg, true);
           return;
         }
 
@@ -491,9 +507,7 @@
             DCAU.ReadingTree.focusUnfinished = !DCAU.ReadingTree.focusUnfinished;
             DCAU.renderTimelineView();
           } else if (act === 'focus-next') {
-            const nw = Store.nextWatch();
-            const targetId = nw ? nw.groupId : 'epilogue';
-            DCAU.ReadingTree.focusNode(targetId);
+            DCAU.ReadingTree.focusNextUp();
           } else if (act === 'fullscreen') {
             DCAU.ReadingTree.fullscreen = !DCAU.ReadingTree.fullscreen;
             document.body.style.overflow = DCAU.ReadingTree.fullscreen ? 'hidden' : '';

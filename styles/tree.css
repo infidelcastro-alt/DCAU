@@ -1,4 +1,4 @@
-/* Interactive HBDB-Inspired DCAU Viewing & Reading Tree */
+/* Interactive HBDB-Inspired DCAU Story Arcs, Character Threads & Overview Tree */
 
 .tree-section {
   background: var(--panel);
@@ -25,9 +25,9 @@
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 18px 22px;
+  padding: 16px 22px;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, var(--bg-deep) 62%, var(--panel));
+  background: color-mix(in oklab, var(--bg-deep) 64%, var(--panel));
 }
 
 .tree-header-left {
@@ -54,14 +54,68 @@
   font-size: 12.5px;
 }
 
+/* Character & Storyline Thread Bar */
+.tree-thread-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(9, 10, 14, 0.72);
+}
+
+.thread-bar-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  margin-right: 4px;
+}
+
+.thread-pill {
+  padding: 5px 11px;
+  min-height: 30px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+  gap: 6px;
+}
+
+.thread-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tc, var(--accent));
+  box-shadow: 0 0 8px color-mix(in oklab, var(--tc, var(--accent)) 70%, transparent);
+  flex: none;
+}
+
+.thread-pill:hover:not(:disabled) {
+  color: var(--text);
+  border-color: color-mix(in oklab, var(--tc, var(--accent)) 55%, var(--line2));
+}
+
+.thread-pill.active {
+  background: color-mix(in oklab, var(--tc, var(--accent)) 22%, #14151c);
+  border-color: var(--tc, var(--accent));
+  color: var(--text);
+  font-weight: 650;
+  box-shadow: 0 0 18px -6px color-mix(in oklab, var(--tc, var(--accent)) 70%, transparent);
+}
+
 /* Interactive Pan & Zoom Viewport */
 .tree-viewport {
   position: relative;
   width: 100%;
-  height: 680px;
+  height: 730px;
   overflow: hidden;
-  background-color: #0b0b0e;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-color: #0a0a0d;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
   background-size: 24px 24px;
   cursor: grab;
   user-select: none;
@@ -96,8 +150,8 @@
 
 .tree-edge {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.16);
-  stroke-width: 1.75;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.65;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s;
@@ -105,45 +159,49 @@
 
 .tree-edge.is-comic-edge {
   stroke-dasharray: 5 4;
-  stroke: rgba(255, 255, 255, 0.14);
+  stroke: rgba(255, 255, 255, 0.13);
 }
 
 .tree-edge.is-done {
-  stroke: color-mix(in oklab, var(--ok) 48%, rgba(255, 255, 255, 0.2));
+  stroke: color-mix(in oklab, var(--ok) 44%, rgba(255, 255, 255, 0.18));
 }
 
+.tree-stage.has-filter .tree-edge,
 .tree-stage.has-hover .tree-edge {
-  opacity: 0.22;
+  opacity: 0.14;
 }
 
+.tree-stage.has-filter .tree-edge.is-thread-lit,
 .tree-stage.has-hover .tree-edge.is-lit {
   opacity: 1;
   stroke: var(--edge-c, var(--accent));
-  stroke-width: 2.6;
-  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--edge-c, var(--accent)) 65%, transparent));
+  stroke-width: 2.65;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--edge-c, var(--accent)) 68%, transparent));
 }
 
 .tree-arrow {
-  fill: rgba(255, 255, 255, 0.24);
+  fill: rgba(255, 255, 255, 0.22);
   transition: fill 0.2s, opacity 0.2s;
 }
-.tree-stage.has-hover .tree-arrow { opacity: 0.2; }
+.tree-stage.has-filter .tree-arrow,
+.tree-stage.has-hover .tree-arrow { opacity: 0.12; }
+.tree-stage.has-filter .tree-arrow.is-thread-lit,
 .tree-stage.has-hover .tree-arrow.is-lit {
   opacity: 1;
   fill: var(--edge-c, var(--accent));
 }
 
-/* HBDB-Style Color-Coded Arc Containers */
+/* HBDB-Style Color-Coded Arc Stack Containers */
 .tree-group {
   position: absolute;
-  border-radius: 11px;
-  padding: 10px;
+  border-radius: 10px;
+  padding: 9px;
   background: color-mix(in oklab, var(--gc) 8%, #121217);
   border: 1px solid color-mix(in oklab, var(--gc) 36%, rgba(255, 255, 255, 0.08));
-  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.88);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   transition: opacity 0.22s, border-color 0.2s;
 }
 
@@ -161,7 +219,7 @@
 }
 
 .tree-group-title {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -174,7 +232,7 @@
 .tree-group-meta {
   font-size: 10px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.44);
   font-variant-numeric: tabular-nums;
 }
 
@@ -182,23 +240,27 @@
 .tree-node {
   position: relative;
   width: 100%;
-  height: 54px;
-  padding: 0 10px;
+  height: 48px;
+  padding: 0 9px;
   border-radius: 7px;
-  background: color-mix(in oklab, var(--gc) 6%, #18181f);
-  border: 1px dashed color-mix(in oklab, var(--gc) 42%, rgba(255, 255, 255, 0.12));
+  background: color-mix(in oklab, var(--gc) 5%, #17171e);
+  border: 1px dashed color-mix(in oklab, var(--gc) 40%, rgba(255, 255, 255, 0.11));
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   text-align: left;
   justify-content: flex-start;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.16s var(--ease-out), border-color 0.16s, background-color 0.16s, box-shadow 0.18s, opacity 0.2s;
+  transition: transform 0.15s var(--ease-out), border-color 0.15s, background-color 0.15s, box-shadow 0.18s, opacity 0.2s;
+}
+
+.tree-node.is-macro {
+  height: 54px;
 }
 
 .tree-node:hover {
-  background: color-mix(in oklab, var(--gc) 16%, #1d1d26);
+  background: color-mix(in oklab, var(--gc) 18%, #1e1e28);
   border-style: solid;
   border-color: var(--gc);
   transform: translateX(2px);
@@ -207,33 +269,44 @@
 .tree-node.is-done {
   border-style: solid;
   border-color: color-mix(in oklab, var(--ok) 55%, rgba(255, 255, 255, 0.14));
-  background: color-mix(in oklab, var(--ok) 8%, #15171c);
+  background: color-mix(in oklab, var(--ok) 8%, #15181c);
 }
 
 .tree-node.is-current {
   border-style: solid;
   border-color: var(--gc);
-  background: color-mix(in oklab, var(--gc) 18%, #1b1a22);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--gc) 55%, transparent), 0 0 22px -6px color-mix(in oklab, var(--gc) 65%, transparent);
+  background: color-mix(in oklab, var(--gc) 19%, #1b1a23);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--gc) 55%, transparent), 0 0 20px -6px color-mix(in oklab, var(--gc) 68%, transparent);
 }
 
 .tree-node.is-selected {
   border-style: solid;
   border-color: var(--text);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--gc) 65%, #fff);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--gc) 70%, #fff);
 }
 
 .tree-stage.focus-unfinished .tree-node.is-done {
-  opacity: 0.34;
+  opacity: 0.3;
+}
+
+.tree-stage.has-filter .tree-node:not(.is-thread-lit) {
+  opacity: 0.24;
+}
+
+.tree-stage.has-filter .tree-node.is-thread-lit {
+  border-style: solid;
+  border-color: var(--tc, var(--gc));
+  background: color-mix(in oklab, var(--tc, var(--gc)) 16%, #181822);
+  box-shadow: 0 0 16px -6px color-mix(in oklab, var(--tc, var(--gc)) 75%, transparent);
 }
 
 .tree-stage.has-hover .tree-node:not(.is-lit):not(:hover) {
-  opacity: 0.42;
+  opacity: 0.34;
 }
 
 .tree-node-ico {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   flex: none;
   display: grid;
@@ -242,7 +315,7 @@
   border: 1px solid color-mix(in oklab, var(--gc) 45%, rgba(255, 255, 255, 0.15));
   color: var(--gc);
 }
-.tree-node-ico .ico { width: 12px; height: 12px; }
+.tree-node-ico .ico { width: 11px; height: 11px; }
 
 .tree-node.is-done .tree-node-ico {
   background: var(--ok);
@@ -254,11 +327,11 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 2px;
+  gap: 1.5px;
 }
 
 .tree-node-title {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
@@ -268,7 +341,7 @@
 }
 
 .tree-node-sub {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -278,7 +351,7 @@
 
 .tree-node-star {
   color: var(--gold);
-  font-size: 12px;
+  font-size: 11.5px;
   flex: none;
 }
 
@@ -288,7 +361,7 @@
   right: 0;
   bottom: 0;
   height: 2.5px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
 }
 .tree-node-bar span {
   display: block;
@@ -298,7 +371,7 @@
 }
 .tree-node.is-done .tree-node-bar span { background: var(--ok); }
 
-/* Floating HUD (Zoom + Legend + Hint) */
+/* Floating HUD (Legend + Zoom) */
 .tree-hud-top {
   position: absolute;
   top: 12px;
@@ -307,7 +380,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
   pointer-events: none;
 }
 
@@ -317,7 +389,7 @@
   gap: 10px;
   padding: 5px 11px;
   border-radius: 99px;
-  background: rgba(11, 11, 15, 0.84);
+  background: rgba(10, 10, 14, 0.86);
   border: 1px solid var(--line);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -326,25 +398,10 @@
   pointer-events: auto;
 }
 
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.legend-line {
-  width: 14px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.45);
-}
-.legend-line.dashed {
-  background: none;
-  border-top: 2px dashed rgba(255, 255, 255, 0.45);
-}
-.legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.legend-line { width: 14px; height: 2px; background: rgba(255, 255, 255, 0.45); }
+.legend-line.dashed { background: none; border-top: 2px dashed rgba(255, 255, 255, 0.45); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
 
 .tree-zoom-hud {
   position: absolute;
@@ -356,7 +413,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 11px;
-  background: rgba(11, 11, 15, 0.86);
+  background: rgba(10, 10, 14, 0.88);
   border: 1px solid var(--line2);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -384,7 +441,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Bottom Node Inspector Bar */
+/* Bottom Node / Arc Inspector Bar */
 .tree-inspector {
   position: absolute;
   left: 14px;
@@ -396,43 +453,39 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 12px 16px;
+  padding: 13px 16px;
   border-radius: 14px;
-  background: rgba(15, 16, 22, 0.94);
+  background: rgba(14, 15, 22, 0.95);
   border: 1px solid var(--line2);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.82);
   animation: toastIn 0.18s var(--ease-out);
 }
 
 .tree-insp-left {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 14px;
   min-width: 0;
   flex: 1;
 }
 .tree-insp-cover {
-  width: 38px;
-  height: 57px;
+  width: 42px;
+  height: 62px;
   border-radius: 5px;
   overflow: hidden;
   flex: none;
   background: var(--raised);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
 }
 .tree-insp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.tree-insp-info { min-width: 0; display: grid; gap: 2px; }
-.tree-insp-info strong {
-  font-size: 15px;
-  font-weight: 650;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tree-insp-info small { font-size: 12.5px; color: var(--muted); }
+.tree-insp-info { min-width: 0; display: grid; gap: 3px; }
+.tree-insp-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tree-insp-info strong { font-size: 15px; font-weight: 650; }
+.tree-insp-info small { font-size: 12px; color: var(--muted); }
+.tree-insp-blurb { font-size: 12.5px; color: var(--text-soft); line-height: 1.4; }
 
 .tree-insp-actions {
   display: flex;
@@ -443,7 +496,7 @@
 .tree-insp-actions button { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
 
 @media (max-width: 720px) {
-  .tree-viewport { height: 540px; }
+  .tree-viewport { height: 560px; }
   .tree-legend-pill { display: none; }
   .tree-inspector { left: 10px; right: 10px; bottom: 10px; padding: 10px 12px; }
 }
