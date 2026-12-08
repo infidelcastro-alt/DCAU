@@ -14,7 +14,7 @@
 
   DCAU.CHAPTER_ART = {
     btas:         { src: 'assets/images/chapter-btas.webp',         alt: 'Batman: The Animated Series poster', pos: '50% 25%' },
-    worldsfinest: { src: 'assets/images/chapter-worldsfinest.webp', alt: 'Batman and Superman animated artwork', pos: '28% 50%' },
+    worldsfinest: { src: 'assets/images/chapter-worldsfinest.jpg',  alt: 'Batman and Superman animated artwork', pos: '38% 50%' },
     jlu:          { src: 'assets/images/chapter-jlu.jpeg',          alt: 'Justice League Unlimited ensemble artwork', pos: '50% 30%' },
     beyond:       { src: 'assets/images/chapter-beyond.webp',       alt: 'Batman Beyond poster', pos: '50% 20%' }
   };
