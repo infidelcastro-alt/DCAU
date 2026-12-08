@@ -1,4 +1,12 @@
 ﻿@font-face {
+  font-family: "Andes";
+  src: url("../assets/fonts/andes.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Big Shoulders Display";
   src: url("../assets/fonts/big-shoulders-display-1.woff2") format("woff2");
   font-weight: 100 900;

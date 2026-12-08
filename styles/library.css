@@ -48,8 +48,8 @@
   gap: 6px;
 }
 .chapter-hub-copy h1 {
-  font: 800 clamp(40px, 4.8vw, 68px) / 0.88 var(--display);
-  letter-spacing: 0.012em;
+  font: 400 clamp(32px, 3.8vw, 54px) / 1.06 var(--display);
+  letter-spacing: 0.045em;
   text-transform: uppercase;
 }
 .chapter-hub-copy > p {
@@ -78,7 +78,7 @@
 }
 .chapter-hub-ring-label strong {
   display: block;
-  font: 800 24px / 1 var(--display);
+  font: 800 24px / 1 var(--num);
   color: var(--c, var(--accent));
   font-variant-numeric: tabular-nums;
 }
@@ -98,8 +98,8 @@
   border-bottom: 1px solid var(--line);
 }
 .chapter-section-divider h2 {
-  font: 800 clamp(26px, 2.8vw, 36px) / 0.96 var(--display);
-  letter-spacing: 0.02em;
+  font: 400 clamp(22px, 2.3vw, 30px) / 1.1 var(--display);
+  letter-spacing: 0.045em;
   text-transform: uppercase;
 }
 .chapter-section-divider small {
@@ -123,8 +123,8 @@
 }
 
 .page-head h1 {
-  font: 800 clamp(40px, 4.6vw, 66px) / 0.88 var(--display);
-  letter-spacing: 0.012em;
+  font: 400 clamp(32px, 3.6vw, 52px) / 1.06 var(--display);
+  letter-spacing: 0.045em;
   text-transform: uppercase;
   margin-top: 5px;
 }
@@ -326,8 +326,8 @@
 .vault-edition-left .book-cover { width: 52px; height: 78px; }
 
 .vault-edition-left h2 {
-  font: 800 28px / 0.96 var(--display);
-  letter-spacing: 0.02em;
+  font: 400 22px / 1.12 var(--display);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .vault-edition-left small { display: block; margin-top: 3px; font-size: 13px; }
@@ -415,7 +415,7 @@
   padding: 14px;
   text-align: center;
   background: linear-gradient(155deg, var(--raised), var(--bg-deep));
-  font: 700 18px / 1.1 var(--display);
+  font: 700 18px / 1.1 var(--num);
   text-transform: uppercase;
   color: var(--muted);
   z-index: 0;
@@ -640,8 +640,8 @@
   flex-wrap: wrap;
 }
 .series-meta strong {
-  font: 800 25px / 1 var(--display);
-  letter-spacing: 0.02em;
+  font: 400 20px / 1.12 var(--display);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .media-tag {
@@ -783,7 +783,7 @@
 .ep-open:hover:not(:disabled) { background: transparent; transform: none; }
 
 .ep-num {
-  font: 800 18px / 1 var(--display);
+  font: 800 18px / 1 var(--num);
   letter-spacing: 0.04em;
   color: var(--muted-dim);
   min-width: 24px;

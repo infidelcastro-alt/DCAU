@@ -29,7 +29,8 @@
   --warn: #fbbf24;
   --danger: #ff8075;
 
-  --display: "Big Shoulders Display", "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif;
+  --display: "Andes", "Big Shoulders Display", "Bahnschrift Condensed", sans-serif;
+  --num: "Big Shoulders Display", "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif;
   --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --rail-w: 268px;

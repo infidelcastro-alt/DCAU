@@ -237,8 +237,8 @@ kbd, .kbd {
 
 .rail-brand-copy strong {
   display: block;
-  font: 800 20px / 0.96 var(--display);
-  letter-spacing: 0.05em;
+  font: 400 17px / 1.12 var(--display);
+  letter-spacing: 0.055em;
   text-transform: uppercase;
   color: var(--text);
 }
@@ -416,7 +416,7 @@ kbd, .kbd {
   font-variant-numeric: tabular-nums;
 }
 .rail-prog-row strong {
-  font: 800 20px / 1 var(--display);
+  font: 800 20px / 1 var(--num);
   letter-spacing: 0.03em;
   color: var(--accent);
 }

@@ -36,8 +36,8 @@
 }
 
 .tree-header-left h2 {
-  font: 800 28px / 0.96 var(--display);
-  letter-spacing: 0.02em;
+  font: 400 23px / 1.1 var(--display);
+  letter-spacing: 0.045em;
   text-transform: uppercase;
 }
 

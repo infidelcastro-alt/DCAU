@@ -93,8 +93,8 @@
 }
 
 .cinema-hero h1 {
-  font: 800 clamp(54px, 6.2vw, 98px) / 0.86 var(--display);
-  letter-spacing: 0.004em;
+  font: 400 clamp(40px, 4.9vw, 72px) / 1.06 var(--display);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
@@ -307,7 +307,7 @@
 }
 
 .kpi-val {
-  font: 800 38px / 1 var(--display);
+  font: 800 38px / 1 var(--num);
   letter-spacing: 0.015em;
   font-variant-numeric: tabular-nums;
 }
@@ -325,8 +325,8 @@
 }
 
 .sec-title {
-  font: 800 clamp(28px, 3vw, 40px) / 0.94 var(--display);
-  letter-spacing: 0.018em;
+  font: 400 clamp(24px, 2.5vw, 34px) / 1.1 var(--display);
+  letter-spacing: 0.045em;
   text-transform: uppercase;
   margin-top: 4px;
 }
@@ -431,7 +431,7 @@
   border-radius: 99px;
   background: rgba(8, 9, 12, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  font: 800 13px / 1 var(--display);
+  font: 800 13px / 1 var(--num);
   letter-spacing: 0.1em;
   color: var(--c);
   -webkit-backdrop-filter: blur(8px);
@@ -464,9 +464,9 @@
   z-index: 2;
 }
 .era-poster-overlay h3 {
-  font: 800 26px / 0.96 var(--display);
+  font: 400 21px / 1.12 var(--display);
   text-transform: uppercase;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.045em;
 }
 .era-poster-overlay small {
   display: block;
@@ -531,9 +531,9 @@
 }
 .finale-media .continue-cover { width: 64px; height: 96px; }
 .finale-banner h2 {
-  font: 800 clamp(36px, 4vw, 56px) / 0.88 var(--display);
+  font: 400 clamp(30px, 3.4vw, 46px) / 1.06 var(--display);
   text-transform: uppercase;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.05em;
   margin: 5px 0 7px;
 }
 .finale-banner p:not(.lab) { color: var(--muted); max-width: 56ch; font-size: 14px; }
