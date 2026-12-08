@@ -14,10 +14,14 @@
     ratings: {},
     favorites: new Set(),
     activeChapter: 0,
+    spoilerShield: false,
     updatedAt: 0,
 
     // UI navigation & view state
     route: 'home',          // 'home' | 'chapter' | 'watch' | 'comics' | 'timeline' | 'archive'
+    activePlaylist: 'essential', // selected curated storyline playlist id
+    playlistWatchOnly: false,
+    revealedSpoilers: new Set(), // per-session manually revealed classified items
     chapterTab: 'all',      // 'all' | 'watch' | 'read'
     chapterFilter: 'all',   // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
     chapterSearch: '',
@@ -75,6 +79,7 @@
       const valid = DCAU.VALID_IDS;
       this.done = new Set((Array.isArray(d.done) ? d.done : []).filter(id => typeof id === 'string' && valid.has(id)));
       this.activeChapter = Number.isInteger(d.active) && d.active >= 0 && d.active < 4 ? d.active : 0;
+      this.spoilerShield = Boolean(d.spoilerShield);
       this.updatedAt = Number(d.updatedAt) || 0;
 
       this.completedAt = {};
@@ -113,6 +118,7 @@
         ratings: { ...this.ratings },
         favorites: [...this.favorites],
         active: this.activeChapter,
+        spoilerShield: this.spoilerShield,
         updatedAt: this.updatedAt
       };
     },
@@ -219,6 +225,20 @@
       this.activeChapter = chIdx;
       this.chosenComicId = null;
       this.save();
+      this.emit();
+    },
+
+    toggleSpoilerShield() {
+      this.spoilerShield = !this.spoilerShield;
+      if (!this.spoilerShield) this.revealedSpoilers.clear();
+      this.save();
+      this.emit();
+      return this.spoilerShield;
+    },
+
+    revealSpoiler(key) {
+      if (!key) return;
+      this.revealedSpoilers.add(key);
       this.emit();
     },
 

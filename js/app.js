@@ -188,15 +188,22 @@
         bodyHTML: `
           <p style="margin-bottom:12px">${DCAU.esc(SYNC_TEXT[DCAU.Store.cloudState] || SYNC_TEXT.local)}</p>
           <div style="display:grid;gap:8px">
+            <button type="button" id="mobShieldTrigger">Spoiler Shield: ${DCAU.Store.spoilerShield ? 'ON (Click to disable)' : 'OFF (Click to enable)'}</button>
             <button type="button" id="mobExportTrigger">Export backup (.json)</button>
             <button type="button" id="mobImportTrigger">Import backup (.json)</button>
             <button type="button" id="mobResetTrigger" style="color:var(--danger)">Reset all progress</button>
           </div>`
       });
       setTimeout(() => {
+        const shd = DCAU.$('mobShieldTrigger');
         const exp = DCAU.$('mobExportTrigger');
         const imp = DCAU.$('mobImportTrigger');
         const rst = DCAU.$('mobResetTrigger');
+        if (shd) shd.onclick = () => {
+          DCAU.$('askYes').click();
+          const on = DCAU.Store.toggleSpoilerShield();
+          this.toast(on ? 'Spoiler Shield ON — unwatched lore classified.' : 'Spoiler Shield OFF.');
+        };
         if (exp) exp.onclick = () => { DCAU.$('askYes').click(); this.exportBackup(); };
         if (imp) imp.onclick = () => { DCAU.$('askYes').click(); DCAU.$('fileInput').click(); };
         if (rst) rst.onclick = async () => {
@@ -461,11 +468,105 @@
           return;
         }
 
+        // Spoiler Shield global toggle
+        if (e.target.closest('[data-toggle-spoiler]')) {
+          const on = Store.toggleSpoilerShield();
+          this.toast(on ? 'Spoiler Shield ON — unwatched lore & twist links classified.' : 'Spoiler Shield OFF — all lore & continuity links visible.');
+          return;
+        }
+
+        // Temporarily reveal a single classified spoiler item
+        const revealBtn = e.target.closest('[data-reveal-spoiler]');
+        if (revealBtn) {
+          e.stopPropagation();
+          Store.revealSpoiler(revealBtn.dataset.revealSpoiler);
+          return;
+        }
+
+        // Curated Storyline Playlists controls
+        const selPl = e.target.closest('[data-select-playlist]');
+        if (selPl) {
+          Store.activePlaylist = selPl.dataset.selectPlaylist;
+          DCAU.renderTimelineView();
+          return;
+        }
+
+        const plWatch = e.target.closest('[data-pl-watchonly]');
+        if (plWatch) {
+          Store.playlistWatchOnly = plWatch.dataset.plWatchonly === 'true';
+          DCAU.renderTimelineView();
+          return;
+        }
+
+        const launchPl = e.target.closest('[data-launch-playlist]');
+        if (launchPl) {
+          const pid = launchPl.dataset.launchPlaylist;
+          if (DCAU.ReadingTree && DCAU.ReadingTree.fullscreen) {
+            DCAU.ReadingTree.fullscreen = false;
+            document.body.style.overflow = '';
+          }
+          if (DCAU.PLAYLIST_MAP && DCAU.PLAYLIST_MAP.has(pid)) {
+            Store.activePlaylist = pid;
+            DCAU.renderTimelineView();
+            setTimeout(() => {
+              const sec = $('dcauPlaylistsSection');
+              if (sec) sec.scrollIntoView({ block: 'start', behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
+            }, 60);
+          }
+          return;
+        }
+
+        const hiTree = e.target.closest('[data-highlight-tree-thread]');
+        if (hiTree) {
+          const tid = hiTree.dataset.highlightTreeThread || 'all';
+          DCAU.ReadingTree.mode = 'arcs';
+          DCAU.ReadingTree.activeThread = tid;
+          DCAU.ReadingTree.selectedId = null;
+          DCAU.ReadingTree.selectedEdgeIdx = null;
+          DCAU.renderTimelineView();
+          setTimeout(() => {
+            const sec = $('dcauTreeSection');
+            if (sec) sec.scrollIntoView({ block: 'start', behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
+          }, 60);
+          return;
+        }
+
+        const focusScroll = e.target.closest('[data-tree-focus-scroll]');
+        if (focusScroll) {
+          e.stopPropagation();
+          const nid = focusScroll.dataset.treeFocusScroll;
+          DCAU.ReadingTree.mode = 'arcs';
+          DCAU.ReadingTree.activeThread = 'all';
+          DCAU.renderTimelineView();
+          setTimeout(() => {
+            const sec = $('dcauTreeSection');
+            if (sec) sec.scrollIntoView({ block: 'center', behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
+            DCAU.ReadingTree.focusNode(nid);
+          }, 70);
+          return;
+        }
+
         // Interactive Reading Tree controls
+        const treeEdgeHit = e.target.closest('[data-tree-edge]');
+        if (treeEdgeHit) {
+          const idx = Number(treeEdgeHit.dataset.treeEdge);
+          DCAU.ReadingTree.selectedEdgeIdx = DCAU.ReadingTree.selectedEdgeIdx === idx ? null : idx;
+          DCAU.ReadingTree.selectedId = null;
+          DCAU.renderTimelineView();
+          return;
+        }
+
+        const treeFocus = e.target.closest('[data-tree-focus]');
+        if (treeFocus) {
+          DCAU.ReadingTree.focusNode(treeFocus.dataset.treeFocus);
+          return;
+        }
+
         const treeNode = e.target.closest('[data-tree-node]');
         if (treeNode) {
           const gid = treeNode.dataset.treeNode;
           DCAU.ReadingTree.selectedId = DCAU.ReadingTree.selectedId === gid ? null : gid;
+          DCAU.ReadingTree.selectedEdgeIdx = null;
           DCAU.renderTimelineView();
           return;
         }
@@ -474,6 +575,8 @@
         if (treeMode) {
           DCAU.ReadingTree.mode = treeMode.dataset.treeMode;
           DCAU.ReadingTree.selectedId = null;
+          DCAU.ReadingTree.selectedEdgeIdx = null;
+          DCAU.ReadingTree.searchQuery = '';
           DCAU.ReadingTree._initializedView = false;
           DCAU.renderTimelineView();
           return;
@@ -483,12 +586,14 @@
         if (treeThread) {
           const tid = treeThread.dataset.treeThread;
           DCAU.ReadingTree.activeThread = DCAU.ReadingTree.activeThread === tid && tid !== 'all' ? 'all' : tid;
+          DCAU.ReadingTree.selectedEdgeIdx = null;
           DCAU.renderTimelineView();
           return;
         }
 
         const toggleArc = e.target.closest('[data-tree-toggle-arc]');
         if (toggleArc) {
+          e.stopPropagation();
           const msg = DCAU.ReadingTree.toggleArc(toggleArc.dataset.treeToggleArc);
           if (msg) this.toast(msg, true);
           return;
@@ -515,6 +620,7 @@
             DCAU.renderTimelineView();
           } else if (act === 'close-insp') {
             DCAU.ReadingTree.selectedId = null;
+            DCAU.ReadingTree.selectedEdgeIdx = null;
             DCAU.renderTimelineView();
           }
           return;

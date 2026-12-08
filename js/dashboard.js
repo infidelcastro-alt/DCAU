@@ -130,7 +130,7 @@
         <div>
           <p class="lab">Universe Telemetry &amp; Roadmap</p>
           <h1>Timeline &amp; Stats</h1>
-          <p>Your complete DCAU progress at a glance — completion rings, screen and reading time invested, and the full 18-step chronological viewing roadmap.</p>
+          <p>Your complete DCAU command center — completion rings, guided storyline playlists, and the interactive 59-arc continuity tree with Spoiler Shield.</p>
         </div>
         <div class="page-head-right">
           <button type="button" data-route="archive">${ICONS.starFilled}<span>My Archive</span></button>
@@ -223,6 +223,8 @@
         </div>
         <div class="dash-chapters">${chapterCardsHTML}</div>
       </section>
+
+      ${DCAU.Playlists.renderHTML()}
 
       ${DCAU.ReadingTree.renderHTML()}`;
 

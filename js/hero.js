@@ -70,6 +70,17 @@
         </div>
         ${bar(doneAll, totalAll, 'var(--accent)')}`;
     }
+
+    // Spoiler Shield rail toggle sync
+    const shieldBtn = $('railShieldBtn');
+    const shieldState = $('railShieldState');
+    if (shieldBtn) {
+      shieldBtn.classList.toggle('is-active', Store.spoilerShield);
+      shieldBtn.setAttribute('aria-pressed', String(Store.spoilerShield));
+    }
+    if (shieldState) {
+      shieldState.textContent = Store.spoilerShield ? 'ON' : 'OFF';
+    }
   };
 
   DCAU.renderHome = function renderHome() {

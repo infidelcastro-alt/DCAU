@@ -1,4 +1,4 @@
-/* Interactive HBDB-Inspired DCAU Story Arcs, Character Threads & Overview Tree */
+/* Interactive HBDB++ DCAU Story Arcs, 10 Character Threads, Annotated Wires & Minimap */
 
 .tree-section {
   background: var(--panel);
@@ -54,6 +54,77 @@
   font-size: 12.5px;
 }
 
+.tree-controls button.shield-on {
+  background: color-mix(in oklab, var(--gold) 18%, var(--panel-2));
+  border-color: color-mix(in oklab, var(--gold) 65%, var(--line));
+  color: var(--gold);
+}
+
+/* In-Tree Quick Search */
+.tree-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 195px;
+}
+.tree-search-box .ico {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--muted-dim);
+  pointer-events: none;
+}
+.tree-search-box input {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px 6px 30px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 12.5px;
+}
+.tree-search-box input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.07);
+}
+.tree-search-drop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 280px;
+  max-height: 290px;
+  overflow-y: auto;
+  z-index: 35;
+  padding: 6px;
+  border-radius: 12px;
+  background: #13141c;
+  border: 1px solid var(--line2);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+  display: grid;
+  gap: 3px;
+}
+.tree-search-hit {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font-size: 12.5px;
+}
+.tree-search-hit strong { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree-search-hit small { font-size: 11px; color: var(--muted); flex: none; }
+.tree-search-hit:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--line); }
+.tree-search-empty { padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+
 /* Character & Storyline Thread Bar */
 .tree-thread-bar {
   display: flex;
@@ -108,11 +179,29 @@
   box-shadow: 0 0 18px -6px color-mix(in oklab, var(--tc, var(--accent)) 70%, transparent);
 }
 
+.thread-launch-btn {
+  margin-left: auto;
+  min-height: 30px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 650;
+  background: color-mix(in oklab, var(--tc, var(--accent)) 22%, #161722);
+  border: 1px solid var(--tc, var(--accent));
+  color: var(--text);
+  gap: 6px;
+}
+.thread-launch-btn .ico { width: 13px; height: 13px; }
+.thread-launch-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--tc, var(--accent)) 34%, #181a28);
+  transform: translateY(-1px);
+}
+
 /* Interactive Pan & Zoom Viewport */
 .tree-viewport {
   position: relative;
   width: 100%;
-  height: 730px;
+  height: 760px;
   overflow: hidden;
   background-color: #0a0a0d;
   background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
@@ -139,7 +228,7 @@
   will-change: transform;
 }
 
-/* SVG Orthogonal Wires Layer */
+/* Interactive SVG Orthogonal Wires Layer */
 .tree-wires {
   position: absolute;
   left: 0;
@@ -148,12 +237,21 @@
   pointer-events: none;
 }
 
+.tree-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 15;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
 .tree-edge {
   fill: none;
   stroke: rgba(255, 255, 255, 0.14);
   stroke-width: 1.65;
   stroke-linecap: round;
   stroke-linejoin: round;
+  pointer-events: none;
   transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s;
 }
 
@@ -168,28 +266,52 @@
 
 .tree-stage.has-filter .tree-edge,
 .tree-stage.has-hover .tree-edge {
-  opacity: 0.14;
+  opacity: 0.13;
 }
 
 .tree-stage.has-filter .tree-edge.is-thread-lit,
-.tree-stage.has-hover .tree-edge.is-lit {
-  opacity: 1;
+.tree-stage.has-hover .tree-edge.is-lit,
+.tree-edge.is-edge-selected {
+  opacity: 1 !important;
   stroke: var(--edge-c, var(--accent));
-  stroke-width: 2.65;
-  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--edge-c, var(--accent)) 68%, transparent));
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 7px color-mix(in oklab, var(--edge-c, var(--accent)) 74%, transparent));
 }
 
 .tree-arrow {
   fill: rgba(255, 255, 255, 0.22);
+  pointer-events: none;
   transition: fill 0.2s, opacity 0.2s;
 }
 .tree-stage.has-filter .tree-arrow,
 .tree-stage.has-hover .tree-arrow { opacity: 0.12; }
 .tree-stage.has-filter .tree-arrow.is-thread-lit,
-.tree-stage.has-hover .tree-arrow.is-lit {
-  opacity: 1;
+.tree-stage.has-hover .tree-arrow.is-lit,
+.tree-arrow.is-edge-selected {
+  opacity: 1 !important;
   fill: var(--edge-c, var(--accent));
 }
+
+/* Floating Wire Continuity Tooltip */
+.tree-wire-tooltip {
+  position: absolute;
+  z-index: 25;
+  width: 286px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: rgba(12, 13, 19, 0.96);
+  border: 1px solid var(--line2);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  display: grid;
+  gap: 5px;
+}
+.tree-wire-tooltip.hidden { display: none; }
+.wire-tip-head { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text); line-height: 1.25; }
+.wire-tip-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.wire-tip-thread { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.tree-wire-tooltip p { font-size: 12px; color: var(--text-soft); line-height: 1.42; margin: 0; }
+.tree-wire-tooltip small { font-size: 10.5px; color: var(--muted-dim); }
 
 /* HBDB-Style Color-Coded Arc Stack Containers */
 .tree-group {
@@ -349,6 +471,15 @@
   text-overflow: ellipsis;
 }
 
+.tree-node-shield {
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  flex: none;
+  opacity: 0.85;
+}
+.tree-node-shield .ico { width: 12px; height: 12px; }
+
 .tree-node-star {
   color: var(--gold);
   font-size: 11.5px;
@@ -441,7 +572,61 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Bottom Node / Arc Inspector Bar */
+/* Interactive Corner Radar Minimap */
+.tree-minimap {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 11;
+  padding: 7px 8px 8px;
+  border-radius: 12px;
+  background: rgba(10, 11, 16, 0.9);
+  border: 1px solid var(--line2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  display: grid;
+  gap: 5px;
+  transition: bottom 0.2s var(--ease-out);
+}
+.tree-minimap.has-inspector {
+  bottom: 118px;
+}
+.tree-minimap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tree-minimap-hint {
+  color: var(--muted-dim);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.tree-minimap-canvas {
+  position: relative;
+  border-radius: 6px;
+  background: #07080b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  cursor: crosshair;
+}
+.tree-minimap-canvas svg { display: block; pointer-events: none; }
+.tree-minimap-vp {
+  position: absolute;
+  border: 1.5px solid var(--accent);
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  border-radius: 3px;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+/* Bottom Node / Arc / Continuity Wire Inspector Bar */
 .tree-inspector {
   position: absolute;
   left: 14px;
@@ -455,13 +640,26 @@
   flex-wrap: wrap;
   padding: 13px 16px;
   border-radius: 14px;
-  background: rgba(14, 15, 22, 0.95);
+  background: rgba(14, 15, 22, 0.96);
   border: 1px solid var(--line2);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.82);
   animation: toastIn 0.18s var(--ease-out);
 }
+
+.tree-wire-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--wc, var(--accent)) 18%, #151722);
+  border: 1px solid color-mix(in oklab, var(--wc, var(--accent)) 60%, var(--line));
+  color: var(--wc, var(--accent));
+}
+.tree-wire-badge .ico { width: 20px; height: 20px; }
 
 .tree-insp-left {
   display: flex;
@@ -481,8 +679,14 @@
 }
 .tree-insp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.tree-insp-info { min-width: 0; display: grid; gap: 3px; }
+.tree-insp-info { min-width: 0; display: grid; gap: 4px; }
 .tree-insp-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tree-insp-head .pill-chip.is-clickable {
+  min-height: 22px;
+  padding: 2px 8px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.04);
+}
 .tree-insp-info strong { font-size: 15px; font-weight: 650; }
 .tree-insp-info small { font-size: 12px; color: var(--muted); }
 .tree-insp-blurb { font-size: 12.5px; color: var(--text-soft); line-height: 1.4; }
@@ -498,5 +702,7 @@
 @media (max-width: 720px) {
   .tree-viewport { height: 560px; }
   .tree-legend-pill { display: none; }
+  .tree-minimap { display: none; }
+  .tree-search-box { width: 100%; }
   .tree-inspector { left: 10px; right: 10px; bottom: 10px; padding: 10px 12px; }
 }
