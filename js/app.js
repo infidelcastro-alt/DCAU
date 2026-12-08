@@ -135,6 +135,10 @@
       const g = GROUP_MAP.get(groupId);
       if (!g) return;
       DCAU.closeDrawer();
+      if (DCAU.ReadingTree && DCAU.ReadingTree.fullscreen) {
+        DCAU.ReadingTree.fullscreen = false;
+        document.body.style.overflow = '';
+      }
 
       if (g.kind === 'read') {
         Store.comicEdition = g.id;
@@ -457,6 +461,51 @@
           return;
         }
 
+        // Interactive Reading Tree controls
+        const treeNode = e.target.closest('[data-tree-node]');
+        if (treeNode) {
+          const gid = treeNode.dataset.treeNode;
+          DCAU.ReadingTree.selectedId = DCAU.ReadingTree.selectedId === gid ? null : gid;
+          DCAU.renderTimelineView();
+          return;
+        }
+
+        const treeMode = e.target.closest('[data-tree-mode]');
+        if (treeMode) {
+          DCAU.ReadingTree.mode = treeMode.dataset.treeMode;
+          DCAU.ReadingTree._initializedView = false;
+          DCAU.renderTimelineView();
+          return;
+        }
+
+        const treeZoom = e.target.closest('[data-tree-zoom]');
+        if (treeZoom) {
+          DCAU.ReadingTree.zoomStep(treeZoom.dataset.treeZoom);
+          return;
+        }
+
+        const treeAct = e.target.closest('[data-tree-action]');
+        if (treeAct) {
+          const act = treeAct.dataset.treeAction;
+          if (act === 'unfinished') {
+            DCAU.ReadingTree.focusUnfinished = !DCAU.ReadingTree.focusUnfinished;
+            DCAU.renderTimelineView();
+          } else if (act === 'focus-next') {
+            const nw = Store.nextWatch();
+            const targetId = nw ? nw.groupId : 'epilogue';
+            DCAU.ReadingTree.focusNode(targetId);
+          } else if (act === 'fullscreen') {
+            DCAU.ReadingTree.fullscreen = !DCAU.ReadingTree.fullscreen;
+            document.body.style.overflow = DCAU.ReadingTree.fullscreen ? 'hidden' : '';
+            DCAU.ReadingTree._initializedView = false;
+            DCAU.renderTimelineView();
+          } else if (act === 'close-insp') {
+            DCAU.ReadingTree.selectedId = null;
+            DCAU.renderTimelineView();
+          }
+          return;
+        }
+
         // Archive tab switch
         const archTab = e.target.closest('[data-archive-tab]');
         if (archTab) {
@@ -590,6 +639,13 @@
           const menu = $('menu');
           if (menu && menu.open) { menu.open = false; return; }
           if (Store.drawerItemId) { DCAU.closeDrawer(); return; }
+          if (DCAU.ReadingTree && DCAU.ReadingTree.fullscreen) {
+            DCAU.ReadingTree.fullscreen = false;
+            document.body.style.overflow = '';
+            DCAU.ReadingTree._initializedView = false;
+            DCAU.renderTimelineView();
+            return;
+          }
         }
 
         // Keyboard activate comic-cover-wrap or era-poster-card role=button

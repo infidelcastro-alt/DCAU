@@ -1,0 +1,449 @@
+/* Interactive HBDB-Inspired DCAU Viewing & Reading Tree */
+
+.tree-section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.tree-section.is-fullscreen {
+  position: fixed;
+  inset: 14px;
+  z-index: 68;
+  border-radius: 20px;
+  border-color: var(--line2);
+  box-shadow: var(--shadow-pop);
+}
+
+.tree-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg-deep) 62%, var(--panel));
+}
+
+.tree-header-left {
+  display: grid;
+  gap: 3px;
+}
+
+.tree-header-left h2 {
+  font: 800 28px / 0.96 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.tree-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tree-controls .seg button {
+  padding: 0 11px;
+  min-height: 32px;
+  font-size: 12.5px;
+}
+
+/* Interactive Pan & Zoom Viewport */
+.tree-viewport {
+  position: relative;
+  width: 100%;
+  height: 680px;
+  overflow: hidden;
+  background-color: #0b0b0e;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-size: 24px 24px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.tree-section.is-fullscreen .tree-viewport {
+  flex: 1;
+  height: auto;
+}
+
+.tree-viewport.is-panning {
+  cursor: grabbing;
+}
+
+.tree-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* SVG Orthogonal Wires Layer */
+.tree-wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tree-edge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s;
+}
+
+.tree-edge.is-comic-edge {
+  stroke-dasharray: 5 4;
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+.tree-edge.is-done {
+  stroke: color-mix(in oklab, var(--ok) 48%, rgba(255, 255, 255, 0.2));
+}
+
+.tree-stage.has-hover .tree-edge {
+  opacity: 0.22;
+}
+
+.tree-stage.has-hover .tree-edge.is-lit {
+  opacity: 1;
+  stroke: var(--edge-c, var(--accent));
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--edge-c, var(--accent)) 65%, transparent));
+}
+
+.tree-arrow {
+  fill: rgba(255, 255, 255, 0.24);
+  transition: fill 0.2s, opacity 0.2s;
+}
+.tree-stage.has-hover .tree-arrow { opacity: 0.2; }
+.tree-stage.has-hover .tree-arrow.is-lit {
+  opacity: 1;
+  fill: var(--edge-c, var(--accent));
+}
+
+/* HBDB-Style Color-Coded Arc Containers */
+.tree-group {
+  position: absolute;
+  border-radius: 11px;
+  padding: 10px;
+  background: color-mix(in oklab, var(--gc) 8%, #121217);
+  border: 1px solid color-mix(in oklab, var(--gc) 36%, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: opacity 0.22s, border-color 0.2s;
+}
+
+.tree-group.is-comic-group {
+  border-style: dashed;
+  background: color-mix(in oklab, var(--gc) 6%, #111116);
+}
+
+.tree-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 4px 3px;
+}
+
+.tree-group-title {
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--gc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-group-meta {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Individual HBDB-Style Node Tiles */
+.tree-node {
+  position: relative;
+  width: 100%;
+  height: 54px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--gc) 6%, #18181f);
+  border: 1px dashed color-mix(in oklab, var(--gc) 42%, rgba(255, 255, 255, 0.12));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  justify-content: flex-start;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.16s var(--ease-out), border-color 0.16s, background-color 0.16s, box-shadow 0.18s, opacity 0.2s;
+}
+
+.tree-node:hover {
+  background: color-mix(in oklab, var(--gc) 16%, #1d1d26);
+  border-style: solid;
+  border-color: var(--gc);
+  transform: translateX(2px);
+}
+
+.tree-node.is-done {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--ok) 55%, rgba(255, 255, 255, 0.14));
+  background: color-mix(in oklab, var(--ok) 8%, #15171c);
+}
+
+.tree-node.is-current {
+  border-style: solid;
+  border-color: var(--gc);
+  background: color-mix(in oklab, var(--gc) 18%, #1b1a22);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--gc) 55%, transparent), 0 0 22px -6px color-mix(in oklab, var(--gc) 65%, transparent);
+}
+
+.tree-node.is-selected {
+  border-style: solid;
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--gc) 65%, #fff);
+}
+
+.tree-stage.focus-unfinished .tree-node.is-done {
+  opacity: 0.34;
+}
+
+.tree-stage.has-hover .tree-node:not(.is-lit):not(:hover) {
+  opacity: 0.42;
+}
+
+.tree-node-ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in oklab, var(--gc) 45%, rgba(255, 255, 255, 0.15));
+  color: var(--gc);
+}
+.tree-node-ico .ico { width: 12px; height: 12px; }
+
+.tree-node.is-done .tree-node-ico {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #06210f;
+}
+
+.tree-node-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.tree-node-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.tree-node-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-node-star {
+  color: var(--gold);
+  font-size: 12px;
+  flex: none;
+}
+
+.tree-node-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.tree-node-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gc);
+  transition: width 0.35s var(--ease-out);
+}
+.tree-node.is-done .tree-node-bar span { background: var(--ok); }
+
+/* Floating HUD (Zoom + Legend + Hint) */
+.tree-hud-top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.tree-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(11, 11, 15, 0.84);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: auto;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend-line {
+  width: 14px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.legend-line.dashed {
+  background: none;
+  border-top: 2px dashed rgba(255, 255, 255, 0.45);
+}
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tree-zoom-hud {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: rgba(11, 11, 15, 0.86);
+  border: 1px solid var(--line2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.tree-zoom-hud button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.tree-zoom-hud button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+.tree-zoom-pct {
+  min-width: 42px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bottom Node Inspector Bar */
+.tree-inspector {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(15, 16, 22, 0.94);
+  border: 1px solid var(--line2);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
+  animation: toastIn 0.18s var(--ease-out);
+}
+
+.tree-insp-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex: 1;
+}
+.tree-insp-cover {
+  width: 38px;
+  height: 57px;
+  border-radius: 5px;
+  overflow: hidden;
+  flex: none;
+  background: var(--raised);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.tree-insp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.tree-insp-info { min-width: 0; display: grid; gap: 2px; }
+.tree-insp-info strong {
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tree-insp-info small { font-size: 12.5px; color: var(--muted); }
+
+.tree-insp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tree-insp-actions button { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
+
+@media (max-width: 720px) {
+  .tree-viewport { height: 540px; }
+  .tree-legend-pill { display: none; }
+  .tree-inspector { left: 10px; right: 10px; bottom: 10px; padding: 10px 12px; }
+}

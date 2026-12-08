@@ -125,26 +125,6 @@
       </button>`;
     }).join('');
 
-    const timelineHTML = watchGroups.map((g, idx) => {
-      const d = Store.groupDoneCount(g);
-      const len = g.items.length;
-      const isDone = d === len;
-      const isCurrent = g.id === currentWatchGroupId;
-      const accent = g.ch === 4 ? 'var(--gold)' : CHAPTERS[g.ch].theme.accent;
-
-      return `<button type="button" class="tl-node ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}" data-jump-group="${g.id}" style="--c:${accent}" title="${esc(g.title)} (${d}/${len})">
-        <div class="tl-poster">
-          <img src="${esc(g.cover)}" alt="${esc(g.title)}" loading="lazy">
-          <span class="tl-step-badge">${isDone ? '✓' : idx + 1}</span>
-        </div>
-        <span class="tl-info">
-          <strong>${nice(g.title)}</strong>
-          <small>${d}/${len} · ${formatDuration(len * g.minutesPerItem)}</small>
-          ${bar(d, len, isDone ? 'var(--ok)' : accent)}
-        </span>
-      </button>`;
-    }).join('');
-
     root.innerHTML = `
       <div class="page-head">
         <div>
@@ -244,16 +224,9 @@
         <div class="dash-chapters">${chapterCardsHTML}</div>
       </section>
 
-      <section class="timeline-card" aria-label="Chronological viewing roadmap">
-        <div class="dash-card-head">
-          <div>
-            <p class="lab">Chronological Order</p>
-            <h2>18-Step DCAU Viewing Roadmap</h2>
-          </div>
-          <small>Click any milestone to jump straight into the Screening Room</small>
-        </div>
-        <div class="timeline-track">${timelineHTML}</div>
-      </section>`;
+      ${DCAU.ReadingTree.renderHTML()}`;
+
+    requestAnimationFrame(() => DCAU.ReadingTree.mountInteractions());
   };
 
   DCAU.renderArchiveView = function renderArchiveView() {
