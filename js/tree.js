@@ -388,6 +388,26 @@
       return g ? g.title : id;
     },
 
+    getContinuityForItem(itemId) {
+      const arcId = Object.keys(ARC_NODES).find(k => ARC_NODES[k].items.includes(itemId));
+      if (!arcId) return null;
+      const arc = ARC_NODES[arcId];
+      const prev = ARC_EDGES.filter(e => e.to === arcId).map(e => ({
+        edge: e,
+        arcId: e.from,
+        arc: ARC_NODES[e.from],
+        edgeKey: `arcs:${e.from}->${e.to}`
+      })).filter(x => x.arc);
+      const next = ARC_EDGES.filter(e => e.from === arcId).map(e => ({
+        edge: e,
+        arcId: e.to,
+        arc: ARC_NODES[e.to],
+        edgeKey: `arcs:${e.from}->${e.to}`
+      })).filter(x => x.arc);
+      const threads = arc.threads.map(tid => THREAD_MAP.get(tid)).filter(Boolean);
+      return { arcId, arc, threads, prev, next };
+    },
+
     searchMatches(q) {
       const term = String(q || '').trim().toLowerCase();
       if (!term) return [];
@@ -613,20 +633,13 @@
         }).join('');
 
       const threadBarHTML = isArcs ? `
-        <div class="tree-thread-bar" role="group" aria-label="Highlight storyline thread">
+        <div class="tree-thread-bar" id="treeThreadBar" role="group" aria-label="Highlight storyline thread">
           <span class="thread-bar-label">Story Threads:</span>
           ${THREADS.map(t => `<button type="button" class="thread-pill ${this.activeThread === t.id ? 'active' : ''}" data-tree-thread="${t.id}" style="--tc:${t.color}"><i></i><span>${esc(t.label)}</span></button>`).join('')}
-          ${threadFilterOn && activeThreadObj ? `<button type="button" class="thread-launch-btn" data-launch-playlist="${activeThreadObj.id}" style="--tc:${activeThreadObj.color}">${ICONS.list}<span>Follow as Binge Queue</span>${ICONS.arrowRight}</button>` : ''}
+          <span id="treeThreadLaunchHost" class="thread-launch-host">${threadFilterOn && activeThreadObj ? `<button type="button" class="thread-launch-btn" data-launch-playlist="${activeThreadObj.id}" style="--tc:${activeThreadObj.color}">${ICONS.list}<span>Follow as Binge Queue</span>${ICONS.arrowRight}</button>` : ''}</span>
         </div>` : '';
 
-      const searchMatches = this.searchMatches(this.searchQuery);
-      const searchDropHTML = this.searchQuery.trim()
-        ? `<div class="tree-search-drop">
-            ${searchMatches.length
-              ? searchMatches.map(m => `<button type="button" class="tree-search-hit" data-tree-focus="${m.id}"><strong>${esc(m.title)}</strong><small>${esc(m.sub)}</small></button>`).join('')
-              : `<div class="tree-search-empty">No matching arcs found</div>`}
-          </div>`
-        : '';
+      const searchDropInner = this.renderSearchDropHTML();
 
       return `
         <section class="tree-section ${this.fullscreen ? 'is-fullscreen' : ''}" id="dcauTreeSection" aria-label="Interactive DCAU Viewing and Reading Tree">
@@ -639,7 +652,7 @@
               <div class="tree-search-box">
                 ${ICONS.search}
                 <input type="search" id="treeSearchInput" placeholder="Find arc or episode…" value="${esc(this.searchQuery)}" autocomplete="off" spellcheck="false">
-                ${searchDropHTML}
+                <div id="treeSearchDropHost">${searchDropInner}</div>
               </div>
               <div class="seg" role="group" aria-label="Tree granularity">
                 <button type="button" class="${this.mode === 'arcs' ? 'selected' : ''}" data-tree-mode="arcs">Story Arcs (${Object.keys(ARC_NODES).length})</button>
@@ -647,7 +660,7 @@
                 <button type="button" class="${this.mode === 'watch' ? 'selected' : ''}" data-tree-mode="watch">Watch Only (18)</button>
               </div>
               <button type="button" class="${Store.spoilerShield ? 'shield-on' : ''}" data-toggle-spoiler title="Hide spoilers for unwatched arcs and continuity wires">${ICONS.shield}<span>${Store.spoilerShield ? 'Shield ON' : 'Spoiler Shield'}</span></button>
-              <button type="button" class="${this.focusUnfinished ? 'primary' : ''}" data-tree-action="unfinished">Unfinished Only</button>
+              <button type="button" id="treeUnfinishedBtn" class="${this.focusUnfinished ? 'primary' : ''}" data-tree-action="unfinished">Unfinished Only</button>
               <button type="button" data-tree-action="focus-next">Focus Next Up</button>
               <button type="button" data-tree-action="fullscreen">${this.fullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</button>
             </div>
@@ -661,7 +674,7 @@
                 <span class="legend-item"><span class="legend-line"></span>Continuity Wire (hover / click)</span>
                 <span class="legend-item"><span class="legend-line dashed"></span>Comic Tie-In</span>
                 <span class="legend-item"><span class="legend-dot" style="background:var(--ok)"></span>Done</span>
-                <span class="legend-item" style="color:var(--muted-dim)">Drag · Scroll zoom</span>
+                <span class="legend-item" style="color:var(--muted-dim)">Drag · Scroll / Pinch zoom</span>
               </div>
             </div>
 
@@ -682,9 +695,116 @@
             </div>
 
             ${this.showMinimap ? this.renderMinimapHTML(dims, groups, gW, isArcs, threadFilterOn) : ''}
-            ${this.renderInspectorHTML()}
+            <div id="treeInspectorHost">${this.renderInspectorHTML()}</div>
           </div>
         </section>`;
+    },
+
+    renderSearchDropHTML() {
+      const { esc } = DCAU;
+      if (!this.searchQuery.trim()) return '';
+      const searchMatches = this.searchMatches(this.searchQuery);
+      return `<div class="tree-search-drop">
+        ${searchMatches.length
+          ? searchMatches.map(m => `<button type="button" class="tree-search-hit" data-tree-focus="${m.id}"><strong>${esc(m.title)}</strong><small>${esc(m.sub)}</small></button>`).join('')
+          : `<div class="tree-search-empty">No matching arcs found</div>`}
+      </div>`;
+    },
+
+    /* Surgical Zero-Flicker DOM Updaters */
+    syncInspectorDOM() {
+      const host = DCAU.$('treeInspectorHost');
+      if (host) host.innerHTML = this.renderInspectorHTML();
+      const mini = DCAU.$('treeMinimap');
+      if (mini) mini.classList.toggle('has-inspector', Boolean(this.selectedId || this.selectedEdgeIdx !== null));
+      const stage = DCAU.$('treeStage');
+      if (stage) {
+        stage.querySelectorAll('[data-tree-node]').forEach(btn => {
+          btn.classList.toggle('is-selected', btn.dataset.treeNode === this.selectedId);
+        });
+        stage.querySelectorAll('g[data-edge-idx]').forEach(g => {
+          const on = this.selectedEdgeIdx !== null && Number(g.dataset.edgeIdx) === this.selectedEdgeIdx;
+          g.querySelectorAll('.tree-edge, .tree-arrow').forEach(el => el.classList.toggle('is-edge-selected', on));
+        });
+      }
+    },
+
+    syncSearchDOM() {
+      const host = DCAU.$('treeSearchDropHost');
+      if (host) host.innerHTML = this.renderSearchDropHTML();
+    },
+
+    selectNode(nodeId) {
+      this.selectedId = this.selectedId === nodeId ? null : nodeId;
+      this.selectedEdgeIdx = null;
+      this.syncInspectorDOM();
+    },
+
+    selectEdge(edgeIdx) {
+      this.selectedEdgeIdx = this.selectedEdgeIdx === edgeIdx ? null : edgeIdx;
+      this.selectedId = null;
+      this.hideWireTooltip();
+      this.syncInspectorDOM();
+    },
+
+    closeInspector() {
+      this.selectedId = null;
+      this.selectedEdgeIdx = null;
+      this.syncInspectorDOM();
+    },
+
+    toggleUnfinished() {
+      this.focusUnfinished = !this.focusUnfinished;
+      const stage = DCAU.$('treeStage');
+      if (stage) stage.classList.toggle('focus-unfinished', this.focusUnfinished);
+      const btn = DCAU.$('treeUnfinishedBtn');
+      if (btn) btn.classList.toggle('primary', this.focusUnfinished);
+    },
+
+    setThread(tid, syncURL = true) {
+      const { esc, ICONS } = DCAU;
+      const next = (this.activeThread === tid && tid !== 'all') ? 'all' : tid;
+      if (!THREAD_MAP.has(next)) return;
+      this.activeThread = next;
+      this.selectedEdgeIdx = null;
+
+      const stage = DCAU.$('treeStage');
+      if (!stage) {
+        if (DCAU.renderTreeView) DCAU.renderTreeView();
+        return;
+      }
+
+      const filterOn = this.mode === 'arcs' && next !== 'all';
+      const activeThreadObj = THREAD_MAP.get(next);
+      stage.classList.toggle('has-filter', filterOn);
+
+      stage.querySelectorAll('[data-tree-node]').forEach(btn => {
+        const arc = ARC_NODES[btn.dataset.treeNode];
+        const lit = Boolean(filterOn && arc && arc.threads.includes(next));
+        btn.classList.toggle('is-thread-lit', lit);
+        if (lit && activeThreadObj) btn.style.setProperty('--tc', activeThreadObj.color);
+        else btn.style.removeProperty('--tc');
+      });
+
+      this._visibleEdges.forEach((edge, idx) => {
+        const lit = Boolean(filterOn && edge.thread === next);
+        const g = stage.querySelector(`g[data-edge-idx="${idx}"]`);
+        if (g) g.querySelectorAll('.tree-edge, .tree-arrow').forEach(el => el.classList.toggle('is-thread-lit', lit));
+      });
+
+      const bar = DCAU.$('treeThreadBar');
+      if (bar) {
+        bar.querySelectorAll('[data-tree-thread]').forEach(b => b.classList.toggle('active', b.dataset.treeThread === next));
+      }
+      const launchHost = DCAU.$('treeThreadLaunchHost');
+      if (launchHost) {
+        launchHost.innerHTML = filterOn && activeThreadObj
+          ? `<button type="button" class="thread-launch-btn" data-launch-playlist="${activeThreadObj.id}" style="--tc:${activeThreadObj.color}">${ICONS.list}<span>Follow as Binge Queue</span>${ICONS.arrowRight}</button>`
+          : '';
+      }
+
+      this.syncInspectorDOM();
+      if (syncURL && DCAU.App && DCAU.App.syncHash) DCAU.App.syncHash();
     },
 
     renderInspectorHTML() {
@@ -854,8 +974,11 @@
       this.selectedId = nodeId;
       this.selectedEdgeIdx = null;
       this.searchQuery = '';
+      const searchIn = DCAU.$('treeSearchInput');
+      if (searchIn) searchIn.value = '';
+      this.syncSearchDOM();
       this.applyTransform();
-      DCAU.renderTimelineView();
+      this.syncInspectorDOM();
     },
 
     highlightConnected(nodeId) {
@@ -949,46 +1072,84 @@
         this.applyTransform();
       }
 
-      // In-tree search input
+      // In-tree search input (zero-flicker surgical dropdown update)
       const searchIn = DCAU.$('treeSearchInput');
       if (searchIn) {
         searchIn.addEventListener('input', e => {
           this.searchQuery = e.target.value;
-          const pos = e.target.selectionStart;
-          DCAU.renderTimelineView();
-          const nextIn = DCAU.$('treeSearchInput');
-          if (nextIn) {
-            nextIn.focus();
-            try { nextIn.setSelectionRange(pos, pos); } catch (err) {}
-          }
+          this.syncSearchDOM();
         });
       }
 
-      // Main canvas pan
+      // Main canvas pan + two-finger pinch-to-zoom on touchscreens
+      const pointers = new Map();
       let dragging = false;
       let startX = 0, startY = 0, origTx = 0, origTy = 0;
+      let pinchStartDist = 0, pinchStartScale = 1, pinchMidWorldX = 0, pinchMidWorldY = 0;
 
       vp.addEventListener('pointerdown', e => {
         if (e.target.closest('button, input, .tree-inspector, .tree-zoom-hud, .tree-hud-top, .tree-minimap, .tree-edge-hit')) return;
-        dragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        origTx = this.tx;
-        origTy = this.ty;
-        vp.classList.add('is-panning');
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         vp.setPointerCapture(e.pointerId);
+
+        if (pointers.size === 2) {
+          dragging = false;
+          const pts = [...pointers.values()];
+          const rect = vp.getBoundingClientRect();
+          const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+          const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+          pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          pinchStartScale = this.scale;
+          pinchMidWorldX = (midX - this.tx) / this.scale;
+          pinchMidWorldY = (midY - this.ty) / this.scale;
+        } else if (pointers.size === 1) {
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          origTx = this.tx;
+          origTy = this.ty;
+          vp.classList.add('is-panning');
+        }
       });
 
       vp.addEventListener('pointermove', e => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 2) {
+          const pts = [...pointers.values()];
+          const rect = vp.getBoundingClientRect();
+          const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+          const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const nextScale = Math.max(0.28, Math.min(1.65, pinchStartScale * (dist / pinchStartDist)));
+          this.scale = nextScale;
+          this.tx = midX - pinchMidWorldX * nextScale;
+          this.ty = midY - pinchMidWorldY * nextScale;
+          this.applyTransform();
+          return;
+        }
+
         if (!dragging) return;
         this.tx = origTx + (e.clientX - startX);
         this.ty = origTy + (e.clientY - startY);
         this.applyTransform();
       });
 
-      const endDrag = () => {
-        dragging = false;
-        vp.classList.remove('is-panning');
+      const endDrag = e => {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) pinchStartDist = 0;
+        if (pointers.size === 1) {
+          const rem = [...pointers.values()][0];
+          dragging = true;
+          startX = rem.x;
+          startY = rem.y;
+          origTx = this.tx;
+          origTy = this.ty;
+        } else {
+          dragging = false;
+          vp.classList.remove('is-panning');
+        }
       };
       vp.addEventListener('pointerup', endDrag);
       vp.addEventListener('pointercancel', endDrag);

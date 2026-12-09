@@ -1,28 +1,102 @@
-/* Main Application Controller — 5-Route App Shell, Hotkeys, Undo Toasts & Data Management */
+/* Main Application Controller — Hash Routing, Split Tree/Stats Views, Hotkeys, Shift+Click Range & Sync Code */
 (function (global) {
   'use strict';
   const DCAU = (global.DCAU = global.DCAU || {});
 
-  const ROUTES = ['home', 'chapter', 'watch', 'comics', 'timeline', 'archive'];
+  const ROUTES = ['home', 'chapter', 'watch', 'comics', 'tree', 'stats', 'archive'];
 
   const SYNC_TEXT = {
-    local: 'Saved automatically in this browser. Export a JSON backup anytime to move across devices.',
+    local: 'Saved automatically in this browser. Use Quick Sync Code or JSON backup to move between phone & PC.',
     connecting: 'Connecting to your Claude account…',
     synced: 'Synced to your Claude account across devices.',
     offline: 'Cloud sync unavailable right now. Progress is safely stored locally.'
   };
 
   let toastTimer = null;
+  let suppressHashSync = false;
 
   const App = {
     init() {
       DCAU.Store.init();
+      this.applyHash(false);
       DCAU.Store.subscribe(() => this.renderAll());
       DCAU.CmdK.bind();
       this.bindEvents();
+      window.addEventListener('hashchange', () => this.applyHash(true));
       this.renderAll();
+      this.syncHash(true);
       this.updateSyncUI();
       DCAU.Store.initCloudSync(() => this.updateSyncUI());
+    },
+
+    /* ==================== URL HASH ROUTING ==================== */
+    buildHash() {
+      const { Store, ReadingTree } = DCAU;
+      const r = Store.route;
+      if (r === 'home') return '#home';
+      if (r === 'chapter') return `#chapter/${Store.activeChapter + 1}`;
+      if (r === 'comics') return Store.comicEdition !== 'all' ? `#comics/${Store.comicEdition}` : '#comics';
+      if (r === 'tree') {
+        if (Store.treeTab === 'queues') return `#tree/queues/${Store.activePlaylist || 'cadmus'}`;
+        if (ReadingTree && ReadingTree.activeThread && ReadingTree.activeThread !== 'all') {
+          return `#tree/${ReadingTree.activeThread}`;
+        }
+        return '#tree';
+      }
+      return `#${r}`;
+    },
+
+    syncHash(replace = false) {
+      if (suppressHashSync) return;
+      const next = this.buildHash();
+      if (window.location.hash === next) return;
+      try {
+        if (replace) history.replaceState(null, '', next);
+        else history.pushState(null, '', next);
+      } catch (e) {
+        window.location.hash = next;
+      }
+    },
+
+    applyHash(shouldRender = true) {
+      const { Store, GROUP_MAP, ReadingTree, THREAD_MAP, PLAYLIST_MAP } = DCAU;
+      const raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+      if (!raw) return;
+
+      const parts = raw.split('/').filter(Boolean);
+      let route = parts[0];
+      if (route === 'timeline') route = 'tree'; // backward compatibility
+      if (!ROUTES.includes(route)) route = 'home';
+
+      suppressHashSync = true;
+      Store.route = route;
+
+      if (route === 'chapter' && parts[1]) {
+        const chNum = Number(parts[1]) - 1;
+        if (Number.isInteger(chNum) && chNum >= 0 && chNum < 4) {
+          Store.activeChapter = chNum;
+        }
+      } else if (route === 'comics' && parts[1]) {
+        if (parts[1] === 'all' || (GROUP_MAP.has(parts[1]) && GROUP_MAP.get(parts[1]).kind === 'read')) {
+          Store.comicEdition = parts[1];
+        }
+      } else if (route === 'tree') {
+        if (parts[1] === 'queues') {
+          Store.treeTab = 'queues';
+          if (parts[2] && PLAYLIST_MAP && PLAYLIST_MAP.has(parts[2])) {
+            Store.activePlaylist = parts[2];
+          }
+        } else {
+          Store.treeTab = 'map';
+          if (parts[1] && THREAD_MAP && THREAD_MAP.has(parts[1]) && ReadingTree) {
+            ReadingTree.mode = 'arcs';
+            ReadingTree.activeThread = parts[1];
+          }
+        }
+      }
+
+      suppressHashSync = false;
+      if (shouldRender) this.renderAll();
     },
 
     renderAll() {
@@ -39,7 +113,8 @@
       else if (Store.route === 'chapter') DCAU.renderChapterView();
       else if (Store.route === 'watch') DCAU.renderWatchView();
       else if (Store.route === 'comics') DCAU.renderComicsView();
-      else if (Store.route === 'timeline') DCAU.renderTimelineView();
+      else if (Store.route === 'tree') DCAU.renderTreeView();
+      else if (Store.route === 'stats') DCAU.renderStatsView();
       else if (Store.route === 'archive') DCAU.renderArchiveView();
 
       if (Store.drawerItemId) DCAU.renderDrawer(false);
@@ -47,8 +122,14 @@
     },
 
     navigate(routeName, scrollTop = true) {
+      if (routeName === 'timeline') routeName = 'tree';
       if (!ROUTES.includes(routeName)) routeName = 'home';
+      if (DCAU.ReadingTree && DCAU.ReadingTree.fullscreen && routeName !== 'tree') {
+        DCAU.ReadingTree.fullscreen = false;
+        document.body.style.overflow = '';
+      }
       DCAU.Store.route = routeName;
+      this.syncHash(false);
       this.renderAll();
       if (scrollTop) {
         window.scrollTo({ top: 0, behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
@@ -163,6 +244,68 @@
       }
     },
 
+    openTreeAt(arcId = null, threadId = null) {
+      const { Store, ReadingTree } = DCAU;
+      DCAU.closeDrawer();
+      Store.treeTab = 'map';
+      ReadingTree.mode = 'arcs';
+      if (threadId) ReadingTree.activeThread = threadId;
+      else if (arcId) ReadingTree.activeThread = 'all';
+      this.navigate('tree', true);
+      if (arcId) {
+        setTimeout(() => ReadingTree.focusNode(arcId), 80);
+      }
+    },
+
+    showSyncCodeModal() {
+      const code = DCAU.Store.exportSyncCode();
+      this.ask({
+        title: 'Quick Sync Code (Phone ↔ PC)',
+        yesLabel: 'Done',
+        showCancel: false,
+        bodyHTML: `
+          <p style="margin-bottom:10px">Copy this compact code to mirror all 539 completion states between your computer and phone in seconds (no account needed). For notes &amp; ratings, use JSON export.</p>
+          <div style="display:grid;gap:8px;margin-bottom:14px">
+            <textarea id="syncCodeOut" class="sync-code-box" rows="3" readonly>${DCAU.esc(code)}</textarea>
+            <button type="button" class="primary" id="copySyncCodeBtn">Copy My Sync Code</button>
+          </div>
+          <div style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)">
+            <label for="syncCodeIn" style="font-size:12px;color:var(--muted)">Paste a code from another device to restore:</label>
+            <textarea id="syncCodeIn" class="sync-code-box" rows="2" placeholder="Paste DCAU1:… code here"></textarea>
+            <button type="button" id="applySyncCodeBtn">Restore From Sync Code</button>
+          </div>`
+      });
+      setTimeout(() => {
+        const copyBtn = DCAU.$('copySyncCodeBtn');
+        const applyBtn = DCAU.$('applySyncCodeBtn');
+        const outEl = DCAU.$('syncCodeOut');
+        const inEl = DCAU.$('syncCodeIn');
+        if (copyBtn && outEl) {
+          copyBtn.onclick = () => {
+            outEl.select();
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(outEl.value)
+                .then(() => this.toast('Sync code copied! Paste it on your other device.'))
+                .catch(() => this.toast('Selected code — press Ctrl+C / Cmd+C to copy.'));
+            } else {
+              this.toast('Selected code — press Ctrl+C / Cmd+C to copy.');
+            }
+          };
+        }
+        if (applyBtn && inEl) {
+          applyBtn.onclick = () => {
+            try {
+              const cnt = DCAU.Store.importSyncCode(inEl.value);
+              DCAU.$('askYes').click();
+              this.toast(`Synced ${cnt} completed checkpoints from code.`, true);
+            } catch (err) {
+              this.toast(err.message || 'Invalid sync code.');
+            }
+          };
+        }
+      }, 20);
+    },
+
     showShortcutsModal() {
       this.ask({
         title: 'Keyboard Shortcuts',
@@ -171,39 +314,46 @@
         bodyHTML: `
           <div class="shortcut-table">
             <div class="shortcut-row"><span>Global search (all 539 titles &amp; notes)</span><span><kbd>⌘K</kbd> / <kbd>/</kbd></span></div>
-            <div class="shortcut-row"><span>Navigate: Home / Watch / Comics / Timeline / Archive</span><span><kbd>H</kbd> <kbd>W</kbd> <kbd>C</kbd> <kbd>T</kbd> <kbd>A</kbd></span></div>
-            <div class="shortcut-row"><span>Switch ambient Era theme (I – IV)</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+            <div class="shortcut-row"><span>Navigate: Home / Watch / Comics / Tree / Stats / Archive</span><span><kbd>H</kbd> <kbd>W</kbd> <kbd>C</kbd> <kbd>M</kbd> <kbd>T</kbd> <kbd>A</kbd></span></div>
+            <div class="shortcut-row"><span>Open Chapter Hub (I – IV)</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+            <div class="shortcut-row"><span>Detail Drawer: Step / Check / Fav / Rate</span><span><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd> <kbd>F</kbd> <kbd>1–5</kbd></span></div>
+            <div class="shortcut-row"><span>Bulk check range of episodes or issues</span><span><kbd>Shift</kbd> + Click</span></div>
             <div class="shortcut-row"><span>Undo last change</span><span><kbd>⌘Z</kbd> / <kbd>Ctrl+Z</kbd></span></div>
-            <div class="shortcut-row"><span>Show shortcuts</span><span><kbd>?</kbd></span></div>
-            <div class="shortcut-row"><span>Close drawer or modal</span><span><kbd>Esc</kbd></span></div>
+            <div class="shortcut-row"><span>Close drawer, fullscreen, or modal</span><span><kbd>Esc</kbd></span></div>
           </div>`
       });
     },
 
     showMobileDataSheet() {
       this.ask({
-        title: 'Data & Backup',
+        title: 'Menu & Sync',
         yesLabel: 'Close',
         showCancel: false,
         bodyHTML: `
           <p style="margin-bottom:12px">${DCAU.esc(SYNC_TEXT[DCAU.Store.cloudState] || SYNC_TEXT.local)}</p>
           <div style="display:grid;gap:8px">
-            <button type="button" id="mobShieldTrigger">Spoiler Shield: ${DCAU.Store.spoilerShield ? 'ON (Click to disable)' : 'OFF (Click to enable)'}</button>
-            <button type="button" id="mobExportTrigger">Export backup (.json)</button>
+            <button type="button" id="mobArchiveTrigger">Open My Archive (${DCAU.Store.favorites.size} Favorites)</button>
+            <button type="button" id="mobShieldTrigger">Spoiler Shield: ${DCAU.Store.spoilerShield ? 'ON (Tap to disable)' : 'OFF (Tap to enable)'}</button>
+            <button type="button" class="primary" id="mobSyncCodeTrigger">Quick Sync Code (Phone ↔ PC)</button>
+            <button type="button" id="mobExportTrigger">Export full backup (.json)</button>
             <button type="button" id="mobImportTrigger">Import backup (.json)</button>
             <button type="button" id="mobResetTrigger" style="color:var(--danger)">Reset all progress</button>
           </div>`
       });
       setTimeout(() => {
+        const arch = DCAU.$('mobArchiveTrigger');
         const shd = DCAU.$('mobShieldTrigger');
+        const sc = DCAU.$('mobSyncCodeTrigger');
         const exp = DCAU.$('mobExportTrigger');
         const imp = DCAU.$('mobImportTrigger');
         const rst = DCAU.$('mobResetTrigger');
+        if (arch) arch.onclick = () => { DCAU.$('askYes').click(); this.navigate('archive'); };
         if (shd) shd.onclick = () => {
           DCAU.$('askYes').click();
           const on = DCAU.Store.toggleSpoilerShield();
           this.toast(on ? 'Spoiler Shield ON — unwatched lore classified.' : 'Spoiler Shield OFF.');
         };
+        if (sc) sc.onclick = () => { DCAU.$('askYes').click(); setTimeout(() => this.showSyncCodeModal(), 30); };
         if (exp) exp.onclick = () => { DCAU.$('askYes').click(); this.exportBackup(); };
         if (imp) imp.onclick = () => { DCAU.$('askYes').click(); DCAU.$('fileInput').click(); };
         if (rst) rst.onclick = async () => {
@@ -251,7 +401,9 @@
     },
 
     bindEvents() {
-      const { Store, GROUP_MAP, GROUPS, $ } = DCAU;
+      const { Store, GROUP_MAP, GROUPS, ITEM_MAP, $ } = DCAU;
+      let shiftHeldOnClick = false;
+      document.addEventListener('pointerdown', e => { shiftHeldOnClick = Boolean(e.shiftKey); }, true);
 
       document.addEventListener('click', async e => {
         const menu = $('menu');
@@ -280,7 +432,7 @@
           return;
         }
 
-        // Single-item complete button (must run BEFORE inspect check when overlaid on comic cover!)
+        // Single-item complete button
         const compBtn = e.target.closest('[data-complete]');
         if (compBtn) {
           e.stopPropagation();
@@ -288,7 +440,19 @@
           return;
         }
 
-        // Favorite toggle (must also run BEFORE inspect check on comic cover!)
+        // Drawer bulk catch-up ("Mark #1..N complete")
+        const catchBtn = e.target.closest('[data-catchup-to]');
+        if (catchBtn) {
+          const item = ITEM_MAP.get(catchBtn.dataset.catchupTo);
+          if (!item) return;
+          const ids = item.group.items.slice(0, item.indexInGroup + 1).map(i => i.id);
+          const label = `Completed #1–${item.indexInGroup + 1} of ${item.group.title}`;
+          Store.setItemsDone(ids, true, label);
+          this.toast(label, true);
+          return;
+        }
+
+        // Favorite toggle
         const favBtn = e.target.closest('[data-fav]');
         if (favBtn) {
           e.stopPropagation();
@@ -304,10 +468,22 @@
           return;
         }
 
-        // Drawer Prev/Next
+        // Drawer Prev/Next or Continuity Link step
         const stepBtn = e.target.closest('[data-drawer-step]');
         if (stepBtn && stepBtn.dataset.drawerStep) {
           DCAU.openDrawer(stepBtn.dataset.drawerStep);
+          return;
+        }
+
+        // Drawer -> Continuity Tree jumps
+        const locArc = e.target.closest('[data-locate-tree-arc]');
+        if (locArc) {
+          this.openTreeAt(locArc.dataset.locateTreeArc, null);
+          return;
+        }
+        const openThread = e.target.closest('[data-open-tree-thread]');
+        if (openThread) {
+          this.openTreeAt(null, openThread.dataset.openTreeThread);
           return;
         }
 
@@ -327,7 +503,7 @@
           return;
         }
 
-        // Open unified Chapter Hub (Watch + Comics for that chapter)
+        // Open unified Chapter Hub
         const openCh = e.target.closest('[data-open-chapter]');
         if (openCh) {
           const idx = Number(openCh.dataset.openChapter);
@@ -357,7 +533,7 @@
           return;
         }
 
-        // Select Era (shifts theme; in Watch view also filters to that era)
+        // Select Era
         const eraBtn = e.target.closest('[data-select-era]');
         if (eraBtn) {
           const idx = Number(eraBtn.dataset.selectEra);
@@ -369,7 +545,6 @@
           return;
         }
 
-        // Open Watch filtered to specific Era
         const openWatchEra = e.target.closest('[data-open-watch-era]');
         if (openWatchEra) {
           const idx = Number(openWatchEra.dataset.openWatchEra);
@@ -382,7 +557,6 @@
           return;
         }
 
-        // Open Comic Vault filtered to first edition of Era
         const openComicEra = e.target.closest('[data-open-comic-era]');
         if (openComicEra) {
           const idx = Number(openComicEra.dataset.openComicEra);
@@ -394,7 +568,6 @@
           return;
         }
 
-        // Jump to specific group
         const jumpGrp = e.target.closest('[data-jump-group]');
         if (jumpGrp) {
           this.jumpToGroup(jumpGrp.dataset.jumpGroup);
@@ -442,6 +615,7 @@
             DCAU.applyChapterTheme();
             DCAU.renderRail();
           }
+          this.syncHash(true);
           DCAU.renderComicsView();
           return;
         }
@@ -483,18 +657,28 @@
           return;
         }
 
+        // Continuity Tree sub-tab switcher (Interactive Map <-> Storyline Queues)
+        const treeTabBtn = e.target.closest('[data-tree-tab]');
+        if (treeTabBtn) {
+          Store.treeTab = treeTabBtn.dataset.treeTab === 'queues' ? 'queues' : 'map';
+          this.syncHash(false);
+          DCAU.renderTreeView();
+          return;
+        }
+
         // Curated Storyline Playlists controls
         const selPl = e.target.closest('[data-select-playlist]');
         if (selPl) {
           Store.activePlaylist = selPl.dataset.selectPlaylist;
-          DCAU.renderTimelineView();
+          this.syncHash(true);
+          DCAU.renderTreeView();
           return;
         }
 
         const plWatch = e.target.closest('[data-pl-watchonly]');
         if (plWatch) {
           Store.playlistWatchOnly = plWatch.dataset.plWatchonly === 'true';
-          DCAU.renderTimelineView();
+          DCAU.renderTreeView();
           return;
         }
 
@@ -507,11 +691,10 @@
           }
           if (DCAU.PLAYLIST_MAP && DCAU.PLAYLIST_MAP.has(pid)) {
             Store.activePlaylist = pid;
-            DCAU.renderTimelineView();
-            setTimeout(() => {
-              const sec = $('dcauPlaylistsSection');
-              if (sec) sec.scrollIntoView({ block: 'start', behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
-            }, 60);
+            Store.treeTab = 'queues';
+            this.syncHash(false);
+            DCAU.renderTreeView();
+            window.scrollTo({ top: 0, behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
           }
           return;
         }
@@ -519,40 +702,28 @@
         const hiTree = e.target.closest('[data-highlight-tree-thread]');
         if (hiTree) {
           const tid = hiTree.dataset.highlightTreeThread || 'all';
+          Store.treeTab = 'map';
           DCAU.ReadingTree.mode = 'arcs';
           DCAU.ReadingTree.activeThread = tid;
           DCAU.ReadingTree.selectedId = null;
           DCAU.ReadingTree.selectedEdgeIdx = null;
-          DCAU.renderTimelineView();
-          setTimeout(() => {
-            const sec = $('dcauTreeSection');
-            if (sec) sec.scrollIntoView({ block: 'start', behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
-          }, 60);
+          this.syncHash(false);
+          DCAU.renderTreeView();
+          window.scrollTo({ top: 0, behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
           return;
         }
 
         const focusScroll = e.target.closest('[data-tree-focus-scroll]');
         if (focusScroll) {
           e.stopPropagation();
-          const nid = focusScroll.dataset.treeFocusScroll;
-          DCAU.ReadingTree.mode = 'arcs';
-          DCAU.ReadingTree.activeThread = 'all';
-          DCAU.renderTimelineView();
-          setTimeout(() => {
-            const sec = $('dcauTreeSection');
-            if (sec) sec.scrollIntoView({ block: 'center', behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
-            DCAU.ReadingTree.focusNode(nid);
-          }, 70);
+          this.openTreeAt(focusScroll.dataset.treeFocusScroll, null);
           return;
         }
 
-        // Interactive Reading Tree controls
+        // Interactive Reading Tree controls (Zero-Flicker Surgical Updates!)
         const treeEdgeHit = e.target.closest('[data-tree-edge]');
         if (treeEdgeHit) {
-          const idx = Number(treeEdgeHit.dataset.treeEdge);
-          DCAU.ReadingTree.selectedEdgeIdx = DCAU.ReadingTree.selectedEdgeIdx === idx ? null : idx;
-          DCAU.ReadingTree.selectedId = null;
-          DCAU.renderTimelineView();
+          DCAU.ReadingTree.selectEdge(Number(treeEdgeHit.dataset.treeEdge));
           return;
         }
 
@@ -564,10 +735,7 @@
 
         const treeNode = e.target.closest('[data-tree-node]');
         if (treeNode) {
-          const gid = treeNode.dataset.treeNode;
-          DCAU.ReadingTree.selectedId = DCAU.ReadingTree.selectedId === gid ? null : gid;
-          DCAU.ReadingTree.selectedEdgeIdx = null;
-          DCAU.renderTimelineView();
+          DCAU.ReadingTree.selectNode(treeNode.dataset.treeNode);
           return;
         }
 
@@ -578,16 +746,13 @@
           DCAU.ReadingTree.selectedEdgeIdx = null;
           DCAU.ReadingTree.searchQuery = '';
           DCAU.ReadingTree._initializedView = false;
-          DCAU.renderTimelineView();
+          DCAU.renderTreeView();
           return;
         }
 
         const treeThread = e.target.closest('[data-tree-thread]');
         if (treeThread) {
-          const tid = treeThread.dataset.treeThread;
-          DCAU.ReadingTree.activeThread = DCAU.ReadingTree.activeThread === tid && tid !== 'all' ? 'all' : tid;
-          DCAU.ReadingTree.selectedEdgeIdx = null;
-          DCAU.renderTimelineView();
+          DCAU.ReadingTree.setThread(treeThread.dataset.treeThread, true);
           return;
         }
 
@@ -609,19 +774,16 @@
         if (treeAct) {
           const act = treeAct.dataset.treeAction;
           if (act === 'unfinished') {
-            DCAU.ReadingTree.focusUnfinished = !DCAU.ReadingTree.focusUnfinished;
-            DCAU.renderTimelineView();
+            DCAU.ReadingTree.toggleUnfinished();
           } else if (act === 'focus-next') {
             DCAU.ReadingTree.focusNextUp();
           } else if (act === 'fullscreen') {
             DCAU.ReadingTree.fullscreen = !DCAU.ReadingTree.fullscreen;
             document.body.style.overflow = DCAU.ReadingTree.fullscreen ? 'hidden' : '';
             DCAU.ReadingTree._initializedView = false;
-            DCAU.renderTimelineView();
+            DCAU.renderTreeView();
           } else if (act === 'close-insp') {
-            DCAU.ReadingTree.selectedId = null;
-            DCAU.ReadingTree.selectedEdgeIdx = null;
-            DCAU.renderTimelineView();
+            DCAU.ReadingTree.closeInspector();
           }
           return;
         }
@@ -680,6 +842,7 @@
         }
 
         // Backup Menu Actions
+        if (e.target.closest('#syncCodeBtn')) { this.showSyncCodeModal(); return; }
         if (e.target.closest('#exportBtn')) { this.exportBackup(); return; }
         if (e.target.closest('#importBtn')) { $('fileInput').click(); return; }
         if (e.target.closest('#shortcutsBtn')) { this.showShortcutsModal(); return; }
@@ -696,22 +859,36 @@
         }
       });
 
-      // Checkbox changes (Screening Room & Comic Compact List)
+      // Checkbox changes (Screening Room & Comic Compact List) + Shift+Click Range Check!
       document.addEventListener('change', e => {
         const input = e.target;
         if (!input.matches('input[data-item]')) return;
         const gEl = input.closest('details[data-watch-group]');
         if (gEl) Store.openWatchGroups.add(gEl.dataset.watchGroup);
         const id = input.dataset.item;
-        const item = DCAU.ITEM_MAP.get(id);
-        const label = input.checked ? `Completed "${item.shortTitle}"` : `Unchecked "${item.shortTitle}"`;
-        Store.setItemsDone([id], input.checked, label);
+        const item = ITEM_MAP.get(id);
+        if (!item) return;
+
+        let idsToSet = [id];
+        let label = input.checked ? `Completed "${item.shortTitle}"` : `Unchecked "${item.shortTitle}"`;
+
+        if (shiftHeldOnClick && Store.lastCheckedItemId) {
+          const prev = ITEM_MAP.get(Store.lastCheckedItemId);
+          if (prev && prev.groupId === item.groupId && prev.id !== item.id) {
+            const lo = Math.min(prev.indexInGroup, item.indexInGroup);
+            const hi = Math.max(prev.indexInGroup, item.indexInGroup);
+            idsToSet = item.group.items.slice(lo, hi + 1).map(i => i.id);
+            label = `${input.checked ? 'Completed' : 'Unchecked'} ${idsToSet.length} items (#${lo + 1}–${hi + 1})`;
+          }
+        }
+        Store.lastCheckedItemId = id;
+        Store.setItemsDone(idsToSet, input.checked, label);
         this.toast(label, true);
         const replacement = document.querySelector(`input[data-item="${id}"]`);
         if (replacement) replacement.focus({ preventScroll: true });
       });
 
-      // Import JSON Backup (supports v1 & v2)
+      // Import JSON Backup
       $('fileInput').addEventListener('change', async e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -733,7 +910,7 @@
         e.target.value = '';
       });
 
-      // Global Keyboard Shortcuts
+      // Global & Detail-Drawer Keyboard Shortcuts
       document.addEventListener('keydown', e => {
         const ae = document.activeElement;
         const tag = (ae && ae.tagName || '').toLowerCase();
@@ -763,19 +940,53 @@
             DCAU.ReadingTree.fullscreen = false;
             document.body.style.overflow = '';
             DCAU.ReadingTree._initializedView = false;
-            DCAU.renderTimelineView();
+            DCAU.renderTreeView();
             return;
           }
         }
 
-        // Keyboard activate comic-cover-wrap or era-poster-card role=button
+        // Detail Drawer Power Hotkeys (when open and not typing in Notes)
+        if (Store.drawerItemId && !isTyping && $('ask').classList.contains('hidden')) {
+          const curItem = ITEM_MAP.get(Store.drawerItemId);
+          if (curItem) {
+            if (e.key === 'ArrowLeft' && curItem.indexInGroup > 0) {
+              e.preventDefault();
+              DCAU.openDrawer(curItem.group.items[curItem.indexInGroup - 1].id);
+              return;
+            }
+            if (e.key === 'ArrowRight' && curItem.indexInGroup < curItem.group.items.length - 1) {
+              e.preventDefault();
+              DCAU.openDrawer(curItem.group.items[curItem.indexInGroup + 1].id);
+              return;
+            }
+            if (e.key === ' ' && tag !== 'button') {
+              e.preventDefault();
+              this.completeWithGuard(curItem.id);
+              return;
+            }
+            if (e.key.toLowerCase() === 'f') {
+              e.preventDefault();
+              const added = Store.toggleFavorite(curItem.id);
+              this.toast(added ? 'Added to Favorites ★' : 'Removed from Favorites', true);
+              return;
+            }
+            if (['1', '2', '3', '4', '5'].includes(e.key)) {
+              e.preventDefault();
+              const val = Number(e.key);
+              const cur = Store.ratings[curItem.id] || 0;
+              Store.setRating(curItem.id, val === cur ? 0 : val);
+              return;
+            }
+          }
+        }
+
         if ((e.key === 'Enter' || e.key === ' ') && ae && ae.matches('[role="button"][data-inspect], [role="button"][data-open-chapter], [role="button"][data-select-era]')) {
           e.preventDefault();
           ae.click();
           return;
         }
 
-        if (isTyping || DCAU.CmdK.isOpen || !$('ask').classList.contains('hidden')) return;
+        if (isTyping || DCAU.CmdK.isOpen || Store.drawerItemId || !$('ask').classList.contains('hidden')) return;
 
         const k = e.key.toLowerCase();
         if (e.key === '/') { e.preventDefault(); DCAU.CmdK.open(); }
@@ -783,7 +994,8 @@
         else if (k === 'h') { e.preventDefault(); this.navigate('home'); }
         else if (k === 'w') { e.preventDefault(); this.navigate('watch'); }
         else if (k === 'c') { e.preventDefault(); this.navigate('comics'); }
-        else if (k === 't') { e.preventDefault(); this.navigate('timeline'); }
+        else if (k === 'm') { e.preventDefault(); this.navigate('tree'); }
+        else if (k === 't') { e.preventDefault(); this.navigate('stats'); }
         else if (k === 'a') { e.preventDefault(); this.navigate('archive'); }
         else if (['1', '2', '3', '4'].includes(e.key)) {
           e.preventDefault();

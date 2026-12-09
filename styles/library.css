@@ -98,8 +98,8 @@
   border-bottom: 1px solid var(--line);
 }
 .chapter-section-divider h2 {
-  font: 400 clamp(28px, 3vw, 40px) / 1 var(--display);
-  letter-spacing: 0.05em;
+  font: 800 clamp(26px, 2.8vw, 36px) / 0.96 var(--heading);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .chapter-section-divider small {
@@ -326,8 +326,8 @@
 .vault-edition-left .book-cover { width: 52px; height: 78px; }
 
 .vault-edition-left h2 {
-  font: 400 30px / 1 var(--display);
-  letter-spacing: 0.045em;
+  font: 800 28px / 0.96 var(--heading);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .vault-edition-left small { display: block; margin-top: 3px; font-size: 13px; }
@@ -640,8 +640,8 @@
   flex-wrap: wrap;
 }
 .series-meta strong {
-  font: 400 28px / 1.02 var(--display);
-  letter-spacing: 0.045em;
+  font: 800 25px / 1 var(--heading);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .media-tag {

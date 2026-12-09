@@ -36,8 +36,8 @@
 }
 
 .tree-header-left h2 {
-  font: 400 32px / 1 var(--display);
-  letter-spacing: 0.05em;
+  font: 800 28px / 0.96 var(--heading);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
@@ -179,8 +179,13 @@
   box-shadow: 0 0 18px -6px color-mix(in oklab, var(--tc, var(--accent)) 70%, transparent);
 }
 
-.thread-launch-btn {
+.thread-launch-host {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+.thread-launch-btn {
   min-height: 30px;
   padding: 5px 12px;
   border-radius: 99px;
@@ -197,11 +202,11 @@
   transform: translateY(-1px);
 }
 
-/* Interactive Pan & Zoom Viewport */
+/* Interactive Pan & Zoom Viewport — Full-Height Dedicated Canvas */
 .tree-viewport {
   position: relative;
   width: 100%;
-  height: 760px;
+  height: clamp(600px, calc(100vh - 255px), 880px);
   overflow: hidden;
   background-color: #0a0a0d;
   background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);

@@ -95,6 +95,11 @@
     const epGroup = GROUP_MAP.get('epilogue');
     const epDone = Store.done.has('epilogue-1');
     const remBeforeEp = ALL_ITEMS.filter(i => i.ch !== 4 && !Store.done.has(i.id)).length;
+    const nw = Store.nextWatch();
+
+    const primaryHeroCTA = doneAll > 0 && nw
+      ? `<button type="button" class="primary" data-inspect="${nw.id}" title="Resume ${esc(nw.label)}">${ICONS.play}<span>Continue: ${esc(nw.shortTitle)}</span></button>`
+      : `<button type="button" class="primary" data-open-chapter="0">${ICONS.play}<span>Start Chapter I</span></button>`;
 
     const erasHTML = CHAPTERS.map((c, idx) => {
       const gs = GROUPS.filter(g => g.ch === idx);
@@ -146,8 +151,9 @@
             <h1>The Animated<br>Universe</h1>
             <p class="cinema-sub">From the noir shadows of Gotham to the neon streets of tomorrow — track all 313 episodes, films &amp; shorts alongside your 226-issue visual Comic Vault.</p>
             <div class="hero-cta-row">
-              <button type="button" class="primary" data-route="watch">${ICONS.play}<span>Open Screening Room</span></button>
-              <button type="button" class="hero-cta-secondary" data-route="comics">${ICONS.book}<span>Browse 226 Comic Covers</span></button>
+              ${primaryHeroCTA}
+              <button type="button" class="hero-cta-secondary" data-route="tree">${ICONS.compass}<span>Continuity Tree</span></button>
+              <button type="button" class="hero-cta-secondary" data-route="comics">${ICONS.book}<span>Comic Vault</span></button>
             </div>
           </div>
           <div class="cinema-art">
@@ -175,7 +181,7 @@
             <p class="lab">Choose a Chapter</p>
             <h2 class="sec-title">Four Chapters, One Legacy</h2>
           </div>
-          <button type="button" class="sec-link" data-route="timeline">Pick Your Pace &amp; Stats ${ICONS.arrowRight}</button>
+          <button type="button" class="sec-link" data-route="stats">Stats &amp; Pick Your Pace ${ICONS.arrowRight}</button>
         </div>
         <div class="eras-grid">${erasHTML}</div>
       </section>

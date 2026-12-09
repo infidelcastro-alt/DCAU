@@ -18,10 +18,12 @@
     updatedAt: 0,
 
     // UI navigation & view state
-    route: 'home',          // 'home' | 'chapter' | 'watch' | 'comics' | 'timeline' | 'archive'
+    route: 'home',          // 'home' | 'chapter' | 'watch' | 'comics' | 'tree' | 'stats' | 'archive'
+    treeTab: 'map',         // 'map' | 'queues'
     activePlaylist: 'cadmus',    // selected curated storyline playlist id
     playlistWatchOnly: false,
     revealedSpoilers: new Set(), // per-session manually revealed classified items
+    lastCheckedItemId: null,     // anchor for Shift+Click range checking
     chapterTab: 'all',      // 'all' | 'watch' | 'read'
     chapterFilter: 'all',   // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
     chapterSearch: '',
@@ -256,6 +258,48 @@
       this.save();
       this.emit();
       return { imported: validIds.length, skipped: data.done.length - validIds.length };
+    },
+
+    exportSyncCode() {
+      const items = DCAU.ALL_ITEMS;
+      const byteLen = Math.ceil(items.length / 8);
+      const bytes = new Uint8Array(byteLen + 1);
+      bytes[0] = (this.activeChapter & 0x07) | (this.spoilerShield ? 0x08 : 0);
+      for (let i = 0; i < items.length; i++) {
+        if (this.done.has(items[i].id)) {
+          bytes[1 + (i >> 3)] |= (1 << (i & 7));
+        }
+      }
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return 'DCAU1:' + b64;
+    },
+
+    importSyncCode(raw) {
+      const str = String(raw || '').trim();
+      if (!str.startsWith('DCAU1:')) throw new Error('Sync code must start with DCAU1:');
+      const b64 = str.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const items = DCAU.ALL_ITEMS;
+      const expected = Math.ceil(items.length / 8) + 1;
+      if (bin.length !== expected) throw new Error('Sync code length does not match this DCAU checklist');
+      const meta = bin.charCodeAt(0);
+      const nextDone = [];
+      for (let i = 0; i < items.length; i++) {
+        const b = bin.charCodeAt(1 + (i >> 3));
+        if (b & (1 << (i & 7))) nextDone.push(items[i].id);
+      }
+      this.pushUndo('Restored Sync Code');
+      this.done = new Set(nextDone);
+      const now = Date.now();
+      for (const id of nextDone) if (!this.completedAt[id]) this.completedAt[id] = now;
+      this.activeChapter = Math.min(3, meta & 0x07);
+      this.spoilerShield = Boolean(meta & 0x08);
+      this.save();
+      this.emit();
+      return nextDone.length;
     },
 
     resetAll() {

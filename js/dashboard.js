@@ -1,11 +1,68 @@
-/* Timeline & Analytics View + My Archive Curated Collection */
+/* Continuity Tree View (Map + Storyline Queues) + Stats & Pace Dashboard (with Milestones) + My Archive */
 (function (global) {
   'use strict';
   const DCAU = (global.DCAU = global.DCAU || {});
 
-  DCAU.renderTimelineView = function renderTimelineView() {
+  /* ==================== 1. DEDICATED CONTINUITY TREE VIEW (#view-tree) ==================== */
+  DCAU.renderTreeView = function renderTreeView() {
+    const { Store, $, ICONS } = DCAU;
+    const root = $('view-tree');
+    if (!root) return;
+
+    const tab = Store.treeTab === 'queues' ? 'queues' : 'map';
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <p class="lab">Chronology &amp; Storyline Map</p>
+          <h1>Continuity Tree</h1>
+          <p>Trace 59 canonical arcs, 53 annotated continuity links, and 10 multi-show character threads across the entire DCAU.</p>
+        </div>
+        <div class="page-head-right">
+          <div class="seg" role="tablist" aria-label="Continuity Tree mode">
+            <button type="button" role="tab" data-tree-tab="map" class="${tab === 'map' ? 'selected' : ''}" aria-selected="${tab === 'map'}">${ICONS.compass}<span>Interactive Map</span></button>
+            <button type="button" role="tab" data-tree-tab="queues" class="${tab === 'queues' ? 'selected' : ''}" aria-selected="${tab === 'queues'}">${ICONS.list}<span>Storyline Queues (10)</span></button>
+          </div>
+          <button type="button" data-route="stats">${ICONS.clock}<span>Stats &amp; Pace</span></button>
+        </div>
+      </div>
+
+      ${tab === 'map' ? DCAU.ReadingTree.renderHTML() : DCAU.Playlists.renderHTML()}`;
+
+    if (tab === 'map') {
+      requestAnimationFrame(() => DCAU.ReadingTree.mountInteractions());
+    }
+  };
+
+  /* ==================== 2. DEDICATED STATS & PACE VIEW (#view-stats) ==================== */
+  function computeMilestones() {
+    const { Store, GROUPS, Playlists, PLAYLIST_MAP } = DCAU;
+    const [doneAll, totalAll] = Store.totals(GROUPS);
+    const chStatus = [0, 1, 2, 3].map(idx => {
+      const [a, b] = Store.totals(GROUPS.filter(g => g.ch === idx));
+      return { done: a, total: b, cleared: b > 0 && a === b };
+    });
+    const readGroups = GROUPS.filter(g => g.kind === 'read');
+    const [rDone] = Store.totals(readGroups);
+    const anyEditionCleared = readGroups.some(g => g.items.length > 1 && Store.groupDoneCount(g) === g.items.length);
+    const cadmusDef = PLAYLIST_MAP ? PLAYLIST_MAP.get('cadmus') : null;
+    const cadmus = cadmusDef && Playlists ? Playlists.getStats(cadmusDef, false) : { done: 0, total: 12 };
+
+    return [
+      { id: 'first',   title: 'First Night',           desc: 'Log your first episode, film, or comic.',      color: '#ef6356', unlocked: doneAll >= 1,                 progress: `${Math.min(doneAll, 1)}/1` },
+      { id: 'ch1',     title: 'Dark Deco Detective',   desc: 'Complete Chapter I: The Dark Knight.',         color: '#e6655a', unlocked: chStatus[0].cleared,          progress: `${chStatus[0].done}/${chStatus[0].total}` },
+      { id: 'ch2',     title: "World's Finest",        desc: "Complete Chapter II: World's Finest.",         color: '#eab95e', unlocked: chStatus[1].cleared,          progress: `${chStatus[1].done}/${chStatus[1].total}` },
+      { id: 'ch3',     title: 'Watchtower Founder',    desc: 'Complete Chapter III: The Age of Heroes.',     color: '#72c5f0', unlocked: chStatus[2].cleared,          progress: `${chStatus[2].done}/${chStatus[2].total}` },
+      { id: 'ch4',     title: 'Neo-Gotham Heir',       desc: 'Complete Chapter IV: The Legacy of Batman.',   color: '#f25d8e', unlocked: chStatus[3].cleared,          progress: `${chStatus[3].done}/${chStatus[3].total}` },
+      { id: 'cadmus',  title: 'Cadmus Whistleblower',  desc: 'Clear the Project Cadmus storyline queue.',    color: '#8b80ff', unlocked: cadmus.total > 0 && cadmus.done === cadmus.total, progress: `${cadmus.done}/${cadmus.total}` },
+      { id: 'comics',  title: 'Comic Vault Archivist', desc: 'Read 25+ issues or finish a full omnibus.',    color: '#e88c5a', unlocked: rDone >= 25 || anyEditionCleared, progress: `${Math.min(rDone, 25)}/25` },
+      { id: 'all',     title: 'A Legacy Fulfilled',    desc: 'Complete all 539 DCAU checkpoints.',           color: '#f0be5b', unlocked: totalAll > 0 && doneAll === totalAll, progress: `${doneAll}/${totalAll}` }
+    ];
+  }
+
+  DCAU.renderStatsView = function renderStatsView() {
     const { Store, CHAPTERS, GROUPS, GROUP_MAP, $, esc, nice, pctLabel, ringSVG, bar, formatDuration, itemCover, ICONS } = DCAU;
-    const root = $('view-timeline');
+    const root = $('view-stats');
     if (!root) return;
 
     const [doneAll, totalAll] = Store.totals(GROUPS);
@@ -32,7 +89,8 @@
     const nw = Store.nextWatch();
     const { item: nc, pool: comicPool } = Store.nextComic();
     const epGroup = GROUP_MAP.get('epilogue');
-    const currentWatchGroupId = nw ? nw.groupId : (!epDone ? 'epilogue' : null);
+    const milestones = computeMilestones();
+    const unlockedCount = milestones.filter(m => m.unlocked).length;
 
     const watchCardHTML = nw
       ? `<div class="continue-card">
@@ -125,14 +183,27 @@
       </button>`;
     }).join('');
 
+    const milestonesHTML = milestones.map(m => `
+      <div class="milestone-card ${m.unlocked ? 'is-unlocked' : ''}" style="--mc:${m.color}">
+        <div class="milestone-ico">${m.unlocked ? ICONS.check : ICONS.shield}</div>
+        <div class="milestone-body">
+          <div class="milestone-top">
+            <strong>${esc(m.title)}</strong>
+            <span>${m.unlocked ? 'Unlocked' : esc(m.progress)}</span>
+          </div>
+          <small>${esc(m.desc)}</small>
+        </div>
+      </div>`).join('');
+
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <p class="lab">Universe Telemetry &amp; Roadmap</p>
-          <h1>Timeline &amp; Stats</h1>
-          <p>Your complete DCAU command center — completion rings, guided storyline playlists, and the interactive 59-arc continuity tree with Spoiler Shield.</p>
+          <p class="lab">Universe Telemetry &amp; Pace</p>
+          <h1>Stats &amp; Pace</h1>
+          <p>Track your overall completion rings, screen and reading hours invested, up-next checkpoints, and Watchtower milestones.</p>
         </div>
         <div class="page-head-right">
+          <button type="button" class="primary" data-route="tree">${ICONS.compass}<span>Open Continuity Tree</span></button>
           <button type="button" data-route="archive">${ICONS.starFilled}<span>My Archive</span></button>
         </div>
       </div>
@@ -224,13 +295,19 @@
         <div class="dash-chapters">${chapterCardsHTML}</div>
       </section>
 
-      ${DCAU.Playlists.renderHTML()}
-
-      ${DCAU.ReadingTree.renderHTML()}`;
-
-    requestAnimationFrame(() => DCAU.ReadingTree.mountInteractions());
+      <section aria-label="Watchtower Milestones">
+        <div class="sec-head">
+          <div>
+            <p class="lab">Watchtower Commendations</p>
+            <h2 class="sec-title">DCAU Milestones</h2>
+          </div>
+          <span class="lab" style="color:var(--gold)">${unlockedCount} / ${milestones.length} unlocked</span>
+        </div>
+        <div class="milestones-grid">${milestonesHTML}</div>
+      </section>`;
   };
 
+  /* ==================== 3. MY ARCHIVE VIEW (#view-archive) ==================== */
   DCAU.renderArchiveView = function renderArchiveView() {
     const { Store, ALL_ITEMS, $, esc, nice, itemCover, formatRelative } = DCAU;
     const root = $('view-archive');

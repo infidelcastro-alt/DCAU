@@ -325,8 +325,8 @@
 }
 
 .sec-title {
-  font: 400 clamp(32px, 3.2vw, 46px) / 1 var(--display);
-  letter-spacing: 0.055em;
+  font: 800 clamp(28px, 3vw, 40px) / 0.94 var(--heading);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   margin-top: 4px;
 }

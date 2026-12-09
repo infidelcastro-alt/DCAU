@@ -78,6 +78,38 @@
     const prevItem = item.indexInGroup > 0 ? g.items[item.indexInGroup - 1] : null;
     const nextItem = item.indexInGroup < g.items.length - 1 ? g.items[item.indexInGroup + 1] : null;
 
+    // Check if earlier items in this series/edition are unfinished (for 1-click catch-up)
+    const upToHereIds = g.items.slice(0, item.indexInGroup + 1).map(i => i.id);
+    const unfinishedUpToHere = upToHereIds.filter(iid => !Store.done.has(iid)).length;
+    const showCatchUp = item.indexInGroup > 0 && unfinishedUpToHere > (isDone ? 0 : 1);
+
+    // Continuity Graph lookup (Story Arc, Threads, Incoming/Outgoing Links)
+    const cont = DCAU.ReadingTree && DCAU.ReadingTree.getContinuityForItem ? DCAU.ReadingTree.getContinuityForItem(id) : null;
+    let continuityHTML = '';
+    if (cont) {
+      const redacted = DCAU.ReadingTree.isArcRedacted(cont.arcId);
+      const threadChips = cont.threads
+        .map(t => `<button type="button" class="pill-chip is-clickable" data-open-tree-thread="${t.id}" style="color:${t.color};border-color:color-mix(in oklab,${t.color} 42%,var(--line))">${esc(t.label)}</button>`)
+        .join('');
+      const linksHTML = [
+        ...cont.prev.slice(0, 2).map(p => `<button type="button" class="drawer-cont-link" data-drawer-step="${p.arc.items[0]}"><span>Follows</span><strong>${esc(p.arc.title)}</strong></button>`),
+        ...cont.next.slice(0, 2).map(n => `<button type="button" class="drawer-cont-link" data-drawer-step="${n.arc.items[0]}"><span>Leads to</span><strong>${esc(n.arc.title)}</strong></button>`)
+      ].join('');
+
+      continuityHTML = `
+        <div class="drawer-section drawer-cont-card">
+          <div class="drawer-section-head">
+            <span class="sec-label">DCAU Continuity · ${esc(cont.arc.title)}</span>
+            <button type="button" class="drawer-tree-btn" data-locate-tree-arc="${cont.arcId}">${ICONS.compass}<span>View on Tree</span></button>
+          </div>
+          ${redacted
+            ? `<div class="spoiler-redacted">${ICONS.shield}<span>CLASSIFIED // WATCHTOWER FILE</span><button type="button" class="spoiler-reveal-btn" data-reveal-spoiler="arc:${esc(cont.arcId)}">${ICONS.eye} Reveal</button></div>`
+            : `<p class="drawer-cont-blurb">${esc(cont.arc.blurb)}</p>`}
+          ${threadChips ? `<div class="drawer-pills">${threadChips}</div>` : ''}
+          ${linksHTML ? `<div class="drawer-cont-links">${linksHTML}</div>` : ''}
+        </div>`;
+    }
+
     const starsHTML = [1, 2, 3, 4, 5].map(n => `
       <button type="button" class="star-btn ${n <= rating ? 'lit' : ''}" data-rate="${n}" aria-label="Rate ${n} out of 5 stars" title="${n} star${n === 1 ? '' : 's'}">
         ${n <= rating ? ICONS.starFilled : ICONS.starOutline}
@@ -120,6 +152,10 @@
           </button>
         </div>
 
+        ${showCatchUp ? `<button type="button" class="drawer-catchup-btn" data-catchup-to="${id}">${ICONS.check}<span>Mark all up to here (#1–${item.indexInGroup + 1}) ${item.kind === 'watch' ? 'watched' : 'read'}</span></button>` : ''}
+
+        ${continuityHTML}
+
         <div class="drawer-section">
           <div class="drawer-section-head">
             <span class="sec-label">Your Rating</span>
@@ -140,7 +176,7 @@
       </div>
 
       <div class="drawer-foot">
-        <span>Item ${item.indexInGroup + 1} of ${g.items.length}</span>
+        <span class="drawer-keys-hint">Item ${item.indexInGroup + 1}/${g.items.length} · <kbd>←</kbd><kbd>→</kbd> step · <kbd>Space</kbd> check · <kbd>1–5</kbd> rate</span>
         <button type="button" data-jump-group="${g.id}">Open in ${item.kind === 'watch' ? 'Screening Room' : 'Comic Vault'} ${ICONS.arrowRight}</button>
       </div>`;
 
