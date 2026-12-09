@@ -500,7 +500,7 @@
 
     ctx.fillStyle = '#9b9aa6';
     ctx.font = '500 14.5px "Instrument Sans", system-ui, sans-serif';
-    ctx.fillText(`Progress Report · ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}  ·  the-animated-universe.netlify.app`, 58, 156);
+    ctx.fillText(`Progress Report · ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}  ·  dcauvault.com`, 58, 156);
 
     // Stamp DC Bullet Crest in top-right corner
     await new Promise(resolve => {
