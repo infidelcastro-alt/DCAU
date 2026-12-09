@@ -42,6 +42,160 @@
   }
 
   let searchDebounceTimer = null;
+  const coverFlowScroll = new Map();
+  const coverFlowMQ = typeof window !== 'undefined' && window.matchMedia
+    ? window.matchMedia('(max-width: 720px)')
+    : { matches: false };
+
+  function isMobileCoverFlow() {
+    return Boolean(coverFlowMQ && coverFlowMQ.matches);
+  }
+
+  /* Mobile 3D Cover Flow Engine — only transforms ~5 visible cards near center for 60fps & minimal GPU memory */
+  DCAU.initCoverFlow = function initCoverFlow(container) {
+    if (!container) return;
+    const walls = container.querySelectorAll('.cover-wall[data-cf-group]');
+    if (!walls.length) return;
+
+    const mobile = isMobileCoverFlow();
+
+    walls.forEach(wall => {
+      const gid = wall.dataset.cfGroup;
+      const cards = Array.from(wall.querySelectorAll('.comic-card'));
+      const block = wall.closest('.vault-edition-block');
+      const scrubber = block ? block.querySelector('.cf-scrubber') : null;
+      const range = scrubber ? scrubber.querySelector('.cf-range') : null;
+      const labelEl = scrubber ? scrubber.querySelector('.cf-label') : null;
+      const posEl = scrubber ? scrubber.querySelector('.cf-pos') : null;
+
+      if (!mobile) {
+        cards.forEach(card => {
+          card.style.transform = '';
+          card.style.opacity = '';
+          card.style.zIndex = '';
+          card.classList.remove('is-cf-center');
+          delete card.dataset.cfActive;
+        });
+        return;
+      }
+
+      let rafId = 0;
+      let isScrubbing = false;
+      let activeIdx = -1;
+
+      const updateTransforms = () => {
+        rafId = 0;
+        if (!wall.isConnected || !cards.length) return;
+        const viewW = wall.clientWidth;
+        if (!viewW) return;
+
+        const viewCenter = wall.scrollLeft + viewW * 0.5;
+        const stride = cards[0].offsetWidth || 188;
+        let closestIdx = 0;
+        let closestAbs = Infinity;
+
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i];
+          const cardCenter = card.offsetLeft + card.offsetWidth * 0.5;
+          const t = (cardCenter - viewCenter) / stride;
+          const abs = Math.abs(t);
+
+          if (abs < closestAbs) {
+            closestAbs = abs;
+            closestIdx = i;
+          }
+
+          if (abs > 2.6) {
+            if (card.dataset.cfActive) {
+              card.style.transform = '';
+              card.style.opacity = '0.35';
+              card.style.zIndex = '1';
+              card.classList.remove('is-cf-center');
+              delete card.dataset.cfActive;
+            }
+            continue;
+          }
+
+          const clamped = Math.min(abs, 2.2);
+          const rotY = abs < 0.04 ? 0 : -Math.sign(t) * Math.min(46, Math.pow(clamped, 0.82) * 38);
+          const scale = Math.max(0.76, 1.03 - clamped * 0.14);
+          const tx = -t * Math.min(clamped, 1.5) * 26;
+          const op = Math.max(0.42, 1 - clamped * 0.25);
+          const zi = Math.max(2, Math.round(30 - abs * 10));
+
+          card.style.transform = `perspective(820px) translate3d(${tx.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`;
+          card.style.opacity = op.toFixed(2);
+          card.style.zIndex = String(zi);
+          card.dataset.cfActive = '1';
+        }
+
+        if (closestIdx !== activeIdx) {
+          if (activeIdx >= 0 && cards[activeIdx]) cards[activeIdx].classList.remove('is-cf-center');
+          if (cards[closestIdx]) cards[closestIdx].classList.add('is-cf-center');
+          activeIdx = closestIdx;
+
+          const curCard = cards[closestIdx];
+          if (labelEl && curCard) labelEl.textContent = curCard.dataset.cfLabel || '';
+          if (posEl) posEl.textContent = `${closestIdx + 1} / ${cards.length}`;
+          if (range && !isScrubbing) range.value = String(closestIdx);
+        }
+
+        coverFlowScroll.set(gid, wall.scrollLeft);
+      };
+
+      const scheduleUpdate = () => {
+        if (!rafId) rafId = requestAnimationFrame(updateTransforms);
+      };
+
+      wall.addEventListener('scroll', scheduleUpdate, { passive: true });
+
+      if (range && cards.length > 1) {
+        const scrollToIndex = idx => {
+          const target = cards[Math.max(0, Math.min(cards.length - 1, idx))];
+          if (!target) return;
+          const left = target.offsetLeft - (wall.clientWidth - target.offsetWidth) * 0.5;
+          wall.scrollLeft = Math.max(0, left);
+          scheduleUpdate();
+        };
+
+        const startScrub = () => {
+          isScrubbing = true;
+          wall.style.scrollSnapType = 'none';
+        };
+        const endScrub = () => {
+          if (!isScrubbing) return;
+          isScrubbing = false;
+          wall.style.scrollSnapType = '';
+          scrollToIndex(Number(range.value));
+        };
+
+        range.addEventListener('pointerdown', startScrub, { passive: true });
+        range.addEventListener('touchstart', startScrub, { passive: true });
+        range.addEventListener('input', () => {
+          if (!isScrubbing) startScrub();
+          scrollToIndex(Number(range.value));
+        });
+        range.addEventListener('change', endScrub);
+        range.addEventListener('pointerup', endScrub);
+        range.addEventListener('touchend', endScrub);
+      }
+
+      // Restore previous horizontal position across re-renders (e.g. toggling read/favorite)
+      const savedLeft = coverFlowScroll.get(gid);
+      if (typeof savedLeft === 'number' && savedLeft > 0) {
+        wall.scrollLeft = savedLeft;
+      }
+
+      requestAnimationFrame(updateTransforms);
+    });
+  };
+
+  if (coverFlowMQ && typeof coverFlowMQ.addEventListener === 'function') {
+    coverFlowMQ.addEventListener('change', () => {
+      if (DCAU.Store && DCAU.Store.route === 'comics') DCAU.renderComicsView();
+      else if (DCAU.Store && DCAU.Store.route === 'chapter') DCAU.renderChapterView();
+    });
+  }
 
   /* Reusable Watch Series Block */
   function renderWatchGroupBlock(g, filter, q) {
@@ -151,7 +305,16 @@
         </div>`;
       }).join('')}</div>`;
     } else {
-      galleryHTML = `<div class="cover-wall ${Store.comicSize === 'lg' ? 'size-lg' : ''}">${items.map(item => {
+      const scrubberHTML = items.length > 1 ? `
+        <div class="cf-scrubber" aria-label="Scrub through ${esc(g.title)} issues">
+          <div class="cf-scrubber-meta">
+            <span class="cf-label">${esc(items[0].label)}</span>
+            <span class="cf-pos">1 / ${items.length}</span>
+          </div>
+          <input type="range" class="cf-range" min="0" max="${items.length - 1}" value="0" step="1" aria-label="Scrub issues in ${esc(g.title)}">
+        </div>` : '';
+
+      galleryHTML = `<div class="cover-wall ${Store.comicSize === 'lg' ? 'size-lg' : ''}" data-cf-group="${g.id}">${items.map(item => {
         const isDone = Store.done.has(item.id);
         const isFav = Store.favorites.has(item.id);
         const rating = Store.ratings[item.id] || 0;
@@ -159,7 +322,7 @@
         const coverSrc = itemCover(item);
         const badge = issueBadgeText(item);
 
-        return `<article class="comic-card ${isDone ? 'is-done' : ''}">
+        return `<article class="comic-card ${isDone ? 'is-done' : ''}" data-cf-label="${esc(item.label)}">
           <div class="comic-cover-wrap" data-inspect="${item.id}" role="button" tabindex="0" aria-label="Inspect ${esc(item.label)} from ${esc(g.title)}">
             <div class="comic-cover-fallback">${esc(item.label)}</div>
             <img class="comic-cover-img" src="${esc(coverSrc)}" alt="${esc(g.title)} — ${esc(item.label)}" loading="lazy" decoding="async"
@@ -184,7 +347,7 @@
             <small>${nice(g.title)}</small>
           </div>
         </article>`;
-      }).join('')}</div>`;
+      }).join('')}</div>${scrubberHTML}`;
     }
 
     return `<section class="vault-edition-block" data-comic-group="${g.id}">
@@ -252,7 +415,7 @@
 
     const buildChapterResults = queryStr => {
       const ql = queryStr.toLowerCase().trim();
-      const cap = Store.comicView === 'wall' ? 12 : 0;
+      const cap = Store.comicView === 'wall' && !isMobileCoverFlow() ? 12 : 0;
       const wb = watchGroups.map(g => renderWatchGroupBlock(g, filter, ql)).join('');
       const cb = readGroups.map(g => renderComicEditionBlock(g, filter, ql, cap)).join('');
       return `
@@ -347,6 +510,7 @@
       });
     };
     bindChapterDetails();
+    DCAU.initCoverFlow(root);
 
     const inp = $('chapterSearchInput');
     if (inp) {
@@ -358,6 +522,7 @@
           if (host) {
             host.innerHTML = buildChapterResults(Store.chapterSearch);
             bindChapterDetails();
+            DCAU.initCoverFlow(host);
           }
         }, 90);
       });
@@ -512,7 +677,7 @@
 
     const buildComicResults = queryStr => {
       const ql = queryStr.toLowerCase().trim();
-      const cap = Store.comicEdition === 'all' && Store.comicView === 'wall' ? 12 : 0;
+      const cap = Store.comicEdition === 'all' && Store.comicView === 'wall' && !isMobileCoverFlow() ? 12 : 0;
       return activeEditions.map(g => renderComicEditionBlock(g, Store.comicFilter, ql, cap)).join('')
         || '<div class="empty">No matching comic issues for this filter.</div>';
     };
@@ -555,6 +720,8 @@
         ${buildComicResults(Store.comicSearch)}
       </div>`;
 
+    DCAU.initCoverFlow(root);
+
     const inp = $('comicSearchInput');
     if (inp) {
       inp.addEventListener('input', e => {
@@ -562,7 +729,10 @@
         clearTimeout(searchDebounceTimer);
         searchDebounceTimer = setTimeout(() => {
           const host = $('comicLists');
-          if (host) host.innerHTML = buildComicResults(Store.comicSearch);
+          if (host) {
+            host.innerHTML = buildComicResults(Store.comicSearch);
+            DCAU.initCoverFlow(host);
+          }
         }, 90);
       });
     }
