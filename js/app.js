@@ -27,6 +27,18 @@
       this.syncHash(true);
       this.updateSyncUI();
       DCAU.Store.initCloudSync(() => this.updateSyncUI());
+      this.registerOfflineSW();
+    },
+
+    registerOfflineSW() {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') return;
+      navigator.serviceWorker.register('./sw.js').then(() => {
+        const note = DCAU.$('syncNote');
+        if (note && DCAU.Store.cloudState === 'local') {
+          note.textContent = 'Offline-ready app cached on this device. Use Quick Sync Code or JSON backup to move between phone & PC.';
+        }
+      }).catch(() => {});
     },
 
     /* ==================== URL HASH ROUTING ==================== */
@@ -38,6 +50,7 @@
       if (r === 'comics') return Store.comicEdition !== 'all' ? `#comics/${Store.comicEdition}` : '#comics';
       if (r === 'tree') {
         if (Store.treeTab === 'queues') return `#tree/queues/${Store.activePlaylist || 'cadmus'}`;
+        if (Store.treeTab === 'dossiers') return `#tree/dossiers/${Store.activeDossier || 'batman'}`;
         if (ReadingTree && ReadingTree.activeThread && ReadingTree.activeThread !== 'all') {
           return `#tree/${ReadingTree.activeThread}`;
         }
@@ -85,6 +98,11 @@
           Store.treeTab = 'queues';
           if (parts[2] && PLAYLIST_MAP && PLAYLIST_MAP.has(parts[2])) {
             Store.activePlaylist = parts[2];
+          }
+        } else if (parts[1] === 'dossiers') {
+          Store.treeTab = 'dossiers';
+          if (parts[2] && DCAU.Dossiers && DCAU.Dossiers.MAP.has(parts[2])) {
+            Store.activeDossier = parts[2];
           }
         } else {
           Store.treeTab = 'map';
@@ -690,12 +708,33 @@
           return;
         }
 
-        // Continuity Tree sub-tab switcher (Interactive Map <-> Storyline Queues)
+        // Continuity Tree sub-tab switcher (Interactive Map <-> Storyline Queues <-> Character Dossiers)
         const treeTabBtn = e.target.closest('[data-tree-tab]');
         if (treeTabBtn) {
-          Store.treeTab = treeTabBtn.dataset.treeTab === 'queues' ? 'queues' : 'map';
+          const nextTab = treeTabBtn.dataset.treeTab;
+          Store.treeTab = (nextTab === 'queues' || nextTab === 'dossiers') ? nextTab : 'map';
           this.syncHash(false);
           DCAU.renderTreeView();
+          return;
+        }
+
+        // Character Dossier selection
+        const selDos = e.target.closest('[data-select-dossier]');
+        if (selDos) {
+          Store.activeDossier = selDos.dataset.selectDossier;
+          this.syncHash(true);
+          DCAU.renderTreeView();
+          return;
+        }
+
+        // Search by Creator (from Detail Drawer or Stats Architects cards)
+        const creatorBtn = e.target.closest('[data-search-creator]');
+        if (creatorBtn) {
+          const name = creatorBtn.dataset.searchCreator;
+          DCAU.closeDrawer();
+          DCAU.CmdK.query = name;
+          DCAU.CmdK.scope = 'all';
+          DCAU.CmdK.open();
           return;
         }
 

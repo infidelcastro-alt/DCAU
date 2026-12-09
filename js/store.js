@@ -19,8 +19,9 @@
 
     // UI navigation & view state
     route: 'home',          // 'home' | 'chapter' | 'watch' | 'comics' | 'tree' | 'stats' | 'archive'
-    treeTab: 'map',         // 'map' | 'queues'
+    treeTab: 'map',         // 'map' | 'queues' | 'dossiers'
     activePlaylist: 'cadmus',    // selected curated storyline playlist id
+    activeDossier: 'batman',     // selected Watchtower character dossier id
     playlistWatchOnly: false,
     revealedSpoilers: new Set(), // per-session manually revealed classified items
     lastCheckedItemId: null,     // anchor for Shift+Click range checking

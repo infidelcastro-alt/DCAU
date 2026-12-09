@@ -120,6 +120,16 @@
         </div>`;
     }
 
+    const cred = DCAU.Credits ? DCAU.Credits.forItem(item) : null;
+    const creditsHTML = cred ? `
+      <div class="drawer-credits">
+        <div class="drawer-credits-line">
+          <span class="dos-year-tag">${esc(cred.year)}</span>
+          ${cred.award ? `<span class="drawer-award-pill">★ ${esc(cred.award)}</span>` : ''}
+        </div>
+        <p class="drawer-credits-text">${esc(cred.writer ? `Written by ${cred.writer} · Directed by ${cred.director}` : cred.summary.replace(/^\d{4}(?:–\d{4})?\s*·\s*/, ''))}</p>
+        ${cred.creators && cred.creators.length ? `<div class="drawer-pills">${cred.creators.slice(0, 4).map(c => `<button type="button" class="pill-chip is-clickable" data-search-creator="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      </div>` : '';
     const starsHTML = [1, 2, 3, 4, 5].map(n => `
       <button type="button" class="star-btn ${n <= rating ? 'lit' : ''}" data-rate="${n}" aria-label="Rate ${n} out of 5 stars" title="${n} star${n === 1 ? '' : 's'}">
         ${n <= rating ? ICONS.starFilled : ICONS.starOutline}
@@ -147,12 +157,15 @@
             <p class="drawer-sub">${nice(g.title)}${item.episodeNum ? ' · Episode ' + item.episodeNum : ''}</p>
             <div class="drawer-pills">
               <span class="pill-chip">${ICONS.clock} ${formatDuration(item.minutes)}</span>
+              ${cred ? `<span class="pill-chip">${esc(cred.year)}</span>` : ''}
               ${isDone
                 ? `<span class="pill-chip" style="color:var(--ok);border-color:color-mix(in oklab,var(--ok) 40%,var(--line))">${ICONS.check} ${completedDate ? formatDate(completedDate) : 'Completed'}</span>`
                 : '<span class="pill-chip">Unfinished</span>'}
             </div>
           </div>
         </div>
+
+        ${creditsHTML}
 
         <div class="drawer-actions-row">
           <button type="button" class="${isDone ? '' : 'primary'}" data-complete="${id}">

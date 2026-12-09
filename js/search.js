@@ -7,6 +7,7 @@
     { id: 'act-spoiler',  title: 'Toggle Spoiler Shield',             sub: 'Classify or reveal unwatched lore & twist links', keywords: 'spoiler shield hide classify first time', badge: 'Action', color: '#eab95e', run: () => { const on = DCAU.Store.toggleSpoilerShield(); DCAU.App.toast(on ? 'Spoiler Shield ON — unwatched lore classified.' : 'Spoiler Shield OFF.'); } },
     { id: 'act-tree',     title: 'Open Continuity Tree Map',          sub: 'Interactive 59-arc graph with 53 continuity wires', keywords: 'continuity tree map graph timeline reading order', badge: 'View', color: '#72c5f0', run: () => { DCAU.Store.treeTab = 'map'; DCAU.App.navigate('tree'); } },
     { id: 'act-queues',   title: 'Open Storyline Binge Queues',       sub: '10 character & storyline playlists', keywords: 'queues playlists binge watch order storylines', badge: 'View', color: '#8b80ff', run: () => { DCAU.Store.treeTab = 'queues'; DCAU.App.navigate('tree'); } },
+    { id: 'act-dossiers', title: 'Open Watchtower Character Dossiers', sub: '15 iconic heroes & villains with voice cast tributes', keywords: 'characters dossiers cast voice actors villains heroes', badge: 'View', color: '#fb923c', run: () => { DCAU.Store.treeTab = 'dossiers'; DCAU.App.navigate('tree'); } },
     { id: 'act-stats',    title: 'Open Stats, Pace & Milestones',     sub: 'Completion rings, runtime, and Watchtower ranks', keywords: 'stats pace progress milestones rings telemetry', badge: 'View', color: '#ef6356', run: () => DCAU.App.navigate('stats') },
     { id: 'act-sync',     title: 'Quick Sync Code (Phone ↔ PC)',      sub: 'Copy or paste compact DCAU1 progress code', keywords: 'sync code phone mobile transfer backup', badge: 'Tool', color: '#4ade80', run: () => DCAU.App.showSyncCodeModal() },
     { id: 'act-dossier',  title: 'Download Watchtower Dossier (.png)', sub: 'Export shareable dark-deco progress poster card', keywords: 'download export poster card png dossier share', badge: 'Export', color: '#f0be5b', run: () => DCAU.exportDossierPNG && DCAU.exportDossierPNG() }
@@ -46,13 +47,28 @@
     },
 
     computeMatches() {
-      const { Store, ALL_ITEMS, CHAPTERS, THREADS, PLAYLIST_DEFS, ITEM_ARC_MAP } = DCAU;
+      const { Store, ALL_ITEMS, CHAPTERS, THREADS, PLAYLIST_DEFS, ITEM_ARC_MAP, Dossiers, Credits } = DCAU;
       const q = this.query.toLowerCase().trim();
       const terms = q ? q.split(/\s+/).filter(Boolean) : [];
       const out = [];
 
-      // 1. Story Threads & Quick Actions (when scope is 'all' or 'commands')
+      // 1. Character Dossiers, Story Threads & Quick Actions
       if (this.scope === 'all' || this.scope === 'commands') {
+        if (Dossiers && Dossiers.LIST) {
+          for (const d of Dossiers.LIST) {
+            const hay = `${d.name} ${d.alias} ${d.voice} ${d.affiliation} dossier character voice`.toLowerCase();
+            if (terms.length && terms.every(t => hay.includes(t))) {
+              out.push({
+                kind: 'dossier',
+                dossier: d,
+                title: `${d.name} (${d.alias})`,
+                sub: `Watchtower Dossier · Voiced by ${d.voice}`,
+                color: d.color,
+                badge: 'Dossier'
+              });
+            }
+          }
+        }
         if (THREADS) {
           for (const th of THREADS) {
             if (th.id === 'all') continue;
@@ -97,7 +113,9 @@
           const note = Store.notes[item.id] || '';
           const arcInfo = ITEM_ARC_MAP ? ITEM_ARC_MAP.get(item.id) : null;
           const arcHay = arcInfo ? `${arcInfo.arc.title} ${arcInfo.threads.map(t => t.label).join(' ')}` : '';
-          const haystack = `${item.label} ${item.group.title} ${item.group.sub} ${chName} ${note} ${arcHay}`.toLowerCase();
+          const cred = Credits ? Credits.forItem(item) : null;
+          const credHay = cred ? `${cred.year} ${cred.writer || ''} ${cred.director || ''} ${(cred.creators || []).join(' ')}` : '';
+          const haystack = `${item.label} ${item.group.title} ${item.group.sub} ${chName} ${note} ${arcHay} ${credHay}`.toLowerCase();
           if (terms.every(t => haystack.includes(t))) {
             out.push({ kind: 'item', item });
             if (out.length >= 60) break;
@@ -114,6 +132,10 @@
       this.close();
       if (entry.kind === 'item') {
         DCAU.openDrawer(entry.item.id);
+      } else if (entry.kind === 'dossier') {
+        DCAU.Store.activeDossier = entry.dossier.id;
+        DCAU.Store.treeTab = 'dossiers';
+        DCAU.App.navigate('tree');
       } else if (entry.kind === 'thread') {
         DCAU.App.openTreeAt(null, entry.thread.id);
       } else if (entry.kind === 'action' && entry.action.run) {
@@ -136,7 +158,7 @@
       }
 
       list.innerHTML = this.matches.map((entry, idx) => {
-        if (entry.kind === 'thread' || entry.kind === 'action') {
+        if (entry.kind === 'thread' || entry.kind === 'action' || entry.kind === 'dossier') {
           const ico = entry.kind === 'thread' ? ICONS.compass : ICONS.shield;
           return `<div class="cmdk-row is-cmd ${idx === this.selectedIdx ? 'selected' : ''}" role="option" aria-selected="${idx === this.selectedIdx}" data-cmdk-idx="${idx}">
             <span class="cmdk-act-ico" style="--c:${entry.color}">${ico}</span>

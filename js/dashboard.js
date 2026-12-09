@@ -9,25 +9,28 @@
     const root = $('view-tree');
     if (!root) return;
 
-    const tab = Store.treeTab === 'queues' ? 'queues' : 'map';
+    const tab = (Store.treeTab === 'queues' || Store.treeTab === 'dossiers') ? Store.treeTab : 'map';
 
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <p class="lab">Chronology &amp; Storyline Map</p>
+          <p class="lab">Chronology, Storylines &amp; Watchtower Files</p>
           <h1>Continuity Tree</h1>
-          <p>Trace 59 canonical arcs, 53 annotated continuity links, and 10 multi-show character threads across the entire DCAU.</p>
+          <p>Trace 59 canonical arcs, 53 annotated continuity links, 10 storyline queues, and 15 Watchtower character dossiers.</p>
         </div>
         <div class="page-head-right">
           <div class="seg" role="tablist" aria-label="Continuity Tree mode">
             <button type="button" role="tab" data-tree-tab="map" class="${tab === 'map' ? 'selected' : ''}" aria-selected="${tab === 'map'}">${ICONS.compass}<span>Interactive Map</span></button>
-            <button type="button" role="tab" data-tree-tab="queues" class="${tab === 'queues' ? 'selected' : ''}" aria-selected="${tab === 'queues'}">${ICONS.list}<span>Storyline Queues (10)</span></button>
+            <button type="button" role="tab" data-tree-tab="queues" class="${tab === 'queues' ? 'selected' : ''}" aria-selected="${tab === 'queues'}">${ICONS.list}<span>Queues (10)</span></button>
+            <button type="button" role="tab" data-tree-tab="dossiers" class="${tab === 'dossiers' ? 'selected' : ''}" aria-selected="${tab === 'dossiers'}">${ICONS.shield}<span>Dossiers (15)</span></button>
           </div>
           <button type="button" data-route="stats">${ICONS.clock}<span>Stats &amp; Pace</span></button>
         </div>
       </div>
 
-      ${tab === 'map' ? DCAU.ReadingTree.renderHTML() : DCAU.Playlists.renderHTML()}`;
+      ${tab === 'map'
+        ? DCAU.ReadingTree.renderHTML()
+        : (tab === 'queues' ? DCAU.Playlists.renderHTML() : DCAU.Dossiers.renderHTML())}`;
 
     if (tab === 'map') {
       requestAnimationFrame(() => DCAU.ReadingTree.mountInteractions());
@@ -305,7 +308,32 @@
           <span class="lab" style="color:var(--gold)">${unlockedCount} / ${milestones.length} unlocked</span>
         </div>
         <div class="milestones-grid">${milestonesHTML}</div>
-      </section>`;
+      </section>
+
+      ${DCAU.Credits ? `
+      <section aria-label="DCAU Creative Architects">
+        <div class="sec-head">
+          <div>
+            <p class="lab">Behind the Animation &amp; Comics</p>
+            <h2 class="sec-title">DCAU Creative Architects</h2>
+          </div>
+          <span class="lab">Click any creator to search their key arcs</span>
+        </div>
+        <div class="architects-grid">
+          ${DCAU.Credits.ARCHITECTS.map(a => {
+            const st = DCAU.Credits.architectStats(a.name);
+            return `<button type="button" class="arch-card" data-search-creator="${esc(a.name)}" style="--ac:${a.color}">
+              <div class="arch-top">
+                <strong>${esc(a.name)}</strong>
+                <span>${pctLabel(st.done, st.total)}</span>
+              </div>
+              <small>${esc(a.role)}</small>
+              <div class="arch-meta">${st.done}/${st.total} key parts · ${st.arcs} canonical arcs</div>
+              ${bar(st.done, st.total, a.color)}
+            </button>`;
+          }).join('')}
+        </div>
+      </section>` : ''}`;
   };
 
   /* ==================== 3. MY ARCHIVE VIEW (#view-archive) ==================== */
