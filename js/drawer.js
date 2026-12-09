@@ -209,6 +209,34 @@
     const bodyEl = drawer.querySelector('.drawer-body');
     if (bodyEl) bodyEl.scrollTop = isSameItem ? prevBodyScroll : 0;
 
+    // Mobile swipe-down-to-close gesture on the drawer header
+    const headEl = drawer.querySelector('.drawer-head');
+    if (headEl) {
+      let sy = 0, dy = 0;
+      headEl.addEventListener('touchstart', e => {
+        if (window.innerWidth > 720 || !e.touches.length) return;
+        sy = e.touches[0].clientY;
+        dy = 0;
+        drawer.style.transition = 'none';
+      }, { passive: true });
+      headEl.addEventListener('touchmove', e => {
+        if (!sy || !e.touches.length) return;
+        dy = Math.max(0, e.touches[0].clientY - sy);
+        if (dy > 4) drawer.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+      headEl.addEventListener('touchend', () => {
+        if (!sy) return;
+        drawer.style.transition = '';
+        if (dy > 90) {
+          drawer.style.transform = '';
+          DCAU.closeDrawer();
+        } else {
+          drawer.style.transform = '';
+        }
+        sy = 0; dy = 0;
+      });
+    }
+
     const textarea = drawer.querySelector('#drawerNote');
     const savedBadge = drawer.querySelector('#drawerNoteSaved');
     if (textarea) {

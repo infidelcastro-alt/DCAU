@@ -49,13 +49,15 @@
       card.innerHTML = `<strong>${pctLabel(doneAll, totalAll)}</strong><span>${doneAll}/${totalAll}</span>`;
     }
 
-    // Spoiler Shield toggle sync
-    const shieldBtn = $('railShieldBtn');
-    const shieldState = $('railShieldState');
-    if (shieldBtn) {
-      shieldBtn.classList.toggle('is-active', Store.spoilerShield);
-      shieldBtn.setAttribute('aria-pressed', String(Store.spoilerShield));
+    // Spoiler Shield toggle sync (desktop + mobile 1-tap icon)
+    for (const sid of ['railShieldBtn', 'mobShieldBtn']) {
+      const btn = $(sid);
+      if (btn) {
+        btn.classList.toggle('is-active', Store.spoilerShield);
+        btn.setAttribute('aria-pressed', String(Store.spoilerShield));
+      }
     }
+    const shieldState = $('railShieldState');
     if (shieldState) {
       shieldState.textContent = Store.spoilerShield ? 'ON' : 'OFF';
     }

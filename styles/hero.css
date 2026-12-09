@@ -487,11 +487,43 @@
   .eras-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 820px) {
-  .cinema-hero-grid { grid-template-columns: 1fr; padding-bottom: 0; }
-  .cinema-art { width: min(82%, 320px); }
+  .cinema-hero-grid { grid-template-columns: 1fr; padding: 20px 18px 0; gap: 12px; }
+  .cinema-art { order: -1; width: min(72%, 250px); }
+  .cinema-copy { padding-bottom: 24px; gap: 12px; }
+  .cinema-hero h1 { font-size: clamp(44px, 12vw, 66px); }
+  .cinema-sub { font-size: 14px; line-height: 1.5; }
+  .hero-dateline { font-size: 9.5px; letter-spacing: 0.13em; gap: 6px; }
+  .hero-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-cta-row button.primary { grid-column: 1 / -1; width: 100%; }
+  .hero-cta-row button { padding-inline: 12px; font-size: 13px; min-height: 44px; }
   .continue-grid { grid-template-columns: 1fr; }
-  .finale-banner { flex-direction: column; align-items: flex-start; padding: 22px; }
+  .continue-card { padding: 14px; gap: 14px; }
+  .continue-cover { width: 64px; height: 96px; }
+  .finale-banner { flex-direction: column; align-items: stretch; padding: 20px 18px; gap: 16px; }
+  .finale-media { gap: 14px; }
+  .finale-media .continue-cover { width: 54px; height: 81px; }
+  .finale-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .finale-actions button { width: 100%; padding-inline: 10px; font-size: 12.5px; }
 }
-@media (max-width: 540px) {
+@media (max-width: 600px) {
+  /* Keep sleek 2x2 museum print grid on phones so all 4 chapters fit cleanly */
+  .eras-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .era-poster-card::before { inset: 5px; }
+  .era-poster-art { aspect-ratio: 2 / 2.7; }
+  .era-poster-top { top: 8px; left: 8px; right: 8px; }
+  .era-roman-tag { font-size: 10.5px; padding: 3px 6px; letter-spacing: 0.1em; }
+  .era-mini-ring { width: 32px; height: 32px; }
+  .era-mini-ring svg { width: 32px; height: 32px; }
+  .era-mini-ring span { font-size: 8.5px; }
+  .era-poster-overlay { left: 10px; right: 10px; bottom: 9px; }
+  .era-poster-overlay h3 { font-size: 22px; line-height: 1; }
+  .era-poster-overlay small { font-size: 9.5px; margin-top: 2px; }
+  .era-poster-foot { padding: 9px 10px 11px; gap: 7px; }
+  .era-foot-meta { font-size: 10px; }
+  .era-open-cta { font-size: 10px; letter-spacing: 0.08em; }
+  .sec-head { padding-bottom: 10px; margin-bottom: 14px; }
+  .sec-title { font-size: 24px; }
+}
+@media (max-width: 350px) {
   .eras-grid { grid-template-columns: 1fr; }
 }

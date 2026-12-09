@@ -756,9 +756,52 @@
 .tree-insp-actions button { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
 
 @media (max-width: 720px) {
-  .tree-viewport { height: 560px; }
+  .tree-header { padding: 12px 14px; gap: 10px; }
+  .tree-header-left h2 { font-size: 22px; }
+  .tree-controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tree-controls::-webkit-scrollbar { display: none; }
+  .tree-search-box { min-width: 175px; flex: none; }
+  .tree-controls > button, .tree-controls .seg { flex: none; }
+
+  /* Single-row horizontal swipe-scroll Story Threads bar on phones */
+  .tree-thread-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 14px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tree-thread-bar::-webkit-scrollbar { display: none; }
+  .thread-pill, .thread-bar-label, .thread-launch-host { flex: none; }
+
+  .tree-viewport {
+    height: clamp(430px, calc(100svh - 265px), 620px);
+  }
   .tree-legend-pill { display: none; }
   .tree-minimap { display: none; }
-  .tree-search-box { width: 100%; }
-  .tree-inspector { left: 10px; right: 10px; bottom: 10px; padding: 10px 12px; }
+  .tree-zoom-hud { top: 10px; right: 10px; }
+  .tree-zoom-hud button { min-height: 36px; min-width: 34px; font-size: 14px; }
+
+  .tree-inspector {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 11px 12px;
+    gap: 10px;
+    max-height: 52%;
+    overflow-y: auto;
+  }
+  .tree-insp-cover { width: 34px; height: 50px; }
+  .tree-insp-info strong { font-size: 14px; }
+  .tree-insp-blurb { font-size: 12px; }
+  .tree-insp-actions { width: 100%; }
+  .tree-insp-actions button { flex: 1 1 auto; min-height: 38px; padding: 6px 10px; font-size: 12px; }
+  .tree-insp-actions button[data-tree-action="close-insp"] { flex: none; }
 }

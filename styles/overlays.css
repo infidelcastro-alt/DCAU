@@ -647,24 +647,48 @@
 }
 
 @media (max-width: 720px) {
-  .cinema-hero-grid { grid-template-columns: minmax(0, 1fr); padding-top: 20px; gap: 10px; }
-  .cinema-art { order: -1; width: min(100%, 300px); }
-  .cinema-copy { padding-bottom: 26px; }
-  .cover-wall { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 14px 12px; }
-  .cover-wall.size-lg { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-  .comic-fav-btn { opacity: 0.82; }
+  .cmdk-backdrop { padding: 10px 10px 14px; }
+  .cmdk-box { max-height: 82svh; border-radius: var(--radius-lg); }
+  .cmdk-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .cmdk-chips::-webkit-scrollbar { display: none; }
+  .cmdk-chips button { flex: none; }
+  .cmdk-foot { display: none; }
+
   .ep-grid { grid-template-columns: minmax(0, 1fr); }
-  .finale-banner { flex-direction: column; align-items: stretch; padding: 20px; }
-  .finale-actions button { flex: 1; }
   .dash-summary-grid, .dash-chapters { grid-template-columns: minmax(0, 1fr); }
+
+  /* Native iOS-style Bottom Sheet Detail Drawer with Drag Handle */
   .drawer {
     top: auto;
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    width: auto;
-    max-height: 88vh;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 90svh;
+    border-radius: 18px 18px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: sheetUp 0.24s var(--ease-out);
   }
+  .drawer::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(243, 238, 228, 0.24);
+    margin: 8px auto 0;
+    flex: none;
+  }
+  @keyframes sheetUp { from { transform: translateY(100%); } }
+  .drawer-head { padding: 10px 16px; }
+  .drawer-body { padding: 14px 16px; gap: 16px; }
+  .drawer-foot { padding: 10px 16px; }
+  .drawer-keys-hint { display: none; }
+  .drawer-cover { width: 84px; height: 126px; }
+  .drawer-meta h2 { font-size: 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

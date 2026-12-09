@@ -686,6 +686,34 @@
 }
 
 @media (max-width: 720px) {
+  .dash-card { padding: 16px; gap: 14px; }
+  .overall-ring-row { gap: 16px; }
+  .big-ring { width: 92px; height: 92px; }
+  .big-ring svg { width: 92px; height: 92px; }
+  .big-ring-label strong { font-size: 24px; }
+
+  /* Horizontal swipe-scroll carousels for 10 Queues & 15 Character Dossiers */
+  .pl-selector-grid,
+  .dos-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 9px;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .pl-selector-grid::-webkit-scrollbar,
+  .dos-grid::-webkit-scrollbar { display: none; }
+  .pl-card { flex: 0 0 198px; scroll-snap-align: start; }
+  .dos-chip { flex: 0 0 162px; scroll-snap-align: start; }
+
+  .pl-deck, .dos-detail-card { padding: 16px; gap: 14px; }
+  .dos-hero { gap: 14px; }
+  .dos-portrait { width: 76px; }
+  .dos-hero-copy { min-width: 0; }
+  .dos-hero-copy h3 { font-size: 26px; }
   .dos-evo-list { grid-template-columns: 1fr; }
   .dos-hero-stat { width: 100%; text-align: left; }
+  .milestones-grid, .architects-grid, .archive-grid { grid-template-columns: 1fr; }
 }
