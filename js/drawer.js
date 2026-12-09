@@ -197,6 +197,13 @@
           </div>
           <textarea id="drawerNote" class="note-textarea" placeholder="Favorite quotes, animation highlights, comic art impressions, or continuity thoughts…">${esc(note)}</textarea>
         </div>
+
+        ${g.shop ? `
+          <div class="drawer-shop-wrap">
+            <a class="shop-link drawer-shop-link" href="${esc(g.shop.url)}" target="_blank" rel="noopener sponsored">
+              <span>${esc(g.shop.label)}</span>${ICONS.external}
+            </a>
+          </div>` : ''}
       </div>
 
       <div class="drawer-foot">

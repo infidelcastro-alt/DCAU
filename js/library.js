@@ -257,6 +257,7 @@
         <div class="group-actions">
           <button type="button" class="primary" data-next="${g.id}" ${doneCnt === len ? 'disabled' : ''}>${ICONS.check}<span>Mark next watched</span></button>
           <button type="button" data-all="${g.id}">${doneCnt === len ? 'Uncheck series' : 'Complete series'}</button>
+          ${g.shop ? `<a class="shop-link" href="${esc(g.shop.url)}" target="_blank" rel="noopener sponsored">${esc(g.shop.label)} ${ICONS.external}</a>` : ''}
           ${g.source ? `<a href="${esc(g.source)}" target="_blank" rel="noopener">Episode listing ${ICONS.external}</a>` : ''}
         </div>
         <div class="ep-grid">${cardsHTML}</div>
@@ -362,6 +363,7 @@
         <div class="vault-edition-actions">
           <button type="button" class="primary" data-next="${g.id}" ${d === len ? 'disabled' : ''}>${ICONS.check}<span>Mark next read</span></button>
           <button type="button" data-all="${g.id}">${d === len ? 'Uncheck edition' : 'Complete edition'}</button>
+          ${g.shop ? `<a class="shop-link" href="${esc(g.shop.url)}" target="_blank" rel="noopener sponsored">${esc(g.shop.label)} ${ICONS.external}</a>` : ''}
           ${g.source ? `<a href="${esc(g.source)}" target="_blank" rel="noopener" style="font-size:12.5px;padding:0 6px">Contents ${ICONS.external}</a>` : ''}
         </div>
       </div>

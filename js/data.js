@@ -62,6 +62,36 @@
     batwoman: 'Film', tribute: 'Short', joker: 'Film', epilogue: 'Finale'
   };
 
+  /* Amazon Associates Tracking Tag & Verified Edition / Release Links */
+  DCAU.AMAZON_TAG = 'dcauvault-20';
+  const amzBook = isbn10 => `https://www.amazon.com/dp/${isbn10}?tag=${DCAU.AMAZON_TAG}`;
+  const amzFind = q => `https://www.amazon.com/s?k=${encodeURIComponent(q)}&tag=${DCAU.AMAZON_TAG}`;
+
+  DCAU.SHOP_BY_GROUP = {
+    ba:       { url: amzBook('1779521197'), label: 'Own Omnibus on Amazon' },
+    bra:      { url: amzBook('1779527373'), label: 'Own Omnibus on Amazon' },
+    sa1:      { url: amzBook('1799501868'), label: 'Own Compendium on Amazon' },
+    sa2:      { url: amzBook('179950834X'), label: 'Own Compendium on Amazon' },
+    ga:       { url: amzBook('1799509230'), label: 'Own Omnibus on Amazon' },
+    bb:       { url: amzBook('1779525699'), label: 'Own Compendium on Amazon' },
+    jokerc:   { url: amzFind('Batman Beyond Return of the Joker comic book'), label: 'Find Issue on Amazon' },
+    btas1:    { url: amzFind('Batman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    btas2:    { url: amzFind('Batman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    tnba:     { url: amzFind('Batman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    mask:     { url: amzFind('Batman Mask of the Phantasm 4K Blu-ray'), label: 'Own 4K / Stream' },
+    stas1:    { url: amzFind('Superman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    stas2:    { url: amzFind('Superman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    subzero:  { url: amzFind('Batman Mr Freeze SubZero Blu-ray'), label: 'Own Blu-ray / Stream' },
+    batwoman: { url: amzFind('Batman Mystery of the Batwoman Blu-ray'), label: 'Own / Stream' },
+    jl:       { url: amzFind('Justice League The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    jlu1:     { url: amzFind('Justice League Unlimited The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    jlu2:     { url: amzFind('Justice League Unlimited The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    epilogue: { url: amzFind('Justice League Unlimited The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    bb1:      { url: amzFind('Batman Beyond The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    bb2:      { url: amzFind('Batman Beyond The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
+    joker:    { url: amzFind('Batman Beyond Return of the Joker Blu-ray'), label: 'Own Blu-ray / Stream' }
+  };
+
   DCAU.CHAPTERS = RAW_DATA.chapters.map((c, idx) => ({
     ...c,
     index: idx,
@@ -74,7 +104,8 @@
     order,
     cover: DCAU.COVER_BY_GROUP[g.id] || 'assets/images/chapter-btas.webp',
     minutesPerItem: DCAU.MINUTES_PER_ITEM[g.id] || (g.kind === 'watch' ? 22 : 15),
-    mediaBadge: DCAU.GROUP_TYPE[g.id] || (g.kind === 'watch' ? 'Series' : 'Edition')
+    mediaBadge: DCAU.GROUP_TYPE[g.id] || (g.kind === 'watch' ? 'Series' : 'Edition'),
+    shop: DCAU.SHOP_BY_GROUP[g.id] || null
   }));
 
   DCAU.GROUP_MAP = new Map(DCAU.GROUPS.map(g => [g.id, g]));
