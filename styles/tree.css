@@ -222,11 +222,11 @@
   transform: translateY(-1px);
 }
 
-/* Interactive Pan & Zoom Viewport — Full-Height Dedicated Canvas */
+/* Interactive Pan & Zoom Viewport — Full-Width Widescreen Canvas */
 .tree-viewport {
   position: relative;
   width: 100%;
-  height: clamp(600px, calc(100vh - 255px), 880px);
+  height: clamp(620px, calc(100vh - 220px), 920px);
   overflow: hidden;
   background-color: #0a0a0d;
   background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);

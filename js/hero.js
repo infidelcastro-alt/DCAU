@@ -1,4 +1,4 @@
-/* Left Navigation Rail + Home Cinema Showcase View */
+/* Floating Top Navbar Sync + Editorial Cinema Home Showcase */
 (function (global) {
   'use strict';
   const DCAU = (global.DCAU = global.DCAU || {});
@@ -18,60 +18,38 @@
   };
 
   DCAU.renderRail = function renderRail() {
-    const { Store, GROUPS, CHAPTERS, $, esc, pctLabel, bar } = DCAU;
+    const { Store, GROUPS, $, pctLabel } = DCAU;
     const [doneAll, totalAll] = Store.totals(GROUPS);
     const pctNum = totalAll ? (doneAll / totalAll) * 100 : 0;
     const [wDone, wTot] = Store.totals(GROUPS.filter(g => g.kind === 'watch'));
     const [rDone, rTot] = Store.totals(GROUPS.filter(g => g.kind === 'read'));
 
-    // Brand progress rings (desktop + mobile)
-    for (const rid of ['brandRing', 'mobBrandRing']) {
-      const el = $(rid);
-      if (el) {
-        el.style.strokeDasharray = (doneAll ? Math.max(2, pctNum) : 0) + ' 100';
-        el.style.opacity = doneAll ? '1' : '0';
-      }
+    const ring = $('brandRing');
+    if (ring) {
+      ring.style.strokeDasharray = (doneAll ? Math.max(2, pctNum) : 0) + ' 100';
+      ring.style.opacity = doneAll ? '1' : '0';
     }
 
     if ($('railWatchCount')) $('railWatchCount').textContent = `${wDone}/${wTot}`;
     if ($('railComicCount')) $('railComicCount').textContent = `${rDone}/${rTot}`;
     if ($('railFavCount')) $('railFavCount').textContent = String(Store.favorites.size);
 
-    // Highlight active route buttons in rail & mobile dock
+    // Highlight active route in top navbar & mobile dock
     document.querySelectorAll('[data-route]').forEach(btn => {
-      if (btn.classList.contains('rail-link') || btn.closest('.mobile-dock')) {
-        const isActive = btn.dataset.route === Store.route;
+      if (btn.classList.contains('nav-link') || btn.closest('.mobile-dock')) {
+        const isActive = btn.dataset.route === Store.route || (Store.route === 'chapter' && btn.dataset.route === 'home');
         btn.classList.toggle('active', isActive);
         btn.setAttribute('aria-current', isActive ? 'page' : 'false');
       }
     });
 
-    // Four Eras Quick-Switch in Rail (opens Chapter Hub directly)
-    const erasEl = $('railEras');
-    if (erasEl) {
-      erasEl.innerHTML = CHAPTERS.map((c, idx) => {
-        const [a, b] = Store.totals(GROUPS.filter(g => g.ch === idx));
-        const active = Store.route === 'chapter' && idx === Store.activeChapter;
-        return `<button type="button" class="rail-era ${active ? 'active' : ''}" data-open-chapter="${idx}" style="--c:${c.theme.accent}">
-          <span class="era-dot"></span>
-          <span class="rail-era-name">${c.tag} · ${esc(c.name)}</span>
-          <span class="rail-era-pct">${pctLabel(a, b)}</span>
-        </button>`;
-      }).join('');
-    }
-
-    // Rail Footer Progress Card
+    // Compact Top-Bar Completion Pill
     const card = $('railProgressCard');
     if (card) {
-      card.innerHTML = `
-        <div class="rail-prog-row">
-          <strong>${pctLabel(doneAll, totalAll)}</strong>
-          <span>${doneAll} / ${totalAll} done</span>
-        </div>
-        ${bar(doneAll, totalAll, 'var(--accent)')}`;
+      card.innerHTML = `<strong>${pctLabel(doneAll, totalAll)}</strong><span>${doneAll}/${totalAll}</span>`;
     }
 
-    // Spoiler Shield rail toggle sync
+    // Spoiler Shield toggle sync
     const shieldBtn = $('railShieldBtn');
     const shieldState = $('railShieldState');
     if (shieldBtn) {
@@ -84,7 +62,7 @@
   };
 
   DCAU.renderHome = function renderHome() {
-    const { Store, GROUPS, CHAPTERS, GROUP_MAP, ALL_ITEMS, $, esc, nice, pctLabel, ringSVG, bar, formatDuration, itemCover, ICONS } = DCAU;
+    const { Store, GROUPS, CHAPTERS, GROUP_MAP, ALL_ITEMS, $, esc, nice, pctLabel, ringSVG, bar, ICONS } = DCAU;
     const root = $('view-home');
     if (!root) return;
 
@@ -99,7 +77,7 @@
 
     const primaryHeroCTA = doneAll > 0 && nw
       ? `<button type="button" class="primary" data-inspect="${nw.id}" title="Resume ${esc(nw.label)}">${ICONS.play}<span>Continue: ${esc(nw.shortTitle)}</span></button>`
-      : `<button type="button" class="primary" data-open-chapter="0">${ICONS.play}<span>Start Chapter I</span></button>`;
+      : `<button type="button" class="primary" data-open-chapter="0">${ICONS.play}<span>Begin Chapter I</span></button>`;
 
     const erasHTML = CHAPTERS.map((c, idx) => {
       const gs = GROUPS.filter(g => g.ch === idx);
@@ -126,12 +104,12 @@
         </div>
         <div class="era-poster-foot">
           <div class="era-foot-meta">
-            <span>${cw}/${cwt} on screen</span>
+            <span>${cw}/${cwt} screen</span>
             <span>${crt ? `${cr}/${crt} comics` : 'Screen only'}</span>
           </div>
           ${bar(a, b, c.theme.accent)}
           <span class="era-open-cta">
-            <span>Open Watch &amp; ${crt ? 'Comics' : 'Episodes'}</span>
+            <span>Enter Chapter ${c.tag}</span>
             ${ICONS.arrowRight}
           </span>
         </div>
@@ -147,9 +125,14 @@
         ${SKYLINE_SVG}
         <div class="cinema-hero-grid">
           <div class="cinema-copy">
-            <span class="era-pill"><i></i> Era ${ch.tag} · ${esc(ch.name)}</span>
+            <div class="hero-dateline">
+              <i></i>
+              <span>Era ${ch.tag} · ${esc(ch.name)}</span>
+              <span class="sep">/</span>
+              <span>313 Screen · 226 Comics · 59 Arcs</span>
+            </div>
             <h1>The Animated<br>Universe</h1>
-            <p class="cinema-sub">From the noir shadows of Gotham to the neon streets of tomorrow — track all 313 episodes, films &amp; shorts alongside your 226-issue visual Comic Vault.</p>
+            <p class="cinema-sub">A canonical screening room, 226-issue visual comic vault, and interactive continuity archive spanning the noir shadows of Gotham to the neon skyline of tomorrow.</p>
             <div class="hero-cta-row">
               ${primaryHeroCTA}
               <button type="button" class="hero-cta-secondary" data-route="tree">${ICONS.compass}<span>Continuity Tree</span></button>
@@ -178,7 +161,7 @@
       <section aria-label="Four Chapters">
         <div class="sec-head">
           <div>
-            <p class="lab">Choose a Chapter</p>
+            <p class="lab">Curated Exhibition · 1991 — 2006</p>
             <h2 class="sec-title">Four Chapters, One Legacy</h2>
           </div>
           <button type="button" class="sec-link" data-route="stats">Stats &amp; Pick Your Pace ${ICONS.arrowRight}</button>
@@ -202,7 +185,7 @@
           </div>
         </div>
         <div class="finale-actions">
-          <button type="button" data-inspect="epilogue-1">${ICONS.edit}<span>Notes</span></button>
+          <button type="button" data-inspect="epilogue-1">${ICONS.edit}<span>Notes &amp; Credits</span></button>
           <button type="button" data-complete="epilogue-1" class="${remBeforeEp ? '' : 'primary'}">${epDone ? 'Undo completion' : 'Mark finale watched'}</button>
         </div>
       </section>`;
