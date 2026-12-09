@@ -40,6 +40,7 @@
     comicSearch: '',
     comicView: 'wall',      // 'wall' | 'list'
     comicSize: 'md',        // 'md' | 'lg'
+    expandedComicEditions: new Set(),
 
     archiveTab: 'favorites', // 'favorites' | 'rated' | 'notes' | 'activity'
     chosenComicId: null,

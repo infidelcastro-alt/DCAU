@@ -352,6 +352,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
   gap: 18px 16px;
+  contain: layout style;
 }
 .cover-wall.size-lg {
   grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
@@ -363,6 +364,8 @@
   flex-direction: column;
   gap: 9px;
   position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: 160px 290px;
 }
 
 .comic-cover-wrap {
@@ -374,7 +377,6 @@
   box-shadow: var(--shadow-cover);
   cursor: pointer;
   transition: transform 0.24s var(--ease-out), box-shadow 0.24s;
-  isolation: isolate;
 }
 
 /* Subtle glossy comic spine highlight */
@@ -436,10 +438,8 @@
   z-index: 3;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(8, 9, 12, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(8, 9, 12, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -460,11 +460,9 @@
   height: 30px;
   padding: 0;
   border-radius: 50%;
-  background: rgba(8, 9, 12, 0.78);
-  border: 1.5px solid rgba(255, 255, 255, 0.38);
-  color: rgba(255, 255, 255, 0.75);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(8, 9, 12, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.82);
 }
 .comic-check-btn:hover:not(:disabled) {
   background: var(--accent);
@@ -504,13 +502,11 @@
   gap: 3px;
   padding: 2px 6px;
   border-radius: 6px;
-  background: rgba(8, 9, 12, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 9, 12, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 11px;
   font-weight: 650;
   color: var(--gold);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 .cover-pill.note-p { color: var(--accent); }
 .cover-pill .ico { width: 11px; height: 11px; }
@@ -520,12 +516,10 @@
   height: 28px;
   padding: 0;
   border-radius: 50%;
-  background: rgba(8, 9, 12, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 9, 12, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: var(--muted);
   opacity: 0;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 .comic-card:hover .comic-fav-btn,
 .comic-card:focus-within .comic-fav-btn,
@@ -883,6 +877,23 @@
   color: var(--muted);
   text-align: center;
   font-size: 14px;
+}
+
+.vault-edition-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+.vault-edition-more button {
+  min-height: 40px;
+  padding: 8px 20px;
+  font-size: 13px;
+  border-color: var(--line2);
+  background: rgba(243, 238, 228, 0.04);
+}
+.vault-edition-more button:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
 }
 
 /* ==================== MOBILE-FIRST TOUCH & SWIPE CAROUSEL OPTIMIZATIONS ==================== */

@@ -112,13 +112,17 @@
   }
 
   /* Reusable Comic Edition Cover Gallery Block */
-  function renderComicEditionBlock(g, filter, q) {
+  function renderComicEditionBlock(g, filter, q, previewLimit = 0) {
     const { Store, esc, nice, coverHTML, formatDuration, itemCover, issueBadgeText, ICONS } = DCAU;
-    const items = g.items
+    const allMatching = g.items
       .map(i => DCAU.ITEM_MAP.get(i.id))
-      .filter(item => matchesStatus(item, filter) && matchesSearch(item, q));
+      .filter(item => item && matchesStatus(item, filter) && matchesSearch(item, q));
 
-    if (!items.length) return '';
+    if (!allMatching.length) return '';
+
+    const isCapped = previewLimit > 0 && !q && filter === 'all' && !Store.expandedComicEditions.has(g.id) && allMatching.length > previewLimit;
+    const items = isCapped ? allMatching.slice(0, previewLimit) : allMatching;
+    const hiddenCount = allMatching.length - items.length;
 
     const d = Store.groupDoneCount(g);
     const len = g.items.length;
@@ -159,7 +163,7 @@
           <div class="comic-cover-wrap" data-inspect="${item.id}" role="button" tabindex="0" aria-label="Inspect ${esc(item.label)} from ${esc(g.title)}">
             <div class="comic-cover-fallback">${esc(item.label)}</div>
             <img class="comic-cover-img" src="${esc(coverSrc)}" alt="${esc(g.title)} — ${esc(item.label)}" loading="lazy" decoding="async"
-              onerror="if(this.src!=='${esc(g.cover)}'){this.src='${esc(g.cover)}'}else{this.style.display='none'}">
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(g.cover)}'}else{this.style.display='none'}">
             <span class="comic-issue-badge">${esc(badge)}</span>
             <button type="button" class="comic-check-btn ${isDone ? 'done' : ''}" data-complete="${item.id}" title="${isDone ? 'Mark unread' : 'Mark read'}" aria-label="${isDone ? 'Mark unread' : 'Mark read'}">
               ${ICONS.check}
@@ -199,6 +203,7 @@
         </div>
       </div>
       ${galleryHTML}
+      ${isCapped ? `<div class="vault-edition-more"><button type="button" data-expand-comic-edition="${g.id}">Show all ${allMatching.length} issues (+${hiddenCount} more)</button></div>` : ''}
       ${g.note ? `<p class="note">${esc(g.note)}</p>` : ''}
     </section>`;
   }
@@ -230,9 +235,6 @@
     const q = Store.chapterSearch.toLowerCase().trim();
     const filter = Store.chapterFilter;
 
-    const watchBlocksHTML = watchGroups.map(g => renderWatchGroupBlock(g, filter, q)).join('');
-    const comicBlocksHTML = readGroups.map(g => renderComicEditionBlock(g, filter, q)).join('');
-
     const sectionTabs = [
       ['all', `All (${totDone}/${totAll})`],
       ['watch', `On Screen (${wDone}/${wTot})`],
@@ -250,8 +252,9 @@
 
     const buildChapterResults = queryStr => {
       const ql = queryStr.toLowerCase().trim();
+      const cap = Store.comicView === 'wall' ? 12 : 0;
       const wb = watchGroups.map(g => renderWatchGroupBlock(g, filter, ql)).join('');
-      const cb = readGroups.map(g => renderComicEditionBlock(g, filter, ql)).join('');
+      const cb = readGroups.map(g => renderComicEditionBlock(g, filter, ql, cap)).join('');
       return `
         ${Store.chapterTab !== 'read' ? `
           <section class="series-stack" aria-label="On Screen in Chapter ${ch.tag}">
@@ -509,7 +512,8 @@
 
     const buildComicResults = queryStr => {
       const ql = queryStr.toLowerCase().trim();
-      return activeEditions.map(g => renderComicEditionBlock(g, Store.comicFilter, ql)).join('')
+      const cap = Store.comicEdition === 'all' && Store.comicView === 'wall' ? 12 : 0;
+      return activeEditions.map(g => renderComicEditionBlock(g, Store.comicFilter, ql, cap)).join('')
         || '<div class="empty">No matching comic issues for this filter.</div>';
     };
 

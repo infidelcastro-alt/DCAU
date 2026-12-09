@@ -534,9 +534,11 @@ button.primary:hover:not(:disabled) {
 
 .route-view {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(36px, 4.5vw, 58px);
   animation: viewFade 0.24s var(--ease-out);
 }
+.route-view > * { min-width: 0; }
 @keyframes viewFade {
   from { opacity: 0; transform: translateY(6px); }
 }

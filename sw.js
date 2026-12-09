@@ -1,5 +1,5 @@
 /* The Animated Universe — Offline-First Service Worker (App Shell + Fonts + Dynamic Comic Cover Cache) */
-const CACHE_NAME = 'dcau-vault-v3';
+const CACHE_NAME = 'dcau-vault-v4';
 
 const APP_SHELL = [
   './',
@@ -72,10 +72,10 @@ self.addEventListener('fetch', event => {
         return fetch(req).then(res => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(req, copy));
+            caches.open(CACHE_NAME).then(c => c.put(req, copy).catch(() => {})).catch(() => {});
           }
           return res;
-        });
+        }).catch(() => new Response('', { status: 504, statusText: 'Offline' }));
       })
     );
     return;
@@ -87,7 +87,7 @@ self.addEventListener('fetch', event => {
       .then(res => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+          caches.open(CACHE_NAME).then(c => c.put(req, copy).catch(() => {})).catch(() => {});
         }
         return res;
       })

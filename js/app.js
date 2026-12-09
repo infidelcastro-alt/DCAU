@@ -73,7 +73,11 @@
 
     applyHash(shouldRender = true) {
       const { Store, GROUP_MAP, ReadingTree, THREAD_MAP, PLAYLIST_MAP } = DCAU;
-      const raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+      let raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+      if (!raw) {
+        const pathSeg = (window.location.pathname || '').replace(/^\/+|\/+$/g, '').trim();
+        if (pathSeg && pathSeg !== 'index.html') raw = pathSeg;
+      }
       if (!raw) return;
 
       const parts = raw.split('/').filter(Boolean);
@@ -127,13 +131,20 @@
         if (el) el.classList.toggle('hidden', Store.route !== r);
       }
 
-      if (Store.route === 'home') DCAU.renderHome();
-      else if (Store.route === 'chapter') DCAU.renderChapterView();
-      else if (Store.route === 'watch') DCAU.renderWatchView();
-      else if (Store.route === 'comics') DCAU.renderComicsView();
-      else if (Store.route === 'tree') DCAU.renderTreeView();
-      else if (Store.route === 'stats') DCAU.renderStatsView();
-      else if (Store.route === 'archive') DCAU.renderArchiveView();
+      try {
+        if (Store.route === 'home') DCAU.renderHome();
+        else if (Store.route === 'chapter') DCAU.renderChapterView();
+        else if (Store.route === 'watch') DCAU.renderWatchView();
+        else if (Store.route === 'comics') DCAU.renderComicsView();
+        else if (Store.route === 'tree') DCAU.renderTreeView();
+        else if (Store.route === 'stats') DCAU.renderStatsView();
+        else if (Store.route === 'archive') DCAU.renderArchiveView();
+      } catch (err) {
+        const activeView = $('view-' + Store.route);
+        if (activeView) {
+          activeView.innerHTML = `<div class="empty"><strong>Unable to render this view.</strong><br><small>${DCAU.esc(err && err.message ? err.message : String(err))}</small></div>`;
+        }
+      }
 
       if (Store.drawerItemId) DCAU.renderDrawer(false);
       if (DCAU.CmdK.isOpen) DCAU.CmdK.renderResults();
@@ -690,6 +701,14 @@
         if (cSize) {
           Store.comicSize = cSize.dataset.comicSize;
           DCAU.renderComicsView();
+          return;
+        }
+
+        const expEd = e.target.closest('[data-expand-comic-edition]');
+        if (expEd) {
+          Store.expandedComicEditions.add(expEd.dataset.expandComicEdition);
+          if (Store.route === 'chapter') DCAU.renderChapterView();
+          else DCAU.renderComicsView();
           return;
         }
 
