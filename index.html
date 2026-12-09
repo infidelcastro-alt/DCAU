@@ -222,11 +222,12 @@
     <div class="cmdk-box">
       <div class="cmdk-input-wrap">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="cmdkInput" placeholder="Search all 539 episodes, films, comic issues, or your notes…" autocomplete="off" spellcheck="false">
+        <input type="search" id="cmdkInput" placeholder="Search 539 titles, story threads (Cadmus, Freeze…), notes, or commands…" autocomplete="off" spellcheck="false">
         <kbd class="kbd">ESC</kbd>
       </div>
       <div class="cmdk-chips" id="cmdkChips">
         <button type="button" data-cmdk-scope="all" class="active">All</button>
+        <button type="button" data-cmdk-scope="commands">Threads &amp; Commands</button>
         <button type="button" data-cmdk-scope="remaining">Unfinished</button>
         <button type="button" data-cmdk-scope="watch">Watch</button>
         <button type="button" data-cmdk-scope="read">Comics</button>
@@ -240,6 +241,15 @@
         <span><kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> toggle complete</span>
       </div>
     </div>
+  </div>
+
+  <!-- Full-Screen Cover & Poster Lightbox -->
+  <div id="coverLightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full-size cover preview">
+    <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="Close preview">×</button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" src="" alt="">
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
   </div>
 
   <!-- Confirmation & Shortcuts Modal -->

@@ -127,9 +127,10 @@
 
       <div class="drawer-body">
         <div class="drawer-hero">
-          <div class="drawer-cover">
+          <button type="button" class="drawer-cover is-zoomable" data-open-lightbox="${esc(itemCover(item))}" data-lightbox-title="${esc(item.label)} — ${esc(g.title)}" data-lightbox-fallback="${esc(g.cover)}" title="Click to view full-size cover art" aria-label="View full-size cover art">
             <img src="${esc(itemCover(item))}" alt="${esc(item.label)}" onerror="this.src='${esc(g.cover)}'">
-          </div>
+            <span class="drawer-zoom-badge">${ICONS.search}</span>
+          </button>
           <div class="drawer-meta">
             <span class="lab">${esc(g.mediaBadge)} · ${item.kind === 'watch' ? 'Screening Room' : 'Comic Vault'}</span>
             <h2 id="drawerTitle">${esc(item.shortTitle)}</h2>
@@ -206,5 +207,22 @@
       const closeBtn = drawer.querySelector('#closeDrawerBtn');
       if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
+  };
+
+  DCAU.openLightbox = function openLightbox(src, caption = '', fallback = '') {
+    const box = DCAU.$('coverLightbox');
+    const img = DCAU.$('lightboxImg');
+    const cap = DCAU.$('lightboxCaption');
+    if (!box || !img) return;
+    img.onerror = fallback ? () => { if (img.src !== fallback) img.src = fallback; } : null;
+    img.src = src;
+    img.alt = caption;
+    if (cap) cap.textContent = caption;
+    box.classList.remove('hidden');
+  };
+
+  DCAU.closeLightbox = function closeLightbox() {
+    const box = DCAU.$('coverLightbox');
+    if (box) box.classList.add('hidden');
   };
 })(window);

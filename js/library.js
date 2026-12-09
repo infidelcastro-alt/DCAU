@@ -4,25 +4,40 @@
   const DCAU = (global.DCAU = global.DCAU || {});
 
   function matchesStatus(item, filter) {
-    const { Store } = DCAU;
+    const { Store, ITEM_ARC_MAP } = DCAU;
     if (filter === 'remaining') return !Store.done.has(item.id);
     if (filter === 'done') return Store.done.has(item.id);
+    if (filter === 'arcs') return Boolean(ITEM_ARC_MAP && ITEM_ARC_MAP.has(item.id));
     if (filter === 'favorites') return Store.favorites.has(item.id);
     if (filter === 'rated') return Boolean(Store.ratings[item.id]);
     if (filter === 'notes') return Boolean(Store.notes[item.id]);
     return true;
   }
 
+  function renderThreadDotsHTML(itemId) {
+    const { ITEM_ARC_MAP, esc } = DCAU;
+    if (!ITEM_ARC_MAP) return '';
+    const info = ITEM_ARC_MAP.get(itemId);
+    if (!info || !info.threads.length) return '';
+    const tip = `${info.arc.title} · ${info.threads.map(t => t.label).join(', ')}`;
+    return `<span class="arc-thread-dots" title="Key Continuity Arc: ${esc(tip)}">${info.threads.slice(0, 3).map(t => `<i style="background:${t.color}"></i>`).join('')}</span>`;
+  }
+
   function matchesSearch(item, q) {
     if (!q) return true;
     const note = (DCAU.Store.notes[item.id] || '').toLowerCase();
+    const arcInfo = DCAU.ITEM_ARC_MAP ? DCAU.ITEM_ARC_MAP.get(item.id) : null;
+    const arcStr = arcInfo ? `${arcInfo.arc.title} ${arcInfo.threads.map(t => t.label).join(' ')}`.toLowerCase() : '';
     return (
       item.label.toLowerCase().includes(q) ||
       item.group.title.toLowerCase().includes(q) ||
       item.group.sub.toLowerCase().includes(q) ||
-      note.includes(q)
+      note.includes(q) ||
+      arcStr.includes(q)
     );
   }
+
+  let searchDebounceTimer = null;
 
   /* Reusable Watch Series Block */
   function renderWatchGroupBlock(g, filter, q) {
@@ -46,10 +61,12 @@
       const hasNote = Boolean(Store.notes[item.id]);
 
       const badges = [];
+      const dots = renderThreadDotsHTML(item.id);
+      if (dots) badges.push(dots);
       if (rating) badges.push(`<span class="mini-pill">${ICONS.starFilled}${rating}</span>`);
       if (hasNote) badges.push(`<span class="mini-pill note-pill">${ICONS.note}</span>`);
 
-      return `<div class="ep-card ${isDone ? 'done' : ''}">
+      return `<div class="ep-card ${isDone ? 'done' : ''} ${dots ? 'is-key-arc' : ''}">
         <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} watched">
         <button type="button" class="ep-open" data-inspect="${item.id}" title="${esc(item.label)} — Notes &amp; rating">
           ${item.episodeNum ? `<span class="ep-num">${String(item.episodeNum).padStart(2, '0')}</span>` : ''}
@@ -110,9 +127,11 @@
         const rating = Store.ratings[item.id] || 0;
         const hasNote = Boolean(Store.notes[item.id]);
         const badges = [];
+        const dots = renderThreadDotsHTML(item.id);
+        if (dots) badges.push(dots);
         if (rating) badges.push(`<span class="mini-pill">${ICONS.starFilled}${rating}</span>`);
         if (hasNote) badges.push(`<span class="mini-pill note-pill">${ICONS.note}</span>`);
-        return `<div class="ep-card ${isDone ? 'done' : ''}">
+        return `<div class="ep-card ${isDone ? 'done' : ''} ${dots ? 'is-key-arc' : ''}">
           <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} read">
           <button type="button" class="ep-open" data-inspect="${item.id}">
             <span class="ep-title">${esc(item.label)}</span>
@@ -143,6 +162,7 @@
             </button>
             <div class="comic-cover-bottom">
               <div class="comic-pills">
+                ${renderThreadDotsHTML(item.id)}
                 ${rating ? `<span class="cover-pill">${ICONS.starFilled}${rating}</span>` : ''}
                 ${hasNote ? `<span class="cover-pill note-p">${ICONS.note}</span>` : ''}
               </div>
@@ -218,13 +238,37 @@
     const filterPills = [
       ['all', 'All'],
       ['remaining', 'Unfinished'],
+      ['arcs', '◆ Key Arcs'],
       ['done', 'Completed'],
       ['favorites', '★ Favorites'],
       ['notes', 'Notes']
     ];
 
-    const preserveSearchFocus = document.activeElement && document.activeElement.id === 'chapterSearchInput';
-    const selStart = preserveSearchFocus ? document.activeElement.selectionStart : null;
+    const buildChapterResults = queryStr => {
+      const ql = queryStr.toLowerCase().trim();
+      const wb = watchGroups.map(g => renderWatchGroupBlock(g, filter, ql)).join('');
+      const cb = readGroups.map(g => renderComicEditionBlock(g, filter, ql)).join('');
+      return `
+        ${Store.chapterTab !== 'read' ? `
+          <section class="series-stack" aria-label="On Screen in Chapter ${ch.tag}">
+            <div class="chapter-section-divider">
+              <h2>On Screen · Viewing Order</h2>
+              <small>${wDone} / ${wTot} watched · ${formatDuration(wTime.remMins)} remaining</small>
+            </div>
+            ${wb || '<div class="empty">No matching episodes, films, or shorts in this chapter.</div>'}
+          </section>` : ''}
+
+        ${Store.chapterTab !== 'watch' ? `
+          <section class="series-stack" aria-label="Comic Reading in Chapter ${ch.tag}">
+            <div class="chapter-section-divider">
+              <h2>Comic Vault · Reading Companion</h2>
+              <small>${readGroups.length ? `${rDone} / ${rTot} issues read · ${formatDuration(rTime.remMins)} remaining` : 'No comics assigned to this era'}</small>
+            </div>
+            ${readGroups.length
+              ? (cb || '<div class="empty">No matching comic issues in this chapter.</div>')
+              : '<div class="empty">No comics are assigned to Chapter III — enjoy the full Justice League &amp; Justice League Unlimited run!</div>'}
+          </section>` : ''}`;
+    };
 
     root.innerHTML = `
       <div class="chapter-topbar">
@@ -278,50 +322,38 @@
           </div>
           <div class="search-box">
             <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="chapterSearchInput" class="inline-search" type="search" value="${esc(Store.chapterSearch)}" placeholder="Search episodes, comics, or notes in this chapter…" aria-label="Search this chapter">
+            <input id="chapterSearchInput" class="inline-search" type="search" value="${esc(Store.chapterSearch)}" placeholder="Search episodes, arcs, comics, or notes…" aria-label="Search this chapter">
           </div>
         </div>
       </div>
 
-      ${Store.chapterTab !== 'read' ? `
-        <section class="series-stack" aria-label="On Screen in Chapter ${ch.tag}">
-          <div class="chapter-section-divider">
-            <h2>On Screen · Viewing Order</h2>
-            <small>${wDone} / ${wTot} watched · ${formatDuration(wTime.remMins)} remaining</small>
-          </div>
-          ${watchBlocksHTML || '<div class="empty">No matching episodes, films, or shorts in this chapter.</div>'}
-        </section>` : ''}
+      <div id="chapterResultsHost" class="series-stack">${buildChapterResults(Store.chapterSearch)}</div>`;
 
-      ${Store.chapterTab !== 'watch' ? `
-        <section class="series-stack" aria-label="Comic Reading in Chapter ${ch.tag}">
-          <div class="chapter-section-divider">
-            <h2>Comic Vault · Reading Companion</h2>
-            <small>${readGroups.length ? `${rDone} / ${rTot} issues read · ${formatDuration(rTime.remMins)} remaining` : 'No comics assigned to this era'}</small>
-          </div>
-          ${readGroups.length
-            ? (comicBlocksHTML || '<div class="empty">No matching comic issues in this chapter.</div>')
-            : '<div class="empty">No comics are assigned to Chapter III — enjoy the full Justice League &amp; Justice League Unlimited run!</div>'}
-        </section>` : ''}`;
-
-    root.querySelectorAll('details[data-watch-group]').forEach(el => {
-      el.addEventListener('toggle', () => {
-        if (!Store.chapterSearch && Store.chapterFilter === 'all') {
-          if (el.open) Store.openWatchGroups.add(el.dataset.watchGroup);
-          else Store.openWatchGroups.delete(el.dataset.watchGroup);
-        }
+    const bindChapterDetails = () => {
+      root.querySelectorAll('details[data-watch-group]').forEach(el => {
+        el.addEventListener('toggle', () => {
+          if (!Store.chapterSearch && Store.chapterFilter === 'all') {
+            if (el.open) Store.openWatchGroups.add(el.dataset.watchGroup);
+            else Store.openWatchGroups.delete(el.dataset.watchGroup);
+          }
+        });
       });
-    });
+    };
+    bindChapterDetails();
 
     const inp = $('chapterSearchInput');
     if (inp) {
       inp.addEventListener('input', e => {
         Store.chapterSearch = e.target.value;
-        DCAU.renderChapterView();
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          const host = $('chapterResultsHost');
+          if (host) {
+            host.innerHTML = buildChapterResults(Store.chapterSearch);
+            bindChapterDetails();
+          }
+        }, 90);
       });
-      if (preserveSearchFocus) {
-        inp.focus();
-        if (selStart !== null) inp.setSelectionRange(selStart, selStart);
-      }
     }
   };
 
@@ -351,16 +383,18 @@
     const filterPills = [
       ['all', 'All'],
       ['remaining', 'Unwatched'],
+      ['arcs', '◆ Key Arcs'],
       ['done', 'Watched'],
       ['favorites', '★ Favorites'],
       ['rated', 'Rated'],
       ['notes', 'Notes']
     ];
 
-    const blocksHTML = eraGroups.map(g => renderWatchGroupBlock(g, Store.watchFilter, q)).join('');
-
-    const preserveSearchFocus = document.activeElement && document.activeElement.id === 'watchSearchInput';
-    const selStart = preserveSearchFocus ? document.activeElement.selectionStart : null;
+    const buildWatchResults = queryStr => {
+      const ql = queryStr.toLowerCase().trim();
+      return eraGroups.map(g => renderWatchGroupBlock(g, Store.watchFilter, ql)).join('')
+        || '<div class="empty">No matching episodes, films, or shorts for this filter.</div>';
+    };
 
     root.innerHTML = `
       <div class="page-head">
@@ -384,34 +418,40 @@
           </div>
           <div class="search-box">
             <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="watchSearchInput" class="inline-search" type="search" value="${esc(Store.watchSearch)}" placeholder="Filter episodes or notes…" aria-label="Filter episodes">
+            <input id="watchSearchInput" class="inline-search" type="search" value="${esc(Store.watchSearch)}" placeholder="Filter episodes, story threads, or notes…" aria-label="Filter episodes">
           </div>
         </div>
       </div>
 
       <div class="series-stack" id="watchLists">
-        ${blocksHTML || '<div class="empty">No matching episodes, films, or shorts for this filter.</div>'}
+        ${buildWatchResults(Store.watchSearch)}
       </div>`;
 
-    root.querySelectorAll('details[data-watch-group]').forEach(el => {
-      el.addEventListener('toggle', () => {
-        if (!Store.watchSearch && Store.watchFilter === 'all') {
-          if (el.open) Store.openWatchGroups.add(el.dataset.watchGroup);
-          else Store.openWatchGroups.delete(el.dataset.watchGroup);
-        }
+    const bindWatchDetails = () => {
+      root.querySelectorAll('details[data-watch-group]').forEach(el => {
+        el.addEventListener('toggle', () => {
+          if (!Store.watchSearch && Store.watchFilter === 'all') {
+            if (el.open) Store.openWatchGroups.add(el.dataset.watchGroup);
+            else Store.openWatchGroups.delete(el.dataset.watchGroup);
+          }
+        });
       });
-    });
+    };
+    bindWatchDetails();
 
     const inp = $('watchSearchInput');
     if (inp) {
       inp.addEventListener('input', e => {
         Store.watchSearch = e.target.value;
-        DCAU.renderWatchView();
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          const host = $('watchLists');
+          if (host) {
+            host.innerHTML = buildWatchResults(Store.watchSearch);
+            bindWatchDetails();
+          }
+        }, 90);
       });
-      if (preserveSearchFocus) {
-        inp.focus();
-        if (selStart !== null) inp.setSelectionRange(selStart, selStart);
-      }
     }
   };
 
@@ -456,16 +496,18 @@
     const filterPills = [
       ['all', 'All Issues'],
       ['remaining', 'Unread'],
+      ['arcs', '◆ Key Tie-Ins'],
       ['done', 'Read'],
       ['favorites', '★ Favorites'],
       ['rated', 'Rated'],
       ['notes', 'Notes']
     ];
 
-    const editionsBlocksHTML = activeEditions.map(g => renderComicEditionBlock(g, Store.comicFilter, q)).join('');
-
-    const preserveSearchFocus = document.activeElement && document.activeElement.id === 'comicSearchInput';
-    const selStart = preserveSearchFocus ? document.activeElement.selectionStart : null;
+    const buildComicResults = queryStr => {
+      const ql = queryStr.toLowerCase().trim();
+      return activeEditions.map(g => renderComicEditionBlock(g, Store.comicFilter, ql)).join('')
+        || '<div class="empty">No matching comic issues for this filter.</div>';
+    };
 
     root.innerHTML = `
       <div class="page-head">
@@ -497,24 +539,24 @@
         </div>
         <div class="search-box">
           <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="comicSearchInput" class="inline-search" type="search" value="${esc(Store.comicSearch)}" placeholder="Filter issue #, edition, or note…" aria-label="Filter comic issues">
+          <input id="comicSearchInput" class="inline-search" type="search" value="${esc(Store.comicSearch)}" placeholder="Filter issue #, edition, arc, or note…" aria-label="Filter comic issues">
         </div>
       </div>
 
       <div class="series-stack" id="comicLists">
-        ${editionsBlocksHTML || '<div class="empty">No matching comic issues for this filter.</div>'}
+        ${buildComicResults(Store.comicSearch)}
       </div>`;
 
     const inp = $('comicSearchInput');
     if (inp) {
       inp.addEventListener('input', e => {
         Store.comicSearch = e.target.value;
-        DCAU.renderComicsView();
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          const host = $('comicLists');
+          if (host) host.innerHTML = buildComicResults(Store.comicSearch);
+        }, 90);
       });
-      if (preserveSearchFocus) {
-        inp.focus();
-        if (selStart !== null) inp.setSelectionRange(selStart, selStart);
-      }
     }
   };
 })(window);

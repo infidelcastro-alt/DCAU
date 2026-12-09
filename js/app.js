@@ -416,6 +416,31 @@
           return;
         }
 
+        // Full-Screen Cover Lightbox open / close
+        if (e.target === $('coverLightbox') || e.target.closest('#closeLightboxBtn')) {
+          DCAU.closeLightbox();
+          return;
+        }
+        const lbBtn = e.target.closest('[data-open-lightbox]');
+        if (lbBtn) {
+          DCAU.openLightbox(lbBtn.dataset.openLightbox, lbBtn.dataset.lightboxTitle || '', lbBtn.dataset.lightboxFallback || '');
+          return;
+        }
+
+        // Download Watchtower Dossier PNG
+        if (e.target.closest('#downloadDossierBtn')) {
+          DCAU.exportDossierPNG();
+          return;
+        }
+
+        // Dismiss first-visit Spoiler Shield nudge
+        if (e.target.closest('[data-dismiss-nudge]')) {
+          Store.nudgeDismissed = true;
+          const n = $('treeSpoilerNudge');
+          if (n) n.remove();
+          return;
+        }
+
         if (e.target.closest('#toastUndo')) {
           const undone = Store.undo();
           if (undone) this.toast(`Undid: ${undone}`);
@@ -775,6 +800,8 @@
           const act = treeAct.dataset.treeAction;
           if (act === 'unfinished') {
             DCAU.ReadingTree.toggleUnfinished();
+          } else if (act === 'clean-wires') {
+            DCAU.ReadingTree.toggleCleanWires();
           } else if (act === 'focus-next') {
             DCAU.ReadingTree.focusNextUp();
           } else if (act === 'fullscreen') {
@@ -933,6 +960,8 @@
         }
 
         if (e.key === 'Escape') {
+          const lb = $('coverLightbox');
+          if (lb && !lb.classList.contains('hidden')) { DCAU.closeLightbox(); return; }
           const menu = $('menu');
           if (menu && menu.open) { menu.open = false; return; }
           if (Store.drawerItemId) { DCAU.closeDrawer(); return; }

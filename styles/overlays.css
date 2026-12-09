@@ -69,6 +69,30 @@
   position: relative;
 }
 .drawer-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.drawer-cover.is-zoomable {
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: zoom-in;
+  transition: transform 0.2s var(--ease-out), border-color 0.2s;
+}
+.drawer-cover.is-zoomable:hover { transform: scale(1.03); border-color: var(--accent); }
+.drawer-zoom-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 9, 12, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text);
+  opacity: 0.78;
+  transition: opacity 0.15s;
+}
+.drawer-zoom-badge .ico { width: 12px; height: 12px; }
+.drawer-cover.is-zoomable:hover .drawer-zoom-badge { opacity: 1; background: var(--accent); color: var(--ink); border-color: var(--accent); }
 
 .drawer-meta { flex: 1; display: grid; gap: 6px; }
 .drawer-meta h2 {
@@ -253,6 +277,72 @@
   font: 500 12px / 1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   word-break: break-all;
   resize: none;
+}
+
+/* Command Palette Thread & Action Icon */
+.cmdk-act-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--c, var(--accent)) 18%, var(--bg));
+  border: 1px solid color-mix(in oklab, var(--c, var(--accent)) 45%, var(--line));
+  color: var(--c, var(--accent));
+}
+.cmdk-act-ico .ico { width: 15px; height: 15px; }
+
+/* Full-Screen Comic Cover & Poster Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 28px 20px;
+  background: rgba(4, 5, 9, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: fadeIn 0.16s;
+}
+.lightbox.hidden { display: none; }
+.lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--line2);
+  color: var(--text);
+}
+.lightbox-close:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+.lightbox-figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: min(92vw, 760px);
+  max-height: 90vh;
+}
+.lightbox-figure img {
+  max-width: 100%;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  display: block;
+}
+.lightbox-figure figcaption {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--text-soft);
+  text-align: center;
 }
 
 /* Global Command Palette */

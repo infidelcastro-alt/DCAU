@@ -239,6 +239,7 @@
     mode: 'arcs',             // 'arcs' | 'full' | 'watch'
     activeThread: 'all',      // thread id from THREADS
     focusUnfinished: false,
+    cleanWires: false,
     selectedId: null,         // selected node id
     selectedEdgeIdx: null,    // selected continuity wire index
     searchQuery: '',
@@ -469,8 +470,8 @@
             isDone = g && Store.groupDoneCount(g) === g.items.length;
           }
           const fill = isDone ? '#66e09a' : grp.color;
-          const op = isLit ? (isDone ? 0.92 : 0.72) : 0.16;
-          miniNodes.push(`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="5" fill="${fill}" fill-opacity="${op}"/>`);
+          const op = isLit ? (isDone ? 0.92 : 0.72) : 0.14;
+          miniNodes.push(`<rect data-mini-node="${nid}" data-done="${isDone ? '1' : '0'}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="5" fill="${fill}" fill-opacity="${op}"/>`);
         }
       }
 
@@ -641,7 +642,21 @@
 
       const searchDropInner = this.renderSearchDropHTML();
 
+      const showSpoilerNudge = Store.done.size === 0 && !Store.spoilerShield && !Store.nudgeDismissed;
+      const nudgeHTML = showSpoilerNudge ? `
+        <div class="tree-spoiler-nudge" id="treeSpoilerNudge">
+          <div class="nudge-left">
+            ${ICONS.shield}
+            <span><strong>First time through the DCAU?</strong> Turn on <em>Spoiler Shield</em> to classify late-series twists and continuity links until you watch them.</span>
+          </div>
+          <div class="nudge-actions">
+            <button type="button" class="primary" data-toggle-spoiler>Enable Spoiler Shield</button>
+            <button type="button" data-dismiss-nudge aria-label="Dismiss tip">${ICONS.close}</button>
+          </div>
+        </div>` : '';
+
       return `
+        ${nudgeHTML}
         <section class="tree-section ${this.fullscreen ? 'is-fullscreen' : ''}" id="dcauTreeSection" aria-label="Interactive DCAU Viewing and Reading Tree">
           <div class="tree-header">
             <div class="tree-header-left">
@@ -660,6 +675,7 @@
                 <button type="button" class="${this.mode === 'watch' ? 'selected' : ''}" data-tree-mode="watch">Watch Only (18)</button>
               </div>
               <button type="button" class="${Store.spoilerShield ? 'shield-on' : ''}" data-toggle-spoiler title="Hide spoilers for unwatched arcs and continuity wires">${ICONS.shield}<span>${Store.spoilerShield ? 'Shield ON' : 'Spoiler Shield'}</span></button>
+              <button type="button" id="treeCleanWiresBtn" class="${this.cleanWires ? 'primary' : ''}" data-tree-action="clean-wires" title="Show wires only on hover, click, or thread filter">Clean Wires</button>
               <button type="button" id="treeUnfinishedBtn" class="${this.focusUnfinished ? 'primary' : ''}" data-tree-action="unfinished">Unfinished Only</button>
               <button type="button" data-tree-action="focus-next">Focus Next Up</button>
               <button type="button" data-tree-action="fullscreen">${this.fullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</button>
@@ -687,7 +703,7 @@
 
             <div class="tree-wire-tooltip hidden" id="treeWireTooltip" role="tooltip"></div>
 
-            <div class="tree-stage ${this.focusUnfinished ? 'focus-unfinished' : ''} ${threadFilterOn ? 'has-filter' : ''}" id="treeStage" style="width:${dims.w}px;height:${dims.h}px">
+            <div class="tree-stage ${this.focusUnfinished ? 'focus-unfinished' : ''} ${this.cleanWires ? 'clean-wires' : ''} ${threadFilterOn ? 'has-filter' : ''}" id="treeStage" style="width:${dims.w}px;height:${dims.h}px">
               <svg class="tree-wires" width="${dims.w}" height="${dims.h}" viewBox="0 0 ${dims.w} ${dims.h}">
                 ${wiresHTML}
               </svg>
@@ -761,6 +777,14 @@
       if (btn) btn.classList.toggle('primary', this.focusUnfinished);
     },
 
+    toggleCleanWires() {
+      this.cleanWires = !this.cleanWires;
+      const stage = DCAU.$('treeStage');
+      if (stage) stage.classList.toggle('clean-wires', this.cleanWires);
+      const btn = DCAU.$('treeCleanWiresBtn');
+      if (btn) btn.classList.toggle('primary', this.cleanWires);
+    },
+
     setThread(tid, syncURL = true) {
       const { esc, ICONS } = DCAU;
       const next = (this.activeThread === tid && tid !== 'all') ? 'all' : tid;
@@ -801,6 +825,18 @@
         launchHost.innerHTML = filterOn && activeThreadObj
           ? `<button type="button" class="thread-launch-btn" data-launch-playlist="${activeThreadObj.id}" style="--tc:${activeThreadObj.color}">${ICONS.list}<span>Follow as Binge Queue</span>${ICONS.arrowRight}</button>`
           : '';
+      }
+
+      // Sync corner Radar Minimap node opacities to active thread in-place!
+      const mini = DCAU.$('treeMinimapCanvas');
+      if (mini) {
+        mini.querySelectorAll('[data-mini-node]').forEach(rect => {
+          const nid = rect.getAttribute('data-mini-node');
+          const arc = ARC_NODES[nid];
+          const isDone = rect.getAttribute('data-done') === '1';
+          const lit = !filterOn || Boolean(arc && arc.threads.includes(next));
+          rect.setAttribute('fill-opacity', lit ? (isDone ? '0.92' : '0.78') : '0.12');
+        });
       }
 
       this.syncInspectorDOM();
@@ -1263,9 +1299,21 @@
     }
   };
 
+  // Build instant O(1) lookup map from any episode/film/comic itemId -> Story Arc & Thread metadata
+  const ITEM_ARC_MAP = new Map();
+  for (const [arcId, arc] of Object.entries(ARC_NODES)) {
+    const threads = arc.threads.map(tid => THREAD_MAP.get(tid)).filter(Boolean);
+    for (const iid of arc.items) {
+      if (!ITEM_ARC_MAP.has(iid)) {
+        ITEM_ARC_MAP.set(iid, { arcId, arc, threads });
+      }
+    }
+  }
+
   DCAU.ReadingTree = ReadingTree;
   DCAU.ARC_NODES = ARC_NODES;
   DCAU.ARC_EDGES = ARC_EDGES;
   DCAU.THREADS = THREADS;
   DCAU.THREAD_MAP = THREAD_MAP;
+  DCAU.ITEM_ARC_MAP = ITEM_ARC_MAP;
 })(window);

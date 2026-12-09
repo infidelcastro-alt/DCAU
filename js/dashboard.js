@@ -204,6 +204,7 @@
         </div>
         <div class="page-head-right">
           <button type="button" class="primary" data-route="tree">${ICONS.compass}<span>Open Continuity Tree</span></button>
+          <button type="button" id="downloadDossierBtn">${ICONS.external}<span>Download Dossier (.png)</span></button>
           <button type="button" data-route="archive">${ICONS.starFilled}<span>My Archive</span></button>
         </div>
       </div>
@@ -380,5 +381,162 @@
         </div>
       </div>
       ${gridHTML}`;
+  };
+
+  /* ==================== 4. DOWNLOADABLE WATCHTOWER DOSSIER POSTER (.PNG) ==================== */
+  DCAU.exportDossierPNG = function exportDossierPNG() {
+    const { Store, CHAPTERS, GROUPS, ALL_ITEMS, formatDuration } = DCAU;
+    const W = 1200, H = 675;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const [doneAll, totalAll] = Store.totals(GROUPS);
+    const pct = totalAll ? doneAll / totalAll : 0;
+    const pctStr = totalAll ? `${Math.round(pct * 100)}%` : '0%';
+    const [wDone, wTot] = Store.totals(GROUPS.filter(g => g.kind === 'watch'));
+    const [rDone, rTot] = Store.totals(GROUPS.filter(g => g.kind === 'read'));
+    const wTime = Store.timeTotals(GROUPS.filter(g => g.kind === 'watch'));
+    const rTime = Store.timeTotals(GROUPS.filter(g => g.kind === 'read'));
+    const milestones = computeMilestones();
+    const unlocked = milestones.filter(m => m.unlocked);
+    const topRated = ALL_ITEMS
+      .filter(i => Store.ratings[i.id] >= 4 || Store.favorites.has(i.id))
+      .sort((a, b) => (Store.ratings[b.id] || 0) - (Store.ratings[a.id] || 0))
+      .slice(0, 4);
+
+    // Background obsidian gradient
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0a0b10');
+    bg.addColorStop(0.55, '#12131d');
+    bg.addColorStop(1, '#1c1215');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle Art Deco radial glow behind ring
+    const glow = ctx.createRadialGradient(230, 315, 20, 230, 315, 280);
+    glow.addColorStop(0, 'rgba(239, 99, 86, 0.24)');
+    glow.addColorStop(1, 'rgba(239, 99, 86, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Art Deco double-line gold frame
+    ctx.strokeStyle = 'rgba(240, 190, 91, 0.42)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.strokeStyle = 'rgba(240, 190, 91, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(32, 32, W - 64, H - 64);
+
+    // Header
+    ctx.fillStyle = '#f0be5b';
+    ctx.font = '700 13px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText('WATCHTOWER DOSSIER  ·  THE ANIMATED UNIVERSE', 58, 72);
+
+    ctx.fillStyle = '#f5f2eb';
+    ctx.font = '800 48px "Big Shoulders Display", "Arial Narrow", Impact, sans-serif';
+    ctx.fillText('DCAU PROGRESS REPORT', 58, 124);
+
+    ctx.fillStyle = '#9b9aa6';
+    ctx.font = '500 15px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText(`Generated ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}  ·  the-animated-universe.netlify.app`, 58, 152);
+
+    // Big Circular Completion Ring (left column)
+    const cx = 220, cy = 338, rad = 112;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 14;
+    ctx.stroke();
+
+    if (pct > 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+      ctx.strokeStyle = '#ef6356';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f5f2eb';
+    ctx.font = '800 64px "Big Shoulders Display", Impact, sans-serif';
+    ctx.fillText(pctStr, cx, cy + 16);
+    ctx.fillStyle = '#9b9aa6';
+    ctx.font = '600 14px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText(`${doneAll} OF ${totalAll} CHECKPOINTS`, cx, cy + 44);
+
+    // Stats under ring
+    ctx.fillStyle = '#f0be5b';
+    ctx.font = '700 22px "Big Shoulders Display", Impact, sans-serif';
+    ctx.fillText(`${formatDuration(wTime.doneMins + rTime.doneMins)} INVESTED`, cx, 496);
+    ctx.fillStyle = '#9b9aa6';
+    ctx.font = '500 14px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText(`${wDone}/${wTot} On Screen  ·  ${rDone}/${rTot} Comics Read`, cx, 522);
+    ctx.textAlign = 'left';
+
+    // Middle-Right: Four Chapters Breakdown
+    const rx = 420;
+    ctx.fillStyle = '#f0be5b';
+    ctx.font = '700 12px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText('FOUR CHAPTERS', rx, 206);
+
+    CHAPTERS.forEach((c, idx) => {
+      const y = 236 + idx * 66;
+      const gs = GROUPS.filter(g => g.ch === idx);
+      const [a, b] = Store.totals(gs);
+      const cp = b ? a / b : 0;
+
+      ctx.fillStyle = '#f5f2eb';
+      ctx.font = '700 20px "Big Shoulders Display", Impact, sans-serif';
+      ctx.fillText(`CHAPTER ${c.tag}  ·  ${c.name.toUpperCase()}`, rx, y);
+
+      ctx.fillStyle = '#9b9aa6';
+      ctx.font = '600 13px "Instrument Sans", system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${a}/${b} (${Math.round(cp * 100)}%)`, 1138, y);
+      ctx.textAlign = 'left';
+
+      // Bar track
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(rx, y + 12, 718, 10);
+      ctx.fillStyle = c.theme.accent;
+      ctx.fillRect(rx, y + 12, Math.max(cp > 0 ? 6 : 0, Math.round(718 * cp)), 10);
+    });
+
+    // Bottom Right: Milestones + Favorites
+    ctx.fillStyle = '#f0be5b';
+    ctx.font = '700 12px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText(`WATCHTOWER MILESTONES (${unlocked.length}/${milestones.length} UNLOCKED)`, rx, 514);
+
+    ctx.fillStyle = '#d5cfc5';
+    ctx.font = '500 14px "Instrument Sans", system-ui, sans-serif';
+    const msText = unlocked.length
+      ? unlocked.map(m => '✓ ' + m.title).join('   ·   ')
+      : 'Check off your first episode or comic to unlock Watchtower milestones.';
+    ctx.fillText(msText.slice(0, 96), rx, 542);
+
+    if (topRated.length) {
+      ctx.fillStyle = '#f0be5b';
+      ctx.font = '700 12px "Instrument Sans", system-ui, sans-serif';
+      ctx.fillText('HALL OF FAME PICKS', rx, 582);
+      ctx.fillStyle = '#f5f2eb';
+      ctx.font = '500 14px "Instrument Sans", system-ui, sans-serif';
+      const picks = topRated.map(i => `★ ${i.shortTitle}`).join('   ·   ');
+      ctx.fillText(picks.slice(0, 96), rx, 608);
+    }
+
+    try {
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DCAU-Watchtower-Dossier.png';
+      a.click();
+      DCAU.App.toast('Watchtower Dossier poster downloaded (.png)!');
+    } catch (e) {
+      DCAU.App.toast('Unable to export PNG in this browser.');
+    }
   };
 })(window);

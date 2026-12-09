@@ -24,6 +24,7 @@
     playlistWatchOnly: false,
     revealedSpoilers: new Set(), // per-session manually revealed classified items
     lastCheckedItemId: null,     // anchor for Shift+Click range checking
+    nudgeDismissed: false,       // dismissible first-visit Spoiler Shield nudge
     chapterTab: 'all',      // 'all' | 'watch' | 'read'
     chapterFilter: 'all',   // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
     chapterSearch: '',

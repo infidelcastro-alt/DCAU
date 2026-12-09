@@ -1,5 +1,25 @@
 /* Interactive HBDB++ DCAU Story Arcs, 10 Character Threads, Annotated Wires & Minimap */
 
+/* First-Visit Spoiler Shield Nudge */
+.tree-spoiler-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  border-radius: 13px;
+  background: color-mix(in oklab, var(--gold) 10%, var(--panel));
+  border: 1px solid color-mix(in oklab, var(--gold) 42%, var(--line));
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.nudge-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; }
+.nudge-left .ico { width: 17px; height: 17px; color: var(--gold); flex: none; }
+.nudge-left strong { color: var(--text); }
+.nudge-actions { display: flex; align-items: center; gap: 7px; flex: none; }
+.nudge-actions button { min-height: 32px; padding: 4px 11px; font-size: 12px; }
+
 .tree-section {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -252,12 +272,17 @@
 
 .tree-edge {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 1.65;
+  stroke: rgba(255, 255, 255, 0.11);
+  stroke-width: 1.55;
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
   transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s;
+}
+
+.tree-stage.clean-wires .tree-edge,
+.tree-stage.clean-wires .tree-arrow {
+  opacity: 0.03;
 }
 
 .tree-edge.is-comic-edge {

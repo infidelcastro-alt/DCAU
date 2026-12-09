@@ -1,7 +1,16 @@
-/* Global Command Palette Search (Ctrl+K / Cmd+K / /) with Individual Cover Thumbnails */
+/* Batcomputer Command Palette (Ctrl+K / Cmd+K / /) — Searches 539 Titles, 10 Story Threads, Queues & Quick Actions */
 (function (global) {
   'use strict';
   const DCAU = (global.DCAU = global.DCAU || {});
+
+  const QUICK_ACTIONS = [
+    { id: 'act-spoiler',  title: 'Toggle Spoiler Shield',             sub: 'Classify or reveal unwatched lore & twist links', keywords: 'spoiler shield hide classify first time', badge: 'Action', color: '#eab95e', run: () => { const on = DCAU.Store.toggleSpoilerShield(); DCAU.App.toast(on ? 'Spoiler Shield ON — unwatched lore classified.' : 'Spoiler Shield OFF.'); } },
+    { id: 'act-tree',     title: 'Open Continuity Tree Map',          sub: 'Interactive 59-arc graph with 53 continuity wires', keywords: 'continuity tree map graph timeline reading order', badge: 'View', color: '#72c5f0', run: () => { DCAU.Store.treeTab = 'map'; DCAU.App.navigate('tree'); } },
+    { id: 'act-queues',   title: 'Open Storyline Binge Queues',       sub: '10 character & storyline playlists', keywords: 'queues playlists binge watch order storylines', badge: 'View', color: '#8b80ff', run: () => { DCAU.Store.treeTab = 'queues'; DCAU.App.navigate('tree'); } },
+    { id: 'act-stats',    title: 'Open Stats, Pace & Milestones',     sub: 'Completion rings, runtime, and Watchtower ranks', keywords: 'stats pace progress milestones rings telemetry', badge: 'View', color: '#ef6356', run: () => DCAU.App.navigate('stats') },
+    { id: 'act-sync',     title: 'Quick Sync Code (Phone ↔ PC)',      sub: 'Copy or paste compact DCAU1 progress code', keywords: 'sync code phone mobile transfer backup', badge: 'Tool', color: '#4ade80', run: () => DCAU.App.showSyncCodeModal() },
+    { id: 'act-dossier',  title: 'Download Watchtower Dossier (.png)', sub: 'Export shareable dark-deco progress poster card', keywords: 'download export poster card png dossier share', badge: 'Export', color: '#f0be5b', run: () => DCAU.exportDossierPNG && DCAU.exportDossierPNG() }
+  ];
 
   const CmdK = {
     isOpen: false,
@@ -37,34 +46,79 @@
     },
 
     computeMatches() {
-      const { Store, ALL_ITEMS, CHAPTERS } = DCAU;
+      const { Store, ALL_ITEMS, CHAPTERS, THREADS, PLAYLIST_DEFS, ITEM_ARC_MAP } = DCAU;
       const q = this.query.toLowerCase().trim();
       const terms = q ? q.split(/\s+/).filter(Boolean) : [];
-
       const out = [];
-      for (const item of ALL_ITEMS) {
-        if (this.scope === 'remaining' && Store.done.has(item.id)) continue;
-        if (this.scope === 'watch' && item.kind !== 'watch') continue;
-        if (this.scope === 'read' && item.kind !== 'read') continue;
-        if (this.scope === 'favorites' && !Store.favorites.has(item.id)) continue;
-        if (this.scope === 'notes' && !Store.notes[item.id]) continue;
 
-        if (!terms.length) {
-          out.push(item);
-          if (out.length >= 60) break;
-          continue;
+      // 1. Story Threads & Quick Actions (when scope is 'all' or 'commands')
+      if (this.scope === 'all' || this.scope === 'commands') {
+        if (THREADS) {
+          for (const th of THREADS) {
+            if (th.id === 'all') continue;
+            const pl = PLAYLIST_DEFS ? PLAYLIST_DEFS.find(p => p.id === th.id) : null;
+            const hay = `${th.label} ${pl ? pl.title + ' ' + pl.tagline : ''} thread storyline arc`.toLowerCase();
+            if ((this.scope === 'commands' && !terms.length) || (terms.length && terms.every(t => hay.includes(t)))) {
+              out.push({
+                kind: 'thread',
+                thread: th,
+                title: th.label,
+                sub: pl ? `Highlight thread on Tree · ${pl.tagline}` : 'Highlight storyline thread on Continuity Tree',
+                color: th.color,
+                badge: 'Thread'
+              });
+            }
+          }
         }
-
-        const chName = item.ch === 4 ? 'finale epilogue' : CHAPTERS[item.ch].name;
-        const note = Store.notes[item.id] || '';
-        const haystack = `${item.label} ${item.group.title} ${item.group.sub} ${chName} ${note}`.toLowerCase();
-        if (terms.every(t => haystack.includes(t))) {
-          out.push(item);
-          if (out.length >= 60) break;
+        for (const act of QUICK_ACTIONS) {
+          const hay = `${act.title} ${act.sub} ${act.keywords}`.toLowerCase();
+          if ((this.scope === 'commands' && !terms.length) || (terms.length && terms.every(t => hay.includes(t)))) {
+            out.push({ kind: 'action', action: act, title: act.title, sub: act.sub, color: act.color, badge: act.badge });
+          }
         }
       }
+
+      // 2. All 539 Episodes, Films & Comics (with Story Arc & Thread indexing!)
+      if (this.scope !== 'commands') {
+        for (const item of ALL_ITEMS) {
+          if (this.scope === 'remaining' && Store.done.has(item.id)) continue;
+          if (this.scope === 'watch' && item.kind !== 'watch') continue;
+          if (this.scope === 'read' && item.kind !== 'read') continue;
+          if (this.scope === 'favorites' && !Store.favorites.has(item.id)) continue;
+          if (this.scope === 'notes' && !Store.notes[item.id]) continue;
+
+          if (!terms.length) {
+            out.push({ kind: 'item', item });
+            if (out.length >= 60) break;
+            continue;
+          }
+
+          const chName = item.ch === 4 ? 'finale epilogue' : CHAPTERS[item.ch].name;
+          const note = Store.notes[item.id] || '';
+          const arcInfo = ITEM_ARC_MAP ? ITEM_ARC_MAP.get(item.id) : null;
+          const arcHay = arcInfo ? `${arcInfo.arc.title} ${arcInfo.threads.map(t => t.label).join(' ')}` : '';
+          const haystack = `${item.label} ${item.group.title} ${item.group.sub} ${chName} ${note} ${arcHay}`.toLowerCase();
+          if (terms.every(t => haystack.includes(t))) {
+            out.push({ kind: 'item', item });
+            if (out.length >= 60) break;
+          }
+        }
+      }
+
       this.matches = out;
       if (this.selectedIdx >= out.length) this.selectedIdx = Math.max(0, out.length - 1);
+    },
+
+    activateEntry(entry) {
+      if (!entry) return;
+      this.close();
+      if (entry.kind === 'item') {
+        DCAU.openDrawer(entry.item.id);
+      } else if (entry.kind === 'thread') {
+        DCAU.App.openTreeAt(null, entry.thread.id);
+      } else if (entry.kind === 'action' && entry.action.run) {
+        entry.action.run();
+      }
     },
 
     renderResults() {
@@ -77,11 +131,24 @@
 
       const list = $('cmdkResults');
       if (!this.matches.length) {
-        list.innerHTML = `<div class="cmdk-empty">No matching episodes, films, comics, or notes found.</div>`;
+        list.innerHTML = `<div class="cmdk-empty">No matching episodes, comics, threads, or commands found.</div>`;
         return;
       }
 
-      list.innerHTML = this.matches.map((item, idx) => {
+      list.innerHTML = this.matches.map((entry, idx) => {
+        if (entry.kind === 'thread' || entry.kind === 'action') {
+          const ico = entry.kind === 'thread' ? ICONS.compass : ICONS.shield;
+          return `<div class="cmdk-row is-cmd ${idx === this.selectedIdx ? 'selected' : ''}" role="option" aria-selected="${idx === this.selectedIdx}" data-cmdk-idx="${idx}">
+            <span class="cmdk-act-ico" style="--c:${entry.color}">${ico}</span>
+            <div class="cmdk-row-main">
+              <strong>${esc(entry.title)}</strong>
+              <small>${esc(entry.sub)}</small>
+            </div>
+            <span class="cmdk-ch-pill" style="--c:${entry.color}">${esc(entry.badge)}</span>
+          </div>`;
+        }
+
+        const item = entry.item;
         const isDone = Store.done.has(item.id);
         const isFav = Store.favorites.has(item.id);
         const rating = Store.ratings[item.id] || 0;
@@ -146,9 +213,8 @@
         }
         const row = e.target.closest('.cmdk-row');
         if (row) {
-          const id = row.dataset.cmdkId;
-          this.close();
-          DCAU.openDrawer(id);
+          const entry = this.matches[Number(row.dataset.cmdkIdx)];
+          this.activateEntry(entry);
         }
       });
 
@@ -171,14 +237,16 @@
           }
         } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && this.matches[this.selectedIdx]) {
           e.preventDefault();
-          const item = this.matches[this.selectedIdx];
-          DCAU.App.completeWithGuard(item.id);
-          this.renderResults();
+          const entry = this.matches[this.selectedIdx];
+          if (entry.kind === 'item') {
+            DCAU.App.completeWithGuard(entry.item.id);
+            this.renderResults();
+          } else {
+            this.activateEntry(entry);
+          }
         } else if (e.key === 'Enter' && this.matches[this.selectedIdx]) {
           e.preventDefault();
-          const item = this.matches[this.selectedIdx];
-          this.close();
-          DCAU.openDrawer(item.id);
+          this.activateEntry(this.matches[this.selectedIdx]);
         }
       });
     }
