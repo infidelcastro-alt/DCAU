@@ -15,10 +15,14 @@
   }
 
   function renderThreadDotsHTML(itemId) {
-    const { ITEM_ARC_MAP, esc } = DCAU;
+    const { Store, ITEM_ARC_MAP, ReadingTree, esc } = DCAU;
     if (!ITEM_ARC_MAP) return '';
     const info = ITEM_ARC_MAP.get(itemId);
     if (!info || !info.threads.length) return '';
+    const shielded = Store.spoilerShield && ReadingTree && ReadingTree.isArcRedacted(info.arcId) && info.arc.spoiler;
+    if (shielded) {
+      return `<span class="arc-thread-dots is-classified" title="Key Continuity Arc — Classified while Spoiler Shield is ON"><i style="background:var(--gold)"></i></span>`;
+    }
     const tip = `${info.arc.title} · ${info.threads.map(t => t.label).join(', ')}`;
     return `<span class="arc-thread-dots" title="Key Continuity Arc: ${esc(tip)}">${info.threads.slice(0, 3).map(t => `<i style="background:${t.color}"></i>`).join('')}</span>`;
   }

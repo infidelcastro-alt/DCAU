@@ -1,0 +1,17 @@
+{
+  "name": "The Animated Universe — DCAU Companion",
+  "short_name": "DCAU Vault",
+  "description": "Canonical DCAU viewing order, 226-issue visual Comic Vault, interactive 59-arc Continuity Tree, and Watchtower progress tracker.",
+  "start_url": "./#home",
+  "display": "standalone",
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
+  "icons": [
+    {
+      "src": "assets/images/dc-bullet.png",
+      "sizes": "474x474",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

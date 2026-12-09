@@ -265,6 +265,19 @@
 .drawer-cont-link span { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-dim); }
 .drawer-cont-link strong { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .drawer-cont-link:hover:not(:disabled) { border-color: var(--accent); background: rgba(255, 255, 255, 0.07); }
+.drawer-cont-link.is-classified {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--gold) 40%, var(--line));
+  background: rgba(240, 190, 91, 0.06);
+  cursor: default;
+}
+.drawer-cont-link.is-classified strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold);
+}
+.drawer-cont-link.is-classified .ico { width: 12px; height: 12px; }
 
 /* Quick Sync Code Box inside Modal */
 .sync-code-box {

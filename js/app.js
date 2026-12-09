@@ -411,6 +411,14 @@
           menu.open = false;
         }
 
+        // Dismiss in-tree search dropdown when clicking outside .tree-search-box
+        if (DCAU.ReadingTree && DCAU.ReadingTree.searchQuery && !e.target.closest('.tree-search-box')) {
+          DCAU.ReadingTree.searchQuery = '';
+          const ts = $('treeSearchInput');
+          if (ts) ts.value = '';
+          DCAU.ReadingTree.syncSearchDOM();
+        }
+
         if (e.target === $('drawerBackdrop') || e.target.closest('#closeDrawerBtn')) {
           DCAU.closeDrawer();
           return;
@@ -962,6 +970,13 @@
         if (e.key === 'Escape') {
           const lb = $('coverLightbox');
           if (lb && !lb.classList.contains('hidden')) { DCAU.closeLightbox(); return; }
+          if (DCAU.ReadingTree && DCAU.ReadingTree.searchQuery) {
+            DCAU.ReadingTree.searchQuery = '';
+            const ts = $('treeSearchInput');
+            if (ts) { ts.value = ''; ts.blur(); }
+            DCAU.ReadingTree.syncSearchDOM();
+            return;
+          }
           const menu = $('menu');
           if (menu && menu.open) { menu.open = false; return; }
           if (Store.drawerItemId) { DCAU.closeDrawer(); return; }

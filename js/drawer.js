@@ -64,6 +64,10 @@
       return;
     }
 
+    const isSameItem = drawer.dataset.itemId === id;
+    const prevBodyScroll = isSameItem && drawer.querySelector('.drawer-body')
+      ? drawer.querySelector('.drawer-body').scrollTop
+      : 0;
     drawer.dataset.itemId = id;
     const g = item.group;
     const ch = item.ch === 4
@@ -93,7 +97,13 @@
         .join('');
       const linksHTML = [
         ...cont.prev.slice(0, 2).map(p => `<button type="button" class="drawer-cont-link" data-drawer-step="${p.arc.items[0]}"><span>Follows</span><strong>${esc(p.arc.title)}</strong></button>`),
-        ...cont.next.slice(0, 2).map(n => `<button type="button" class="drawer-cont-link" data-drawer-step="${n.arc.items[0]}"><span>Leads to</span><strong>${esc(n.arc.title)}</strong></button>`)
+        ...cont.next.slice(0, 2).map(n => {
+          const hideNext = Store.spoilerShield && DCAU.ReadingTree.isArcRedacted(n.arcId) && n.arc.spoiler;
+          if (hideNext) {
+            return `<div class="drawer-cont-link is-classified"><span>Leads to</span><strong>${ICONS.shield} Classified Payoff</strong></div>`;
+          }
+          return `<button type="button" class="drawer-cont-link" data-drawer-step="${n.arc.items[0]}"><span>Leads to</span><strong>${esc(n.arc.title)}</strong></button>`;
+        })
       ].join('');
 
       continuityHTML = `
@@ -183,6 +193,8 @@
 
     drawer.classList.remove('hidden');
     backdrop.classList.remove('hidden');
+    const bodyEl = drawer.querySelector('.drawer-body');
+    if (bodyEl) bodyEl.scrollTop = isSameItem ? prevBodyScroll : 0;
 
     const textarea = drawer.querySelector('#drawerNote');
     const savedBadge = drawer.querySelector('#drawerNoteSaved');

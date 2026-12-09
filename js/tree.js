@@ -893,6 +893,14 @@
           .map(t => `<button type="button" class="pill-chip is-clickable" data-tree-thread="${t.id}" style="color:${t.color};border-color:color-mix(in oklab,${t.color} 40%,var(--line))">${esc(t.label)}</button>`)
           .join('');
 
+        const partChipsHTML = arc.items.length > 1
+          ? `<div class="arc-part-chips" aria-label="Toggle individual parts">${arc.items.map((iid, idx) => {
+              const it = ITEM_MAP.get(iid);
+              const done = Store.done.has(iid);
+              return `<button type="button" class="part-chip ${done ? 'is-done' : ''}" data-complete="${iid}" title="${esc(it ? it.label : 'Part ' + (idx + 1))}">${done ? ICONS.check : ''}<span>Pt ${idx + 1}</span></button>`;
+            }).join('')}</div>`
+          : '';
+
         return `<div class="tree-inspector" id="treeInspector">
           <div class="tree-insp-left">
             <div class="tree-insp-cover"><img src="${esc(itemCover(firstItem))}" alt="${esc(arc.title)}" onerror="this.src='${esc(firstItem.group.cover)}'"></div>
@@ -904,7 +912,10 @@
               ${redacted
                 ? `<div class="spoiler-redacted">${ICONS.shield}<span>CLASSIFIED // WATCHTOWER FILE — COMPLETE TO UNLOCK</span><button type="button" class="spoiler-reveal-btn" data-reveal-spoiler="arc:${esc(this.selectedId)}">${ICONS.eye} Reveal</button></div>`
                 : `<span class="tree-insp-blurb">${esc(arc.blurb)}</span>`}
-              <small>${nice(firstItem.group.title)} · ${prog.done}/${prog.total} complete · ${formatDuration(prog.mins)}</small>
+              <div class="tree-insp-subrow">
+                <small>${nice(firstItem.group.title)} · ${prog.done}/${prog.total} complete · ${formatDuration(prog.mins)}</small>
+                ${partChipsHTML}
+              </div>
             </div>
           </div>
           <div class="tree-insp-actions">

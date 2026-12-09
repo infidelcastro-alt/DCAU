@@ -383,9 +383,12 @@
       ${gridHTML}`;
   };
 
-  /* ==================== 4. DOWNLOADABLE WATCHTOWER DOSSIER POSTER (.PNG) ==================== */
-  DCAU.exportDossierPNG = function exportDossierPNG() {
+  /* ==================== 4. COLLECTOR'S EDITION WATCHTOWER DOSSIER POSTER (.PNG) ==================== */
+  DCAU.exportDossierPNG = async function exportDossierPNG() {
     const { Store, CHAPTERS, GROUPS, ALL_ITEMS, formatDuration } = DCAU;
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (e) {}
+    }
     const W = 1200, H = 675;
     const canvas = document.createElement('canvas');
     canvas.width = W;
@@ -409,42 +412,88 @@
 
     // Background obsidian gradient
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#0a0b10');
-    bg.addColorStop(0.55, '#12131d');
-    bg.addColorStop(1, '#1c1215');
+    bg.addColorStop(0, '#08090e');
+    bg.addColorStop(0.55, '#11121b');
+    bg.addColorStop(1, '#1d1115');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     // Subtle Art Deco radial glow behind ring
-    const glow = ctx.createRadialGradient(230, 315, 20, 230, 315, 280);
-    glow.addColorStop(0, 'rgba(239, 99, 86, 0.24)');
+    const glow = ctx.createRadialGradient(220, 338, 18, 220, 338, 290);
+    glow.addColorStop(0, 'rgba(239, 99, 86, 0.28)');
     glow.addColorStop(1, 'rgba(239, 99, 86, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // Art Deco double-line gold frame
-    ctx.strokeStyle = 'rgba(240, 190, 91, 0.42)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, 24, W - 48, H - 48);
-    ctx.strokeStyle = 'rgba(240, 190, 91, 0.16)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(32, 32, W - 64, H - 64);
+    // Subtle Gotham Art Deco skyline along bottom edge
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+    const towers = [
+      [34, 86, 46], [88, 128, 36], [132, 74, 52], [192, 146, 38], [238, 92, 48],
+      [294, 62, 60], [362, 114, 42], [412, 82, 54], [474, 134, 34], [516, 70, 58],
+      [584, 108, 44], [636, 152, 36], [680, 88, 52], [740, 120, 40], [788, 66, 62],
+      [858, 118, 44], [910, 82, 52], [970, 142, 38], [1016, 96, 48], [1072, 124, 42], [1120, 74, 46]
+    ];
+    for (const [bx, bh, bw] of towers) {
+      ctx.fillRect(bx, H - 24 - bh, bw, bh);
+      ctx.fillRect(bx + bw / 2 - 1.5, H - 24 - bh - 18, 3, 18);
+    }
 
-    // Header
+    // Art Deco double-line gold frame + corner diamond ornaments
+    ctx.strokeStyle = 'rgba(240, 190, 91, 0.48)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(22, 22, W - 44, H - 44);
+    ctx.strokeStyle = 'rgba(240, 190, 91, 0.18)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(31, 31, W - 62, H - 62);
+
+    const drawDiamond = (dx, dy, s) => {
+      ctx.beginPath();
+      ctx.moveTo(dx, dy - s);
+      ctx.lineTo(dx + s, dy);
+      ctx.lineTo(dx, dy + s);
+      ctx.lineTo(dx - s, dy);
+      ctx.closePath();
+      ctx.fillStyle = '#f0be5b';
+      ctx.fill();
+    };
+    drawDiamond(22, 22, 5);
+    drawDiamond(W - 22, 22, 5);
+    drawDiamond(22, H - 22, 5);
+    drawDiamond(W - 22, H - 22, 5);
+
+    // Header in signature Ostrich Sans Inline
     ctx.fillStyle = '#f0be5b';
-    ctx.font = '700 13px "Instrument Sans", system-ui, sans-serif';
-    ctx.fillText('WATCHTOWER DOSSIER  ·  THE ANIMATED UNIVERSE', 58, 72);
+    ctx.font = '700 12.5px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText('WATCHTOWER DOSSIER  ·  CANONICAL DCAU ARCHIVE', 58, 70);
 
     ctx.fillStyle = '#f5f2eb';
-    ctx.font = '800 48px "Big Shoulders Display", "Arial Narrow", Impact, sans-serif';
-    ctx.fillText('DCAU PROGRESS REPORT', 58, 124);
+    ctx.font = '400 58px "Ostrich Sans Inline", "Big Shoulders Display", Impact, sans-serif';
+    ctx.fillText('THE ANIMATED UNIVERSE', 58, 128);
 
     ctx.fillStyle = '#9b9aa6';
-    ctx.font = '500 15px "Instrument Sans", system-ui, sans-serif';
-    ctx.fillText(`Generated ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}  ·  the-animated-universe.netlify.app`, 58, 152);
+    ctx.font = '500 14.5px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText(`Progress Report · ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}  ·  the-animated-universe.netlify.app`, 58, 156);
+
+    // Stamp DC Bullet Crest in top-right corner
+    await new Promise(resolve => {
+      const logo = new Image();
+      logo.onload = () => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(1102, 98, 38, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(240, 190, 91, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.drawImage(logo, 1068, 64, 68, 68);
+        ctx.restore();
+        resolve();
+      };
+      logo.onerror = resolve;
+      logo.src = 'assets/images/dc-bullet.png';
+    });
 
     // Big Circular Completion Ring (left column)
-    const cx = 220, cy = 338, rad = 112;
+    const cx = 220, cy = 342, rad = 112;
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255,255,255,0.1)';
@@ -462,19 +511,18 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f5f2eb';
-    ctx.font = '800 64px "Big Shoulders Display", Impact, sans-serif';
+    ctx.font = '800 66px "Big Shoulders Display", Impact, sans-serif';
     ctx.fillText(pctStr, cx, cy + 16);
     ctx.fillStyle = '#9b9aa6';
-    ctx.font = '600 14px "Instrument Sans", system-ui, sans-serif';
+    ctx.font = '600 13.5px "Instrument Sans", system-ui, sans-serif';
     ctx.fillText(`${doneAll} OF ${totalAll} CHECKPOINTS`, cx, cy + 44);
 
-    // Stats under ring
     ctx.fillStyle = '#f0be5b';
-    ctx.font = '700 22px "Big Shoulders Display", Impact, sans-serif';
-    ctx.fillText(`${formatDuration(wTime.doneMins + rTime.doneMins)} INVESTED`, cx, 496);
+    ctx.font = '800 24px "Big Shoulders Display", Impact, sans-serif';
+    ctx.fillText(`${formatDuration(wTime.doneMins + rTime.doneMins)} INVESTED`, cx, 498);
     ctx.fillStyle = '#9b9aa6';
     ctx.font = '500 14px "Instrument Sans", system-ui, sans-serif';
-    ctx.fillText(`${wDone}/${wTot} On Screen  ·  ${rDone}/${rTot} Comics Read`, cx, 522);
+    ctx.fillText(`${wDone}/${wTot} On Screen  ·  ${rDone}/${rTot} Comics Read`, cx, 524);
     ctx.textAlign = 'left';
 
     // Middle-Right: Four Chapters Breakdown
@@ -490,7 +538,7 @@
       const cp = b ? a / b : 0;
 
       ctx.fillStyle = '#f5f2eb';
-      ctx.font = '700 20px "Big Shoulders Display", Impact, sans-serif';
+      ctx.font = '800 22px "Big Shoulders Display", Impact, sans-serif';
       ctx.fillText(`CHAPTER ${c.tag}  ·  ${c.name.toUpperCase()}`, rx, y);
 
       ctx.fillStyle = '#9b9aa6';
@@ -499,11 +547,10 @@
       ctx.fillText(`${a}/${b} (${Math.round(cp * 100)}%)`, 1138, y);
       ctx.textAlign = 'left';
 
-      // Bar track
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.fillRect(rx, y + 12, 718, 10);
+      ctx.fillRect(rx, y + 12, 718, 9);
       ctx.fillStyle = c.theme.accent;
-      ctx.fillRect(rx, y + 12, Math.max(cp > 0 ? 6 : 0, Math.round(718 * cp)), 10);
+      ctx.fillRect(rx, y + 12, Math.max(cp > 0 ? 6 : 0, Math.round(718 * cp)), 9);
     });
 
     // Bottom Right: Milestones + Favorites

@@ -147,6 +147,13 @@
       let spotlightHTML = '';
       if (nextStep) {
         const redacted = ReadingTree.isArcRedacted(nextStep.arcId);
+        const partChipsHTML = nextStep.arc.items.length > 1
+          ? `<div class="arc-part-chips" aria-label="Toggle individual parts">${nextStep.arc.items.map((iid, idx) => {
+              const it = DCAU.ITEM_MAP.get(iid);
+              const done = Store.done.has(iid);
+              return `<button type="button" class="part-chip ${done ? 'is-done' : ''}" data-complete="${iid}" title="${esc(it ? it.label : 'Part ' + (idx + 1))}">${done ? ICONS.check : ''}<span>Pt ${idx + 1}</span></button>`;
+            }).join('')}</div>`
+          : '';
         spotlightHTML = `
           <div class="pl-next-card" style="--pc:${activeDef.color}">
             <div class="continue-cover">
@@ -162,6 +169,7 @@
                 ? `<div class="spoiler-redacted">${ICONS.shield}<span>CLASSIFIED // SPOILER SHIELD ACTIVE</span><button type="button" class="spoiler-reveal-btn" data-reveal-spoiler="arc:${esc(nextStep.arcId)}">${ICONS.eye} Reveal</button></div>`
                 : `<p>${esc(nextStep.arc.blurb)}</p>`}
               <div class="pl-next-meta">${nice(nextStep.first.group.title)} · ${nextStep.done}/${nextStep.total} parts done</div>
+              ${partChipsHTML}
               <div class="continue-actions">
                 <button type="button" class="primary" data-tree-toggle-arc="${nextStep.arcId}">${ICONS.check}<span>${nextStep.total > 1 ? `Complete all ${nextStep.total} parts` : 'Mark complete'}</span></button>
                 <button type="button" data-inspect="${nextStep.first.id}">${ICONS.edit}<span>Rate &amp; Notes</span></button>
