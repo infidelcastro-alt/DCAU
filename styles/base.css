@@ -317,52 +317,52 @@ button.primary:hover:not(:disabled) {
   right: 13px;
   bottom: 0;
   height: 1.5px;
-  background: linear-gradient(90deg, var(--gold), var(--accent));
+  background: var(--gold);
 }
 
 .nav-count {
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  padding: 1px 6px;
-  border-radius: 3px;
-  background: rgba(243, 238, 228, 0.055);
-  color: var(--muted);
+  padding: 0;
+  background: transparent;
+  color: var(--muted-dim);
 }
 .nav-link.active .nav-count {
-  background: color-mix(in oklab, var(--gold) 18%, transparent);
+  background: transparent;
   color: var(--gold);
 }
 
-/* Right Utilities */
+/* Weightless Right Utilities */
 .nav-utilities {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   flex: none;
 }
 
 .nav-search-btn {
   min-height: 34px;
-  padding: 0 9px 0 11px;
+  padding: 0 10px;
   border-radius: var(--radius-sm);
-  background: rgba(243, 238, 228, 0.035);
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--muted);
   font-size: 12.5px;
   font-weight: 450;
-  gap: 8px;
+  gap: 7px;
 }
 .nav-search-btn svg {
   width: 14px;
   height: 14px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.9;
   stroke-linecap: round;
 }
 .nav-search-btn:hover:not(:disabled) {
-  background: rgba(243, 238, 228, 0.07);
+  background: rgba(243, 238, 228, 0.045);
+  border-color: transparent;
   color: var(--text);
 }
 
@@ -370,11 +370,11 @@ button.primary:hover:not(:disabled) {
   min-height: 34px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
-  background: rgba(243, 238, 228, 0.025);
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 500;
   gap: 6px;
 }
 .nav-shield-btn svg {
@@ -382,49 +382,48 @@ button.primary:hover:not(:disabled) {
   height: 14px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .nav-shield-btn .shield-state {
   font-size: 9.5px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.1em;
-  padding: 1px 5px;
-  border-radius: 3px;
-  background: rgba(243, 238, 228, 0.07);
+  padding: 0;
+  background: transparent;
   color: var(--muted-dim);
 }
 .nav-shield-btn:hover:not(:disabled) {
   color: var(--text);
-  border-color: var(--line2);
+  background: rgba(243, 238, 228, 0.045);
+  border-color: transparent;
 }
 .nav-shield-btn.is-active {
-  background: color-mix(in oklab, var(--gold) 15%, var(--panel));
-  border-color: color-mix(in oklab, var(--gold) 55%, var(--line));
+  background: transparent;
+  border-color: transparent;
   color: var(--gold);
 }
 .nav-shield-btn.is-active .shield-state {
-  background: var(--gold);
-  color: #120e05;
+  background: transparent;
+  color: var(--gold);
 }
 
 .nav-progress-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-height: 34px;
   padding: 0 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background: rgba(243, 238, 228, 0.025);
+  border: 0;
+  background: transparent;
   font-size: 11.5px;
-  color: var(--muted);
+  color: var(--muted-dim);
   font-variant-numeric: tabular-nums;
 }
 .nav-progress-pill strong {
-  font: 800 16px / 1 var(--num);
-  letter-spacing: 0.03em;
+  font: 700 15px / 1 var(--num);
+  letter-spacing: 0.04em;
   color: var(--gold);
 }
 
@@ -440,15 +439,15 @@ button.primary:hover:not(:disabled) {
   min-width: 34px;
   min-height: 34px;
   padding: 0 8px;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: rgba(243, 238, 228, 0.025);
+  background: transparent;
   color: var(--muted);
   user-select: none;
-  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.15s;
 }
 .nav-menu summary::-webkit-details-marker { display: none; }
-.nav-menu summary:hover { border-color: var(--line2); background: rgba(243, 238, 228, 0.07); color: var(--text); }
+.nav-menu summary:hover { border-color: transparent; background: rgba(243, 238, 228, 0.05); color: var(--text); }
 .nav-menu summary svg {
   width: 15px;
   height: 15px;
