@@ -353,7 +353,7 @@
 
         <div class="bookcase" id="collectorBookcase">
           <div class="shelf-tier">
-            <div class="shelf-tier-label"><span>Blu-ray &amp; 4K Box Sets</span><small>5 Editions</small></div>
+            <div class="shelf-tier-label"><span>Blu-ray &amp; 4K Box Sets</span><small>${videoShelf.length} Editions</small></div>
             <div class="shelf-row shelf-row-video" role="list" aria-label="Blu-ray and 4K shelf">
               ${videoShelf.map(renderShelfVolume).join('')}
             </div>
@@ -361,7 +361,7 @@
           </div>
 
           <div class="shelf-tier">
-            <div class="shelf-tier-label"><span>Hardcover Omnibuses &amp; Compendiums</span><small>6 Editions</small></div>
+            <div class="shelf-tier-label"><span>Hardcover Omnibuses &amp; Compendiums</span><small>${bookShelf.length} Editions</small></div>
             <div class="shelf-row shelf-row-book" role="list" aria-label="Comic omnibuses and compendiums shelf">
               ${bookShelf.map(renderShelfVolume).join('')}
             </div>
