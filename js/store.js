@@ -13,6 +13,7 @@
     notes: {},
     ratings: {},
     favorites: new Set(),
+    ownedPhysical: new Set(),
     activeChapter: 0,
     spoilerShield: false,
     updatedAt: 0,
@@ -112,6 +113,11 @@
       this.favorites = new Set(
         (Array.isArray(d.favorites) ? d.favorites : []).filter(id => typeof id === 'string' && valid.has(id))
       );
+
+      const physValid = DCAU.PHYSICAL_IDS || new Set();
+      this.ownedPhysical = new Set(
+        (Array.isArray(d.ownedPhysical) ? d.ownedPhysical : []).filter(id => typeof id === 'string' && physValid.has(id))
+      );
     },
 
     snapshot() {
@@ -122,6 +128,7 @@
         notes: { ...this.notes },
         ratings: { ...this.ratings },
         favorites: [...this.favorites],
+        ownedPhysical: [...this.ownedPhysical],
         active: this.activeChapter,
         spoilerShield: this.spoilerShield,
         updatedAt: this.updatedAt
@@ -203,6 +210,18 @@
       this.pushUndo(nextVal ? `Favorited "${item.shortTitle}"` : `Removed favorite "${item.shortTitle}"`);
       if (nextVal) this.favorites.add(id);
       else this.favorites.delete(id);
+      this.save();
+      this.emit();
+      return nextVal;
+    },
+
+    toggleOwnedPhysical(physId) {
+      const entry = (DCAU.PHYSICAL_LIBRARY || []).find(p => p.id === physId);
+      if (!entry) return false;
+      const nextVal = !this.ownedPhysical.has(physId);
+      this.pushUndo(nextVal ? `Added "${entry.title}" to shelf` : `Removed "${entry.title}" from shelf`);
+      if (nextVal) this.ownedPhysical.add(physId);
+      else this.ownedPhysical.delete(physId);
       this.save();
       this.emit();
       return nextVal;
@@ -312,6 +331,7 @@
       this.notes = {};
       this.ratings = {};
       this.favorites.clear();
+      this.ownedPhysical.clear();
       this.activeChapter = 0;
       this.chosenComicId = null;
       this.save();

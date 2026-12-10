@@ -922,6 +922,7 @@
             <button type="button" class="${allDone ? '' : 'primary'}" data-tree-toggle-arc="${this.selectedId}">${ICONS.check}<span>${allDone ? 'Uncheck arc' : (prog.total > 1 ? `Mark all ${prog.total} complete` : 'Mark complete')}</span></button>
             <button type="button" data-inspect="${firstItem.id}">${ICONS.edit}<span>Rate &amp; Notes</span></button>
             <button type="button" data-jump-group="${firstItem.groupId}">Open ${firstItem.kind === 'watch' ? 'Series' : 'Comics'} ${ICONS.arrowRight}</button>
+            ${firstItem.group.shop ? `<a class="shop-link" href="${esc(firstItem.group.shop.url)}" target="_blank" rel="noopener sponsored">${esc(firstItem.group.shop.label)} ${ICONS.external}</a>` : ''}
             <button type="button" data-tree-action="close-insp" aria-label="Close inspector">${ICONS.close}</button>
           </div>
         </div>`;
@@ -950,6 +951,7 @@
                <button type="button" data-inspect="${singleId}">${ICONS.edit}<span>Rate &amp; Notes</span></button>`
             : `<button type="button" class="primary" data-next="${g.id}" ${d === len ? 'disabled' : ''}>${ICONS.check}<span>Mark next ${g.kind === 'watch' ? 'watched' : 'read'}</span></button>`}
           <button type="button" data-jump-group="${g.id}">Open ${g.kind === 'watch' ? 'Series' : 'Comic Covers'} ${ICONS.arrowRight}</button>
+          ${g.shop ? `<a class="shop-link" href="${esc(g.shop.url)}" target="_blank" rel="noopener sponsored">${esc(g.shop.label)} ${ICONS.external}</a>` : ''}
           <button type="button" data-tree-action="close-insp" aria-label="Close inspector">${ICONS.close}</button>
         </div>
       </div>`;

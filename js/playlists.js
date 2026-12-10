@@ -174,6 +174,7 @@
                 <button type="button" class="primary" data-tree-toggle-arc="${nextStep.arcId}">${ICONS.check}<span>${nextStep.total > 1 ? `Complete all ${nextStep.total} parts` : 'Mark complete'}</span></button>
                 <button type="button" data-inspect="${nextStep.first.id}">${ICONS.edit}<span>Rate &amp; Notes</span></button>
                 <button type="button" data-jump-group="${nextStep.first.groupId}">Open ${nextStep.first.kind === 'watch' ? 'Series' : 'Comics'}</button>
+                ${nextStep.first.group.shop ? `<a class="shop-link" href="${esc(nextStep.first.group.shop.url)}" target="_blank" rel="noopener sponsored">${esc(nextStep.first.group.shop.label)} ${ICONS.external}</a>` : ''}
               </div>
             </div>
           </div>`;
@@ -212,6 +213,16 @@
         </div>`;
       }).join('');
 
+      const stepGroupIds = new Set(stats.steps.map(s => s.first.groupId));
+      const queueEditions = (DCAU.PHYSICAL_LIBRARY || [])
+        .filter(p => p.id !== 'phys-mask' || stepGroupIds.has('mask'))
+        .filter(p => p.groups.some(gid => stepGroupIds.has(gid)));
+      const editionsBarHTML = queueEditions.length ? `
+        <div class="pl-editions-bar" aria-label="Physical editions collecting this storyline">
+          <span class="lab">Collected in</span>
+          ${queueEditions.map(p => `<a class="shop-link" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.title)} ${ICONS.external}</a>`).join('')}
+        </div>` : '';
+
       return `
         <section class="playlists-section" id="dcauPlaylistsSection" aria-label="Curated Storyline Playlists">
           <div class="sec-head">
@@ -243,6 +254,7 @@
               </div>
             </div>
             ${bar(stats.done, stats.total, activeDef.color)}
+            ${editionsBarHTML}
             ${spotlightHTML}
             <div class="pl-steps-list">${stepsHTML}</div>
           </div>

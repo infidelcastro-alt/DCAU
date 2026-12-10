@@ -523,6 +523,15 @@
           return;
         }
 
+        // Physical Collector's Shelf owned toggle
+        const ownBtn = e.target.closest('[data-toggle-owned]');
+        if (ownBtn) {
+          e.stopPropagation();
+          const owned = Store.toggleOwnedPhysical(ownBtn.dataset.toggleOwned);
+          this.toast(owned ? 'Added to your Collector’s Shelf ✓' : 'Removed from Collector’s Shelf', true);
+          return;
+        }
+
         // Open Slide-Over Detail Drawer (or center tilted side cover first in mobile Cover Flow)
         const inspectBtn = e.target.closest('[data-inspect]');
         if (inspectBtn) {

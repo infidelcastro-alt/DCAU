@@ -685,6 +685,91 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ==================== COLLECTOR'S SHELF (PHYSICAL LIBRARY) ==================== */
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.shelf-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: border-color 0.18s, background-color 0.18s;
+}
+.shelf-card:hover { border-color: var(--line2); background: var(--panel-2); }
+.shelf-card.is-owned {
+  border-color: color-mix(in oklab, var(--ok) 48%, var(--line));
+  background: linear-gradient(145deg, color-mix(in oklab, var(--ok) 8%, var(--panel)), var(--panel));
+}
+.shelf-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.shelf-cover {
+  width: 58px;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: none;
+  background: var(--bg-deep);
+  box-shadow: var(--shadow-cover);
+}
+.shelf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shelf-copy { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.shelf-kind {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.shelf-copy strong { font-size: 14px; font-weight: 650; line-height: 1.25; color: var(--text); }
+.shelf-copy small { font-size: 11.5px; color: var(--muted); }
+.shelf-prog-row {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.shelf-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.shelf-own-btn {
+  min-height: 36px;
+  font-size: 12.5px;
+  padding: 6px 11px;
+}
+.shelf-own-btn.active {
+  background: color-mix(in oklab, var(--ok) 18%, var(--panel));
+  border-color: color-mix(in oklab, var(--ok) 58%, var(--line));
+  color: var(--ok);
+}
+
+/* Queue Collected Editions Strip */
+.pl-editions-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+.pl-editions-bar .lab { margin-right: 4px; }
+.pl-editions-bar .shop-link {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
 @media (max-width: 720px) {
   .dash-card { padding: 16px; gap: 14px; }
   .overall-ring-row { gap: 16px; }
@@ -692,9 +777,10 @@
   .big-ring svg { width: 92px; height: 92px; }
   .big-ring-label strong { font-size: 24px; }
 
-  /* Horizontal swipe-scroll carousels for 10 Queues & 15 Character Dossiers */
+  /* Horizontal swipe-scroll carousels for 10 Queues, 15 Character Dossiers & Collector's Shelf */
   .pl-selector-grid,
-  .dos-grid {
+  .dos-grid,
+  .shelf-grid {
     display: flex;
     overflow-x: auto;
     gap: 9px;
@@ -704,9 +790,11 @@
     scrollbar-width: none;
   }
   .pl-selector-grid::-webkit-scrollbar,
-  .dos-grid::-webkit-scrollbar { display: none; }
+  .dos-grid::-webkit-scrollbar,
+  .shelf-grid::-webkit-scrollbar { display: none; }
   .pl-card { flex: 0 0 198px; scroll-snap-align: start; }
   .dos-chip { flex: 0 0 162px; scroll-snap-align: start; }
+  .shelf-card { flex: 0 0 282px; scroll-snap-align: start; }
 
   .pl-deck, .dos-detail-card { padding: 16px; gap: 14px; }
   .dos-hero { gap: 14px; }

@@ -198,6 +198,34 @@
         </div>
       </div>`).join('');
 
+    const shelfItems = DCAU.PHYSICAL_LIBRARY || [];
+    const ownedCount = shelfItems.filter(p => Store.ownedPhysical.has(p.id)).length;
+    const shelfCardsHTML = shelfItems.map(p => {
+      const isOwned = Store.ownedPhysical.has(p.id);
+      const linked = p.groups.map(gid => DCAU.GROUP_MAP.get(gid)).filter(Boolean);
+      const [pDone, pTot] = Store.totals(linked);
+      return `<article class="shelf-card ${isOwned ? 'is-owned' : ''}">
+        <div class="shelf-card-top">
+          <div class="shelf-cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" decoding="async"></div>
+          <div class="shelf-copy">
+            <span class="shelf-kind">${p.kind === 'book' ? 'Comic Edition' : 'Blu-ray / 4K'}</span>
+            <strong>${esc(p.title)}</strong>
+            <small>${esc(p.format)}</small>
+            <div class="shelf-prog-row">
+              <span>${pDone}/${pTot} ${p.kind === 'book' ? 'read' : 'watched'}</span>
+              ${bar(pDone, pTot, isOwned ? 'var(--ok)' : 'var(--gold)')}
+            </div>
+          </div>
+        </div>
+        <div class="shelf-actions">
+          <button type="button" class="shelf-own-btn ${isOwned ? 'active' : ''}" data-toggle-owned="${p.id}" aria-pressed="${isOwned}">
+            ${ICONS.check}<span>${isOwned ? 'On My Shelf' : 'I Own This'}</span>
+          </button>
+          <a class="shop-link" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">Amazon ${ICONS.external}</a>
+        </div>
+      </article>`;
+    }).join('');
+
     root.innerHTML = `
       <div class="page-head">
         <div>
@@ -287,6 +315,17 @@
           ${watchCardHTML}
           ${comicCardHTML}
         </div>
+      </section>
+
+      <section aria-label="Collector's Shelf">
+        <div class="sec-head">
+          <div>
+            <p class="lab">Complete Physical Library</p>
+            <h2 class="sec-title">Collector’s Shelf</h2>
+          </div>
+          <span class="lab" style="color:var(--gold)">${ownedCount} / ${shelfItems.length} owned</span>
+        </div>
+        <div class="shelf-grid">${shelfCardsHTML}</div>
       </section>
 
       <section aria-label="Chapter rings">

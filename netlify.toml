@@ -13,6 +13,26 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[redirects]]
+  from = "/watch-order"
+  to = "/watch-order.html"
+  status = 200
+
+[[redirects]]
+  from = "/comics-reading-order"
+  to = "/comics-reading-order.html"
+  status = 200
+
+[[redirects]]
+  from = "/cadmus-arc"
+  to = "/cadmus-arc.html"
+  status = 200
+
+[[redirects]]
+  from = "/mr-freeze-storyline"
+  to = "/mr-freeze-storyline.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

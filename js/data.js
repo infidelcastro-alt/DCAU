@@ -92,6 +92,22 @@
     joker:    { url: amzFind('Batman Beyond Return of the Joker Blu-ray'), label: 'Own Blu-ray / Stream' }
   };
 
+  /* Complete Curated Physical Library (Collector's Shelf: 6 Omnibuses/Compendiums + 5 Blu-ray/4K Sets) */
+  DCAU.PHYSICAL_LIBRARY = [
+    { id: 'phys-ba',   kind: 'book',  title: 'The Batman Adventures Omnibus',                 format: 'Hardcover Omnibus · 42 Issues',       cover: 'assets/images/covers/ba.webp',       groups: ['ba'],                                 url: amzBook('1779521197') },
+    { id: 'phys-bra',  kind: 'book',  title: 'The Batman & Robin Adventures Omnibus',         format: 'Hardcover Omnibus · 33 Issues',       cover: 'assets/images/covers/bra.webp',      groups: ['bra'],                                url: amzBook('1779527373') },
+    { id: 'phys-sa1',  kind: 'book',  title: 'Superman Adventures Compendium One',            format: 'Compendium · 33 Issues',              cover: 'assets/images/covers/sa1.webp',      groups: ['sa1'],                                url: amzBook('1799501868') },
+    { id: 'phys-sa2',  kind: 'book',  title: 'Superman Adventures Compendium Two',            format: 'Compendium · 39 Issues',              cover: 'assets/images/covers/sa2.webp',      groups: ['sa2'],                                url: amzBook('179950834X') },
+    { id: 'phys-ga',   kind: 'book',  title: 'Batman: Gotham Adventures Omnibus Vol. 1',      format: 'Hardcover Omnibus · 47 Issues',       cover: 'assets/images/covers/ga.webp',       groups: ['ga'],                                 url: amzBook('1799509230') },
+    { id: 'phys-bb',   kind: 'book',  title: 'Batman Beyond: Classics Compendium',            format: '25th Anniversary · 31 Issues',        cover: 'assets/images/covers/bb.webp',       groups: ['bb'],                                 url: amzBook('1779525699') },
+    { id: 'phys-btas', kind: 'video', title: 'Batman: The Complete Animated Series',          format: 'Blu-ray Box Set · BTAS + TNBA + Films', cover: 'assets/images/chapter-btas.webp',  groups: ['btas1','btas2','tnba','mask','subzero'], url: amzFind('Batman The Complete Animated Series Blu-ray') },
+    { id: 'phys-mask', kind: 'video', title: 'Batman: Mask of the Phantasm (4K)',             format: '4K Ultra HD + Blu-ray · 1993 Film',   cover: 'assets/images/covers/mask.webp',     groups: ['mask'],                               url: amzFind('Batman Mask of the Phantasm 4K Blu-ray') },
+    { id: 'phys-stas', kind: 'video', title: 'Superman: The Complete Animated Series',        format: 'Blu-ray Box Set · 54 Episodes',       cover: 'assets/images/covers/stas.webp',     groups: ['stas1','stas2'],                      url: amzFind('Superman The Complete Animated Series Blu-ray') },
+    { id: 'phys-jl',   kind: 'video', title: 'Justice League & JLU Complete Series',          format: 'Blu-ray Collection · 91 Episodes',    cover: 'assets/images/covers/jlu.webp',      groups: ['jl','jlu1','jlu2','epilogue'],        url: amzFind('Justice League Complete Series Blu-ray') },
+    { id: 'phys-bbtv', kind: 'video', title: 'Batman Beyond: The Complete Series',            format: 'Blu-ray Box Set · 52 Eps + Movie',    cover: 'assets/images/chapter-beyond.webp',  groups: ['bb1','bb2','joker'],                  url: amzFind('Batman Beyond The Complete Series Blu-ray') }
+  ];
+  DCAU.PHYSICAL_IDS = new Set(DCAU.PHYSICAL_LIBRARY.map(p => p.id));
+
   DCAU.CHAPTERS = RAW_DATA.chapters.map((c, idx) => ({
     ...c,
     index: idx,
