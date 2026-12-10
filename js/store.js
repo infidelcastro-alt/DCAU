@@ -44,6 +44,8 @@
     expandedComicEditions: new Set(),
 
     archiveTab: 'favorites', // 'favorites' | 'rated' | 'notes' | 'activity'
+    activeShelfId: 'phys-ba', // selected physical volume on 3D Collector's Shelf
+    pulledShelfId: null,     // currently pulled-out spine (tap/click lock)
     chosenComicId: null,
     drawerItemId: null,
 

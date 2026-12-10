@@ -199,32 +199,57 @@
       </div>`).join('');
 
     const shelfItems = DCAU.PHYSICAL_LIBRARY || [];
+    const videoShelf = shelfItems.filter(p => p.kind === 'video');
+    const bookShelf = shelfItems.filter(p => p.kind === 'book');
     const ownedCount = shelfItems.filter(p => Store.ownedPhysical.has(p.id)).length;
-    const shelfCardsHTML = shelfItems.map(p => {
+
+    const renderShelfVolume = p => {
+      const isOwned = Store.ownedPhysical.has(p.id);
+      const isPulled = Store.pulledShelfId === p.id;
+      const isBook = p.kind === 'book';
+      const tag = p.caseType === 'uhd4k' ? '4K' : (p.caseType === 'bluray' ? 'BD' : (p.caseType === 'omnibus' ? 'OMNI' : 'COMP'));
+      return `<button type="button" class="shelf-vol is-${p.caseType} ${isOwned ? 'is-owned' : ''} ${isPulled ? 'is-pulled' : ''}" data-shelf-vol="${p.id}" style="--sw:${p.thickness}px;--sc:${p.spineColor};--sa:${p.spineAccent}" aria-label="${esc(p.title)} — ${esc(p.format)}" aria-pressed="${isPulled}">
+        <span class="shelf-vol-3d" aria-hidden="true">
+          <span class="vol-top"></span>
+          <span class="vol-spine">
+            <span class="vol-spine-cap">${tag}</span>
+            <span class="vol-spine-title">${esc(p.spineTitle)}</span>
+            <span class="vol-spine-dot ${isOwned ? 'owned' : ''}"></span>
+          </span>
+          <span class="vol-front">
+            <img src="${esc(p.cover)}" alt="" loading="lazy" decoding="async">
+            <span class="vol-front-gloss"></span>
+            ${isOwned ? '<span class="vol-owned-ribbon">OWNED</span>' : ''}
+          </span>
+        </span>
+      </button>`;
+    };
+
+    const renderShelfDockHTML = physId => {
+      const p = shelfItems.find(x => x.id === physId) || shelfItems[0];
+      if (!p) return '';
       const isOwned = Store.ownedPhysical.has(p.id);
       const linked = p.groups.map(gid => DCAU.GROUP_MAP.get(gid)).filter(Boolean);
       const [pDone, pTot] = Store.totals(linked);
-      return `<article class="shelf-card ${isOwned ? 'is-owned' : ''}">
-        <div class="shelf-card-top">
-          <div class="shelf-cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" decoding="async"></div>
-          <div class="shelf-copy">
-            <span class="shelf-kind">${p.kind === 'book' ? 'Comic Edition' : 'Blu-ray / 4K'}</span>
+      return `
+        <div class="shelf-dock-left">
+          <div class="shelf-dock-thumb"><img src="${esc(p.cover)}" alt="${esc(p.title)}"></div>
+          <div class="shelf-dock-copy">
+            <span class="shelf-kind">${p.kind === 'book' ? (p.caseType === 'omnibus' ? 'Hardcover Omnibus' : 'Collected Compendium') : (p.caseType === 'uhd4k' ? '4K Ultra HD' : 'Blu-ray Box Set')}</span>
             <strong>${esc(p.title)}</strong>
-            <small>${esc(p.format)}</small>
-            <div class="shelf-prog-row">
-              <span>${pDone}/${pTot} ${p.kind === 'book' ? 'read' : 'watched'}</span>
-              ${bar(pDone, pTot, isOwned ? 'var(--ok)' : 'var(--gold)')}
-            </div>
+            <small>${esc(p.format)} · ${pDone}/${pTot} ${p.kind === 'book' ? 'read' : 'watched'}</small>
+            ${bar(pDone, pTot, isOwned ? 'var(--ok)' : 'var(--gold)')}
           </div>
         </div>
-        <div class="shelf-actions">
+        <div class="shelf-dock-actions">
           <button type="button" class="shelf-own-btn ${isOwned ? 'active' : ''}" data-toggle-owned="${p.id}" aria-pressed="${isOwned}">
             ${ICONS.check}<span>${isOwned ? 'On My Shelf' : 'I Own This'}</span>
           </button>
-          <a class="shop-link" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">Amazon ${ICONS.external}</a>
-        </div>
-      </article>`;
-    }).join('');
+          <a class="shop-link" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">Own on Amazon ${ICONS.external}</a>
+        </div>`;
+    };
+
+    const activePhysId = Store.pulledShelfId || Store.activeShelfId || (shelfItems[0] && shelfItems[0].id);
 
     root.innerHTML = `
       <div class="page-head">
@@ -320,12 +345,33 @@
       <section aria-label="Collector's Shelf">
         <div class="sec-head">
           <div>
-            <p class="lab">Complete Physical Library</p>
+            <p class="lab">Interactive 3D Physical Library · Hover or tap any spine</p>
             <h2 class="sec-title">Collector’s Shelf</h2>
           </div>
           <span class="lab" style="color:var(--gold)">${ownedCount} / ${shelfItems.length} owned</span>
         </div>
-        <div class="shelf-grid">${shelfCardsHTML}</div>
+
+        <div class="bookcase" id="collectorBookcase">
+          <div class="shelf-tier">
+            <div class="shelf-tier-label"><span>Blu-ray &amp; 4K Box Sets</span><small>5 Editions</small></div>
+            <div class="shelf-row shelf-row-video" role="list" aria-label="Blu-ray and 4K shelf">
+              ${videoShelf.map(renderShelfVolume).join('')}
+            </div>
+            <div class="shelf-plank" aria-hidden="true"></div>
+          </div>
+
+          <div class="shelf-tier">
+            <div class="shelf-tier-label"><span>Hardcover Omnibuses &amp; Compendiums</span><small>6 Editions</small></div>
+            <div class="shelf-row shelf-row-book" role="list" aria-label="Comic omnibuses and compendiums shelf">
+              ${bookShelf.map(renderShelfVolume).join('')}
+            </div>
+            <div class="shelf-plank" aria-hidden="true"></div>
+          </div>
+
+          <div class="shelf-dock" id="shelfDock">
+            ${renderShelfDockHTML(activePhysId)}
+          </div>
+        </div>
       </section>
 
       <section aria-label="Chapter rings">
@@ -373,6 +419,39 @@
           }).join('')}
         </div>
       </section>` : ''}`;
+
+    // Bind 3D Collector's Shelf hover preview + tap/click pull-out lock
+    const bookcase = $('collectorBookcase');
+    const dock = $('shelfDock');
+    if (bookcase && dock) {
+      const updateDock = id => {
+        if (!id) return;
+        Store.activeShelfId = id;
+        dock.innerHTML = renderShelfDockHTML(id);
+      };
+
+      bookcase.querySelectorAll('[data-shelf-vol]').forEach(btn => {
+        const id = btn.dataset.shelfVol;
+        btn.addEventListener('pointerenter', e => {
+          if (e.pointerType === 'mouse') updateDock(id);
+        });
+        btn.addEventListener('focus', () => updateDock(id));
+        btn.addEventListener('click', () => {
+          const wasPulled = Store.pulledShelfId === id;
+          Store.pulledShelfId = wasPulled ? null : id;
+          Store.activeShelfId = id;
+          bookcase.querySelectorAll('[data-shelf-vol]').forEach(el => {
+            const on = el.dataset.shelfVol === Store.pulledShelfId;
+            el.classList.toggle('is-pulled', on);
+            el.setAttribute('aria-pressed', String(on));
+          });
+          updateDock(id);
+          if (!wasPulled && window.innerWidth <= 720) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+      });
+    }
   };
 
   /* ==================== 3. MY ARCHIVE VIEW (#view-archive) ==================== */

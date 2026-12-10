@@ -685,69 +685,441 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== COLLECTOR'S SHELF (PHYSICAL LIBRARY) ==================== */
-.shelf-grid {
+/* ==================== 3D INTERACTIVE COLLECTOR'S SHELF (BLU-RAYS & OMNIBUSES) ==================== */
+.bookcase {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 14px;
-}
-.shelf-card {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border-radius: var(--radius-md);
-  background: var(--panel);
+  gap: 28px;
+  padding: clamp(20px, 2.8vw, 30px) clamp(16px, 2.6vw, 28px) 22px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(80% 45% at 50% 0%, rgba(216, 179, 106, 0.09), transparent 70%),
+    linear-gradient(180deg, #0b0c10 0%, #07080b 100%);
   border: 1px solid var(--line);
-  transition: border-color 0.18s, background-color 0.18s;
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
 }
-.shelf-card:hover { border-color: var(--line2); background: var(--panel-2); }
-.shelf-card.is-owned {
-  border-color: color-mix(in oklab, var(--ok) 48%, var(--line));
-  background: linear-gradient(145deg, color-mix(in oklab, var(--ok) 8%, var(--panel)), var(--panel));
+
+.shelf-tier {
+  display: grid;
+  gap: 0;
+  min-width: 0;
 }
-.shelf-card-top {
+.shelf-tier-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.shelf-tier-label span {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.shelf-tier-label small {
+  font-size: 11px;
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+  padding: 26px 18px 0;
+  perspective: 1200px;
+  min-height: 205px;
+}
+.shelf-row-book {
+  min-height: 244px;
+  gap: 8px;
+}
+
+/* Physical Dark Walnut / Architectural Obsidian Shelf Plank */
+.shelf-plank {
+  position: relative;
+  height: 16px;
+  border-radius: 3px 3px 5px 5px;
+  background:
+    linear-gradient(180deg, rgba(216, 179, 106, 0.24) 0px, rgba(216, 179, 106, 0.05) 1.5px, #1c1714 2px, #120f0d 70%, #090807 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(216, 179, 106, 0.3);
+  box-shadow:
+    0 18px 34px -8px rgba(0, 0, 0, 0.95),
+    0 4px 10px rgba(0, 0, 0, 0.7);
+}
+.shelf-plank::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -8px;
+  height: 8px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72), transparent 72%);
+  pointer-events: none;
+}
+
+/* Individual 3D Volume Slot (Blu-ray Case OR Thick Omnibus) */
+.shelf-vol {
+  --cw: 124px;
+  --vh: 174px;
+  position: relative;
+  flex: none;
+  width: var(--sw);
+  height: var(--vh);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: width 0.44s cubic-bezier(0.22, 1, 0.36, 1), margin 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+.shelf-vol.is-omnibus { --cw: 146px; --vh: 214px; }
+.shelf-vol.is-compendium { --cw: 142px; --vh: 204px; }
+.shelf-vol.is-bluray, .shelf-vol.is-uhd4k { --cw: 124px; --vh: 174px; }
+
+.shelf-vol:hover:not(:disabled),
+.shelf-vol:active:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  transform: none;
+}
+
+/* Ground shadow directly under each standing case/book */
+.shelf-vol::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -2px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85), transparent 74%);
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.shelf-vol-3d {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--cw);
+  height: var(--vh);
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  /* Resting on shelf: spine faces straight out at viewer, cover tucked straight back into shelf */
+  transform: translate3d(var(--sw), 0, 0) rotateY(88deg);
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* Pull Off Shelf + Swing Cover Open (Desktop Hover OR Locked Click/Mobile Tap) */
+@media (hover: hover) {
+  .shelf-vol:hover {
+    width: calc(var(--cw) + 26px);
+    margin-inline: 8px;
+    z-index: 12;
+  }
+  .shelf-vol:hover .shelf-vol-3d {
+    transform: translate3d(20px, -12px, 34px) rotateY(15deg);
+  }
+  .shelf-vol:hover::after { opacity: 0.35; }
+}
+.shelf-vol.is-pulled {
+  width: calc(var(--cw) + 26px);
+  margin-inline: 8px;
+  z-index: 14;
+}
+.shelf-vol.is-pulled .shelf-vol-3d {
+  transform: translate3d(20px, -12px, 34px) rotateY(14deg);
+}
+.shelf-vol.is-pulled::after { opacity: 0.3; }
+
+/* 3D FACE 1: FRONT COVER ARTWORK */
+.vol-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  background: #0c0d12;
+  box-shadow:
+    inset 2px 0 6px rgba(255, 255, 255, 0.16),
+    inset -1px 0 3px rgba(0, 0, 0, 0.5),
+    10px 18px 34px -8px rgba(0, 0, 0, 0.92);
+  backface-visibility: hidden;
+}
+.vol-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Blu-ray & 4K translucent top case lip across the front cover */
+.shelf-vol.is-bluray .vol-front::before {
+  content: "BLU-RAY";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 15px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(24, 114, 214, 0.92), rgba(13, 74, 152, 0.88));
+  border-bottom: 1px solid rgba(135, 200, 255, 0.35);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+.shelf-vol.is-uhd4k .vol-front::before {
+  content: "4K ULTRA HD";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 15px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #1b1d23, #090a0d);
+  border-bottom: 1px solid rgba(216, 179, 106, 0.45);
+  color: var(--gold);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+/* Thick hardcover omnibus hinge groove on the front cover */
+.shelf-vol.is-omnibus .vol-front::after,
+.shelf-vol.is-compendium .vol-front::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  z-index: 2;
+  background: linear-gradient(90deg, rgba(255,255,255,0.22) 0px, rgba(0,0,0,0.4) 4px, rgba(255,255,255,0.12) 6px, transparent 12px);
+}
+.vol-front-gloss {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.15) 0%, transparent 42%, rgba(0, 0, 0, 0.28) 100%);
+  pointer-events: none;
+}
+.vol-owned-ribbon {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 4;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(8, 22, 14, 0.92);
+  border: 1px solid color-mix(in oklab, var(--ok) 68%, transparent);
+  color: var(--ok);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+/* 3D FACE 2: SPINE (Faces Viewer While Sitting On Shelf) */
+.vol-spine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--sw);
+  height: var(--vh);
+  transform-origin: right center;
+  transform: translateX(-100%) rotateY(-90deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2px 9px;
+  border-radius: 3px 1px 1px 3px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 22%, rgba(0, 0, 0, 0.12) 78%, rgba(0, 0, 0, 0.45) 100%),
+    linear-gradient(180deg, color-mix(in oklab, var(--sc) 92%, #000) 0%, var(--sc) 50%, color-mix(in oklab, var(--sc) 75%, #000) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 6px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+/* Blu-ray & 4K case top band on the spine */
+.shelf-vol.is-bluray .vol-spine {
+  padding-top: 19px;
+}
+.shelf-vol.is-bluray .vol-spine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 15px;
+  background: linear-gradient(180deg, #1b7ae6, #0d4b9c);
+  border-bottom: 1px solid rgba(145, 210, 255, 0.35);
+}
+.shelf-vol.is-uhd4k .vol-spine {
+  padding-top: 19px;
+}
+.shelf-vol.is-uhd4k .vol-spine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 15px;
+  background: linear-gradient(180deg, #252830, #090a0d);
+  border-bottom: 1px solid rgba(216, 179, 106, 0.45);
+}
+/* Thick Omnibus raised gold/cloth binding bands on spine */
+.shelf-vol.is-omnibus .vol-spine::before,
+.shelf-vol.is-compendium .vol-spine::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  left: 4px;
+  right: 4px;
+  height: 1.5px;
+  background: color-mix(in oklab, var(--sa) 65%, transparent);
+  box-shadow: 0 156px 0 color-mix(in oklab, var(--sa) 65%, transparent);
+}
+
+.vol-spine-cap {
+  position: relative;
+  z-index: 2;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: color-mix(in oklab, var(--sa) 92%, #fff);
+  text-transform: uppercase;
+}
+.shelf-vol.is-bluray .vol-spine-cap,
+.shelf-vol.is-uhd4k .vol-spine-cap {
+  position: absolute;
+  top: 3px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 7px;
+}
+.vol-spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font: 800 11.5px / 1 var(--heading);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(247, 243, 235, 0.94);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  max-height: calc(var(--vh) - 48px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf-vol.is-omnibus .vol-spine-title {
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+}
+.shelf-vol.is-uhd4k .vol-spine-title { font-size: 10px; }
+
+.vol-spine-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--sa) 55%, transparent);
+  flex: none;
+}
+.vol-spine-dot.owned {
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+/* 3D FACE 3: TOP EDGE (Ivory Paper Pages for Books / Molded Case Top for Blu-rays) */
+.vol-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cw);
+  height: var(--sw);
+  transform-origin: bottom center;
+  transform: translateY(-100%) rotateX(90deg);
+  background: #14171f;
+  backface-visibility: hidden;
+}
+.shelf-vol.is-bluray .vol-top {
+  background: linear-gradient(90deg, #0d4a9a, #1c7be8 50%, #0d4a9a);
+  border: 1px solid rgba(155, 214, 255, 0.35);
+}
+.shelf-vol.is-uhd4k .vol-top {
+  background: linear-gradient(90deg, #101218, #282c36 50%, #101218);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.shelf-vol.is-omnibus .vol-top,
+.shelf-vol.is-compendium .vol-top {
+  background:
+    repeating-linear-gradient(180deg, #ece4d3 0px, #ece4d3 1.2px, #cfc3ad 1.2px, #cfc3ad 2.6px);
+  border-left: 3px solid var(--sc);
+  border-right: 2px solid color-mix(in oklab, var(--sc) 80%, #000);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.28);
+}
+
+/* Active Shelf Inspector Dock Underneath Bookcase */
+.shelf-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(243, 238, 228, 0.03);
+  border: 1px solid var(--line);
+}
+.shelf-dock-left {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex: 1;
+  min-width: 220px;
 }
-.shelf-cover {
-  width: 58px;
+.shelf-dock-thumb {
+  width: 48px;
   aspect-ratio: 2 / 3;
-  border-radius: 6px;
+  border-radius: 5px;
   overflow: hidden;
   flex: none;
   background: var(--bg-deep);
   box-shadow: var(--shadow-cover);
 }
-.shelf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.shelf-copy { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.shelf-dock-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shelf-dock-copy { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .shelf-kind {
   font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold);
 }
-.shelf-copy strong { font-size: 14px; font-weight: 650; line-height: 1.25; color: var(--text); }
-.shelf-copy small { font-size: 11.5px; color: var(--muted); }
-.shelf-prog-row {
-  display: grid;
-  gap: 4px;
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.shelf-actions {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
+.shelf-dock-copy strong { font-size: 15px; font-weight: 650; line-height: 1.25; color: var(--text); }
+.shelf-dock-copy small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.shelf-dock-copy .bar { max-width: 260px; margin-top: 3px; }
+.shelf-dock-actions {
+  display: flex;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .shelf-own-btn {
   min-height: 36px;
   font-size: 12.5px;
-  padding: 6px 11px;
+  padding: 6px 13px;
 }
 .shelf-own-btn.active {
   background: color-mix(in oklab, var(--ok) 18%, var(--panel));
@@ -777,10 +1149,9 @@
   .big-ring svg { width: 92px; height: 92px; }
   .big-ring-label strong { font-size: 24px; }
 
-  /* Horizontal swipe-scroll carousels for 10 Queues, 15 Character Dossiers & Collector's Shelf */
+  /* Horizontal swipe-scroll carousels for 10 Queues & 15 Character Dossiers */
   .pl-selector-grid,
-  .dos-grid,
-  .shelf-grid {
+  .dos-grid {
     display: flex;
     overflow-x: auto;
     gap: 9px;
@@ -790,11 +1161,28 @@
     scrollbar-width: none;
   }
   .pl-selector-grid::-webkit-scrollbar,
-  .dos-grid::-webkit-scrollbar,
-  .shelf-grid::-webkit-scrollbar { display: none; }
+  .dos-grid::-webkit-scrollbar { display: none; }
   .pl-card { flex: 0 0 198px; scroll-snap-align: start; }
   .dos-chip { flex: 0 0 162px; scroll-snap-align: start; }
-  .shelf-card { flex: 0 0 282px; scroll-snap-align: start; }
+
+  /* Mobile 3D Bookcase: horizontal swipeable shelves + full-width dock */
+  .bookcase { padding: 16px 12px 14px; gap: 22px; }
+  .shelf-row {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 24px 28px 0;
+    min-height: 184px;
+  }
+  .shelf-row::-webkit-scrollbar { display: none; }
+  .shelf-row-book { min-height: 222px; }
+  .shelf-vol.is-bluray, .shelf-vol.is-uhd4k { --cw: 114px; --vh: 160px; }
+  .shelf-vol.is-omnibus { --cw: 132px; --vh: 196px; }
+  .shelf-vol.is-compendium { --cw: 128px; --vh: 186px; }
+  .shelf-dock { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px; }
+  .shelf-dock-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
   .pl-deck, .dos-detail-card { padding: 16px; gap: 14px; }
   .dos-hero { gap: 14px; }
