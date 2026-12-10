@@ -345,7 +345,7 @@
       <section aria-label="Collector's Shelf">
         <div class="sec-head">
           <div>
-            <p class="lab">Interactive 3D Physical Library · Hover or tap any spine</p>
+            <p class="lab">Interactive 3D Physical Library · Hover or slide finger across spines</p>
             <h2 class="sec-title">Collector’s Shelf</h2>
           </div>
           <span class="lab" style="color:var(--gold)">${ownedCount} / ${shelfItems.length} owned</span>
@@ -420,36 +420,87 @@
         </div>
       </section>` : ''}`;
 
-    // Bind 3D Collector's Shelf hover preview + tap/click pull-out lock
+    // Bind 3D Collector's Shelf: desktop hover-to-pull + mobile direct touch-scrubbing across spines
     const bookcase = $('collectorBookcase');
     const dock = $('shelfDock');
     if (bookcase && dock) {
-      const updateDock = id => {
-        if (!id) return;
-        Store.activeShelfId = id;
-        dock.innerHTML = renderShelfDockHTML(id);
+      const allVols = Array.from(bookcase.querySelectorAll('[data-shelf-vol]'));
+
+      const setPulled = id => {
+        if (Store.pulledShelfId === id) return;
+        Store.pulledShelfId = id;
+        if (id) Store.activeShelfId = id;
+        allVols.forEach(el => {
+          const on = el.dataset.shelfVol === Store.pulledShelfId;
+          el.classList.toggle('is-pulled', on);
+          el.setAttribute('aria-pressed', String(on));
+        });
+        if (id) dock.innerHTML = renderShelfDockHTML(id);
       };
 
-      bookcase.querySelectorAll('[data-shelf-vol]').forEach(btn => {
+      allVols.forEach(btn => {
         const id = btn.dataset.shelfVol;
         btn.addEventListener('pointerenter', e => {
-          if (e.pointerType === 'mouse') updateDock(id);
+          if (e.pointerType === 'mouse') setPulled(id);
         });
-        btn.addEventListener('focus', () => updateDock(id));
-        btn.addEventListener('click', () => {
-          const wasPulled = Store.pulledShelfId === id;
-          Store.pulledShelfId = wasPulled ? null : id;
-          Store.activeShelfId = id;
-          bookcase.querySelectorAll('[data-shelf-vol]').forEach(el => {
-            const on = el.dataset.shelfVol === Store.pulledShelfId;
-            el.classList.toggle('is-pulled', on);
-            el.setAttribute('aria-pressed', String(on));
-          });
-          updateDock(id);
-          if (!wasPulled && window.innerWidth <= 720) {
-            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        btn.addEventListener('focus', () => setPulled(id));
+        btn.addEventListener('click', e => {
+          if (btn.dataset.skipClick === '1') {
+            delete btn.dataset.skipClick;
+            return;
           }
+          setPulled(Store.pulledShelfId === id ? null : id);
         });
+      });
+
+      // Direct horizontal finger-scrubbing right across each shelf's spines (no extra scrub bar needed!)
+      bookcase.querySelectorAll('.shelf-row').forEach(row => {
+        const rowVols = Array.from(row.querySelectorAll('[data-shelf-vol]'));
+        if (!rowVols.length) return;
+        let sx = 0, sy = 0, scrubbing = false, rowLeft = 0, rowSpan = 1;
+
+        const pickByClientX = clientX => {
+          const ratio = Math.max(0, Math.min(0.999, (clientX - rowLeft) / rowSpan));
+          const idx = Math.floor(ratio * rowVols.length);
+          const target = rowVols[idx];
+          if (target) setPulled(target.dataset.shelfVol);
+        };
+
+        row.addEventListener('touchstart', e => {
+          if (!e.touches.length) return;
+          const t = e.touches[0];
+          sx = t.clientX;
+          sy = t.clientY;
+          scrubbing = false;
+          // Compute tight span across the first..last spine so edge-to-edge thumb scrub hits every edition
+          const firstR = rowVols[0].getBoundingClientRect();
+          const lastR = rowVols[rowVols.length - 1].getBoundingClientRect();
+          rowLeft = Math.min(firstR.left, lastR.left);
+          rowSpan = Math.max(80, Math.max(firstR.right, lastR.right) - rowLeft);
+        }, { passive: true });
+
+        row.addEventListener('touchmove', e => {
+          if (!e.touches.length) return;
+          const t = e.touches[0];
+          const dx = t.clientX - sx;
+          const dy = t.clientY - sy;
+          if (!scrubbing) {
+            if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+              scrubbing = true;
+            } else {
+              return;
+            }
+          }
+          e.preventDefault();
+          pickByClientX(t.clientX);
+        }, { passive: false });
+
+        row.addEventListener('touchend', () => {
+          if (scrubbing) {
+            rowVols.forEach(v => { v.dataset.skipClick = '1'; setTimeout(() => delete v.dataset.skipClick, 250); });
+          }
+          scrubbing = false;
+        }, { passive: true });
       });
     }
   };

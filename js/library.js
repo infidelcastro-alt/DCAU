@@ -149,6 +149,43 @@
 
       wall.addEventListener('scroll', scheduleUpdate, { passive: true });
 
+      // Smooth direct finger-scrubbing right on the comic covers (disables rigid snap while dragging, snaps cleanly on release)
+      if (cards.length > 1) {
+        let tsx = 0, tsy = 0, touchScrubbing = false, startLeft = 0;
+        wall.addEventListener('touchstart', e => {
+          if (!e.touches.length) return;
+          tsx = e.touches[0].clientX;
+          tsy = e.touches[0].clientY;
+          startLeft = wall.scrollLeft;
+          touchScrubbing = false;
+        }, { passive: true });
+        wall.addEventListener('touchmove', e => {
+          if (!e.touches.length) return;
+          const dx = e.touches[0].clientX - tsx;
+          const dy = e.touches[0].clientY - tsy;
+          if (!touchScrubbing && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+            touchScrubbing = true;
+            wall.style.scrollSnapType = 'none';
+          }
+          if (touchScrubbing) {
+            e.preventDefault();
+            // 1.45x responsive scrub feel so one thumb swipe smoothly glides through multiple covers
+            wall.scrollLeft = Math.max(0, startLeft - dx * 1.45);
+            scheduleUpdate();
+          }
+        }, { passive: false });
+        wall.addEventListener('touchend', () => {
+          if (!touchScrubbing) return;
+          touchScrubbing = false;
+          wall.style.scrollSnapType = '';
+          const target = cards[Math.max(0, activeIdx)];
+          if (target) {
+            const snapLeft = target.offsetLeft - (wall.clientWidth - target.offsetWidth) * 0.5;
+            wall.scrollTo({ left: Math.max(0, snapLeft), behavior: 'smooth' });
+          }
+        }, { passive: true });
+      }
+
       if (range && cards.length > 1) {
         const scrollToIndex = idx => {
           const target = cards[Math.max(0, Math.min(cards.length - 1, idx))];
