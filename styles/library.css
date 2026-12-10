@@ -885,6 +885,17 @@
   font-size: 14px;
 }
 
+.order-banner {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--gold) 9%, var(--panel));
+  border: 1px solid color-mix(in oklab, var(--gold) 38%, var(--line));
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+.order-banner strong { color: var(--gold); }
+
 .vault-edition-more {
   display: flex;
   justify-content: center;

@@ -200,9 +200,13 @@
   /* Reusable Watch Series Block */
   function renderWatchGroupBlock(g, filter, q) {
     const { Store, CHAPTERS, esc, nice, bar, coverHTML, formatDuration, ICONS } = DCAU;
-    const items = g.items
-      .map(i => DCAU.ITEM_MAP.get(i.id))
-      .filter(item => matchesStatus(item, filter) && matchesSearch(item, q));
+    const isProd = Store.watchOrder === 'production';
+    const hasProdReorder = isProd && Boolean(DCAU.PRODUCTION_ITEM_ORDER && DCAU.PRODUCTION_ITEM_ORDER[g.id]);
+    const orderedItems = DCAU.orderedGroupItems ? DCAU.orderedGroupItems(g, Store.watchOrder) : g.items.map(i => DCAU.ITEM_MAP.get(i.id));
+    const prodBase = g.id === 'bb2' ? 34 : 1;
+    const items = orderedItems
+      .map((item, idx) => ({ item, prodNum: prodBase + idx }))
+      .filter(({ item }) => item && matchesStatus(item, filter) && matchesSearch(item, q));
 
     if (!items.length) return '';
 
@@ -212,7 +216,7 @@
     const chColor = g.ch === 4 ? 'var(--gold)' : CHAPTERS[g.ch].theme.accent;
     const remMins = (len - doneCnt) * g.minutesPerItem;
 
-    const cardsHTML = items.map(item => {
+    const cardsHTML = items.map(({ item, prodNum }) => {
       const isDone = Store.done.has(item.id);
       const isFav = Store.favorites.has(item.id);
       const rating = Store.ratings[item.id] || 0;
@@ -223,11 +227,14 @@
       if (dots) badges.push(dots);
       if (rating) badges.push(`<span class="mini-pill">${ICONS.starFilled}${rating}</span>`);
       if (hasNote) badges.push(`<span class="mini-pill note-pill">${ICONS.note}</span>`);
+      const numText = hasProdReorder
+        ? `P${String(prodNum).padStart(2, '0')}`
+        : (item.episodeNum ? String(item.episodeNum).padStart(2, '0') : '');
 
       return `<div class="ep-card ${isDone ? 'done' : ''} ${dots ? 'is-key-arc' : ''}">
         <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} watched">
         <button type="button" class="ep-open" data-inspect="${item.id}" title="${esc(item.label)} — Notes &amp; rating">
-          ${item.episodeNum ? `<span class="ep-num">${String(item.episodeNum).padStart(2, '0')}</span>` : ''}
+          ${numText ? `<span class="ep-num">${numText}</span>` : ''}
           <span class="ep-title">${esc(item.shortTitle)}</span>
         </button>
         ${badges.length ? `<span class="item-badges">${badges.join('')}</span>` : ''}
@@ -541,15 +548,17 @@
     const [wDone, wTot] = Store.totals(allWatch);
     const wTime = Store.timeTotals(allWatch);
 
-    const eraGroups = Store.watchEra === 'all'
+    const isProd = Store.watchOrder === 'production';
+    const baseEraGroups = Store.watchEra === 'all'
       ? allWatch
       : allWatch.filter(g => g.ch === Number(Store.watchEra));
+    const eraGroups = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(baseEraGroups, Store.watchOrder) : baseEraGroups;
 
     const q = Store.watchSearch.toLowerCase().trim();
     const allOpen = eraGroups.length > 0 && eraGroups.every(g => Store.openWatchGroups.has(g.id));
 
     const eraPills = [
-      ['all', 'All Eras'],
+      ['all', isProd ? 'All (1991–2014)' : 'All Eras'],
       ...CHAPTERS.map((c, idx) => [String(idx), `${c.tag}. ${c.name}`]),
       ['4', '★ Epilogue']
     ];
@@ -573,14 +582,23 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <p class="lab">Canonical Viewing Order</p>
+          <p class="lab">${isProd ? 'WB Production & Release Order · 1991–2014' : 'Canonical Chronological Viewing Order'}</p>
           <h1>Episodes &amp; Films</h1>
           <p>${wDone} of ${wTot} watched · ${formatDuration(wTime.doneMins)} invested · ${formatDuration(wTime.remMins)} remaining across all shows, features, and shorts.</p>
         </div>
         <div class="page-head-right">
+          <div class="seg" role="group" aria-label="Watch list order">
+            <button type="button" class="${!isProd ? 'selected' : ''}" data-watch-order="chronological">Canonical Order</button>
+            <button type="button" class="${isProd ? 'selected' : ''}" data-watch-order="production">Production Order</button>
+          </div>
           <button type="button" id="toggleAllWatchGroups" data-mode="${allOpen ? 'collapse' : 'expand'}">${allOpen ? 'Collapse all' : 'Expand all'}</button>
         </div>
       </div>
+
+      ${isProd ? `
+        <div class="order-banner" role="note">
+          <strong>Production Order active:</strong> <em>Batman Beyond</em> &amp; <em>Return of the Joker</em> precede <em>Justice League</em>, <em>TNBA</em> &amp; <em>Batman Beyond</em> follow WB production numbering (ending on <em>Mad Love</em> &amp; <em>Countdown</em>), and <em>Epilogue</em> sits in its original JLU Episode 26 slot. All checkmarks stay synced between orders.
+        </div>` : ''}
 
       <div class="toolbar">
         <div class="pill-strip" role="group" aria-label="Filter by era">

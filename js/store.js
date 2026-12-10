@@ -16,6 +16,7 @@
     ownedPhysical: new Set(),
     activeChapter: 0,
     spoilerShield: false,
+    watchOrder: 'chronological', // 'chronological' | 'production'
     updatedAt: 0,
 
     // UI navigation & view state
@@ -88,6 +89,7 @@
       this.done = new Set((Array.isArray(d.done) ? d.done : []).filter(id => typeof id === 'string' && valid.has(id)));
       this.activeChapter = Number.isInteger(d.active) && d.active >= 0 && d.active < 4 ? d.active : 0;
       this.spoilerShield = Boolean(d.spoilerShield);
+      this.watchOrder = d.watchOrder === 'production' ? 'production' : 'chronological';
       this.updatedAt = Number(d.updatedAt) || 0;
 
       this.completedAt = {};
@@ -133,6 +135,7 @@
         ownedPhysical: [...this.ownedPhysical],
         active: this.activeChapter,
         spoilerShield: this.spoilerShield,
+        watchOrder: this.watchOrder,
         updatedAt: this.updatedAt
       };
     },
@@ -262,6 +265,14 @@
       return this.spoilerShield;
     },
 
+    setWatchOrder(mode) {
+      const next = mode === 'production' ? 'production' : 'chronological';
+      if (this.watchOrder === next) return;
+      this.watchOrder = next;
+      this.save();
+      this.emit();
+    },
+
     revealSpoiler(key) {
       if (!key) return;
       this.revealedSpoilers.add(key);
@@ -367,16 +378,18 @@
     },
 
     firstUnfinishedInGroup(g) {
-      const found = g.items.find(i => !this.done.has(i.id));
-      return found ? DCAU.ITEM_MAP.get(found.id) : null;
+      const ordered = g.kind === 'watch' && DCAU.orderedGroupItems
+        ? DCAU.orderedGroupItems(g, this.watchOrder)
+        : g.items.map(i => DCAU.ITEM_MAP.get(i.id)).filter(Boolean);
+      return ordered.find(item => !this.done.has(item.id)) || null;
     },
 
     nextWatch() {
-      for (const g of DCAU.GROUPS) {
-        if (g.kind === 'watch' && g.ch !== 4) {
-          const item = this.firstUnfinishedInGroup(g);
-          if (item) return item;
-        }
+      const watchGroups = DCAU.GROUPS.filter(g => g.kind === 'watch' && (this.watchOrder === 'production' || g.ch !== 4));
+      const ordered = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(watchGroups, this.watchOrder) : watchGroups;
+      for (const g of ordered) {
+        const item = this.firstUnfinishedInGroup(g);
+        if (item) return item;
       }
       return null;
     },

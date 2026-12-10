@@ -79,13 +79,17 @@
     const note = Store.notes[id] || '';
     const completedDate = Store.completedAt[id];
 
-    const prevItem = item.indexInGroup > 0 ? g.items[item.indexInGroup - 1] : null;
-    const nextItem = item.indexInGroup < g.items.length - 1 ? g.items[item.indexInGroup + 1] : null;
+    const orderedList = item.kind === 'watch' && DCAU.orderedGroupItems
+      ? DCAU.orderedGroupItems(g, Store.watchOrder)
+      : g.items;
+    const ordIdx = Math.max(0, orderedList.findIndex(x => x.id === id));
+    const prevItem = ordIdx > 0 ? orderedList[ordIdx - 1] : null;
+    const nextItem = ordIdx < orderedList.length - 1 ? orderedList[ordIdx + 1] : null;
 
     // Check if earlier items in this series/edition are unfinished (for 1-click catch-up)
-    const upToHereIds = g.items.slice(0, item.indexInGroup + 1).map(i => i.id);
+    const upToHereIds = orderedList.slice(0, ordIdx + 1).map(i => i.id);
     const unfinishedUpToHere = upToHereIds.filter(iid => !Store.done.has(iid)).length;
-    const showCatchUp = item.indexInGroup > 0 && unfinishedUpToHere > (isDone ? 0 : 1);
+    const showCatchUp = ordIdx > 0 && unfinishedUpToHere > (isDone ? 0 : 1);
 
     // Continuity Graph lookup (Story Arc, Threads, Incoming/Outgoing Links)
     const cont = DCAU.ReadingTree && DCAU.ReadingTree.getContinuityForItem ? DCAU.ReadingTree.getContinuityForItem(id) : null;

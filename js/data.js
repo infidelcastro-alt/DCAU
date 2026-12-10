@@ -150,4 +150,49 @@
   });
 
   DCAU.VALID_IDS = new Set(DCAU.ALL_ITEMS.map(i => i.id));
+
+  /* Official WB Production / Release Watch Order (1991–2014) */
+  DCAU.PRODUCTION_GROUP_ORDER = [
+    'first', 'btas1', 'mask', 'btas2',
+    'stas1', 'subzero', 'tnba', 'stas2',
+    'bb1', 'joker', 'bb2',
+    'jl', 'batwoman', 'chase',
+    'jlu1', 'epilogue', 'jlu2', 'tribute'
+  ];
+  const PROD_GROUP_RANK = new Map(DCAU.PRODUCTION_GROUP_ORDER.map((id, idx) => [id, idx]));
+
+  /* Verified WB Production Number Order for series whose airdate/digital sequence differs */
+  DCAU.PRODUCTION_ITEM_ORDER = {
+    // TNBA Prod #86–#109 (culminating in Mad Love #109)
+    tnba: [
+      'tnba-1', 'tnba-2', 'tnba-3', 'tnba-6', 'tnba-5', 'tnba-4',
+      'tnba-7', 'tnba-8', 'tnba-13', 'tnba-18', 'tnba-12', 'tnba-10',
+      'tnba-9', 'tnba-11', 'tnba-14', 'tnba-15', 'tnba-16', 'tnba-17',
+      'tnba-19', 'tnba-20', 'tnba-22', 'tnba-24', 'tnba-23', 'tnba-21'
+    ],
+    // Batman Beyond Season 3 Prod order (Unmasked -> Curse of the Kobra -> The Call -> Countdown)
+    bb2: [
+      'bb2-1', 'bb2-2', 'bb2-3', 'bb2-4', 'bb2-5', 'bb2-6',
+      'bb2-7', 'bb2-8', 'bb2-9', 'bb2-10', 'bb2-11', 'bb2-12',
+      'bb2-15', 'bb2-19', 'bb2-16', 'bb2-17', 'bb2-13', 'bb2-14', 'bb2-18'
+    ]
+  };
+
+  DCAU.orderedWatchGroups = (groups, order = 'chronological') => {
+    if (order !== 'production') return groups;
+    return [...groups].sort((a, b) => {
+      const ra = PROD_GROUP_RANK.has(a.id) ? PROD_GROUP_RANK.get(a.id) : 999;
+      const rb = PROD_GROUP_RANK.has(b.id) ? PROD_GROUP_RANK.get(b.id) : 999;
+      return ra - rb;
+    });
+  };
+
+  DCAU.orderedGroupItems = (g, order = 'chronological') => {
+    if (order === 'production' && DCAU.PRODUCTION_ITEM_ORDER[g.id]) {
+      return DCAU.PRODUCTION_ITEM_ORDER[g.id]
+        .map(id => DCAU.ITEM_MAP.get(id))
+        .filter(Boolean);
+    }
+    return g.items.map(i => DCAU.ITEM_MAP.get(i.id)).filter(Boolean);
+  };
 })(window);
