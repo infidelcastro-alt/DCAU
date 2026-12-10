@@ -1001,6 +1001,70 @@
   color: #fff6dc;
 }
 
+/* Opt-in Extended DCAU Pill & Compact Mobile Filter Drawer */
+.ext-dcau-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: border-color 0.16s, background-color 0.16s, color 0.16s;
+}
+.ext-dcau-btn:hover { border-color: var(--line2); color: var(--text); }
+.ext-dcau-btn .ext-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted-dim);
+  transition: background-color 0.16s, box-shadow 0.16s;
+}
+.ext-dcau-btn.active {
+  background: color-mix(in oklab, #f5d04c 16%, var(--panel-2));
+  border-color: color-mix(in oklab, #f5d04c 65%, var(--line));
+  color: #fff6d1;
+}
+.ext-dcau-btn.active .ext-dot {
+  background: #f5d04c;
+  box-shadow: 0 0 8px rgba(245, 208, 76, 0.75);
+}
+
+.watch-toolbar { gap: 10px; }
+.watch-mobile-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.watch-mobile-bar .search-box { flex: 1; max-width: 440px; }
+.watch-filter-toggle,
+.watch-filter-clear {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.watch-filter-toggle .chev { width: 15px; height: 15px; transition: transform 0.2s var(--ease-out); }
+.watch-toolbar.filters-open .watch-filter-toggle .chev { transform: rotate(180deg); }
+.watch-filter-toggle.has-active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: color-mix(in oklab, var(--gold) 12%, var(--panel));
+}
+.watch-filter-clear { color: var(--muted); }
+.watch-filters-drawer {
+  display: grid;
+  gap: 10px;
+}
+
 /* ==================== INTERLEAVED COLOR-CODED AIRDATE FEED ==================== */
 .show-pill-btn {
   display: inline-flex;
@@ -1258,6 +1322,14 @@
 
   .toolbar-row { flex-direction: column; align-items: stretch; gap: 10px; }
   .search-box { max-width: none; min-width: 0; width: 100%; }
+
+  /* Tightened mobile #watch toolbar: single Search + Filters button row above the fold */
+  .watch-mobile-bar .search-box { max-width: none; }
+  .watch-filter-toggle,
+  .watch-filter-clear { display: inline-flex; }
+  .watch-filters-drawer { display: none; }
+  .watch-toolbar.filters-open .watch-filters-drawer { display: grid; }
+  .ext-dcau-btn { font-size: 12px; padding: 7px 11px; }
 
   /* Comic Vault Edition Shelf -> Horizontal Swipe Carousel */
   .editions-shelf {

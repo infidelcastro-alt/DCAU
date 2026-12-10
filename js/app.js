@@ -33,11 +33,45 @@
     registerOfflineSW() {
       if (!('serviceWorker' in navigator)) return;
       if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') return;
-      navigator.serviceWorker.register('./sw.js').then(() => {
+
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+
+      const showUpdateBanner = worker => {
+        const bar = DCAU.$('swUpdateToast');
+        const refreshBtn = DCAU.$('swRefreshBtn');
+        const dismissBtn = DCAU.$('swDismissBtn');
+        if (!bar || !refreshBtn) return;
+        bar.classList.remove('hidden');
+        refreshBtn.onclick = () => {
+          bar.classList.add('hidden');
+          if (worker) worker.postMessage({ type: 'SKIP_WAITING' });
+          else window.location.reload();
+        };
+        if (dismissBtn) dismissBtn.onclick = () => bar.classList.add('hidden');
+      };
+
+      navigator.serviceWorker.register('./sw.js').then(reg => {
         const note = DCAU.$('syncNote');
         if (note && DCAU.Store.cloudState === 'local') {
-          note.textContent = 'Offline-ready app cached on this device. Use Quick Sync Code or JSON backup to move between phone & PC.';
+          note.textContent = 'Offline-ready app cached on this device. Use Transfer Link / QR or JSON backup to move between phone & PC.';
         }
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          showUpdateBanner(reg.waiting);
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdateBanner(nw);
+            }
+          });
+        });
       }).catch(() => {});
     },
 
@@ -79,6 +113,14 @@
         if (pathSeg && pathSeg !== 'index.html') raw = pathSeg;
       }
       if (!raw) return;
+
+      // Cross-Device Instant Transfer Link (#sync=DCAU2:... or #sync=DCAU1:...)
+      if (raw.startsWith('sync=')) {
+        const code = decodeURIComponent(raw.slice(5)).trim();
+        try { history.replaceState(null, '', '#home'); } catch (_) { window.location.hash = '#home'; }
+        setTimeout(() => this.promptIncomingSync(code), 80);
+        return;
+      }
 
       const parts = raw.split('/').filter(Boolean);
       let route = parts[0];
@@ -228,7 +270,7 @@
         itemId === 'epilogue-1' &&
         Store.watchOrder === 'chronological' &&
         !Store.done.has(itemId) &&
-        ALL_ITEMS.some(i => i.ch !== 4 && !Store.done.has(i.id))
+        ALL_ITEMS.some(i => i.ch !== 4 && (!i.extended || Store.extendedMode) && !Store.done.has(i.id))
       ) {
         const ok = await this.ask({
           title: 'Watch Epilogue early?',
@@ -287,52 +329,129 @@
       }
     },
 
-    showSyncCodeModal() {
-      const code = DCAU.Store.exportSyncCode();
+    promptIncomingSync(code) {
+      let parsed;
+      try {
+        parsed = DCAU.Store.parseSyncCode(code);
+      } catch (err) {
+        this.toast(err.message || 'Transfer link could not be read.');
+        return;
+      }
+      const watchCnt = parsed.doneIds.filter(id => DCAU.ITEM_MAP.get(id)?.kind === 'watch').length;
+      const comicCnt = parsed.doneIds.filter(id => DCAU.ITEM_MAP.get(id)?.kind === 'read').length;
+      const ownedCnt = parsed.ownedIds.length;
+      const hasLocal = DCAU.Store.done.size > 0 || DCAU.Store.ownedPhysical.size > 0;
+
       this.ask({
-        title: 'Quick Sync Code (Phone ↔ PC)',
-        yesLabel: 'Done',
+        title: 'Import Progress from Another Device',
+        yesLabel: 'Close',
         showCancel: false,
         bodyHTML: `
-          <p style="margin-bottom:10px">Copy this compact code to mirror all 539 completion states between your computer and phone in seconds (no account needed). For notes &amp; ratings, use JSON export.</p>
-          <div style="display:grid;gap:8px;margin-bottom:14px">
-            <textarea id="syncCodeOut" class="sync-code-box" rows="3" readonly>${DCAU.esc(code)}</textarea>
-            <button type="button" class="primary" id="copySyncCodeBtn">Copy My Sync Code</button>
-          </div>
-          <div style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)">
-            <label for="syncCodeIn" style="font-size:12px;color:var(--muted)">Paste a code from another device to restore:</label>
-            <textarea id="syncCodeIn" class="sync-code-box" rows="2" placeholder="Paste DCAU1:… code here"></textarea>
-            <button type="button" id="applySyncCodeBtn">Restore From Sync Code</button>
+          <p style="margin-bottom:12px">This transfer link carries <strong>${watchCnt} watched</strong>, <strong>${comicCnt} comics read</strong>${ownedCnt ? `, and <strong>${ownedCnt} shelf items owned</strong>` : ''}${parsed.extendedMode ? ' (with Extended DCAU enabled)' : ''}.</p>
+          <div style="display:grid;gap:8px">
+            <button type="button" class="primary" id="incomingSyncMergeBtn">${hasLocal ? 'Merge With This Device (Recommended)' : 'Import Progress Now'}</button>
+            ${hasLocal ? '<button type="button" id="incomingSyncReplaceBtn">Replace This Device’s Progress</button>' : ''}
           </div>`
       });
       setTimeout(() => {
+        const mergeBtn = DCAU.$('incomingSyncMergeBtn');
+        const replaceBtn = DCAU.$('incomingSyncReplaceBtn');
+        if (mergeBtn) {
+          mergeBtn.onclick = () => {
+            const cnt = DCAU.Store.importSyncCode(code, hasLocal ? 'merge' : 'replace');
+            DCAU.$('askYes').click();
+            this.toast(hasLocal ? `Merged ${cnt} checkpoints onto this device.` : `Imported ${cnt} checkpoints!`, true);
+          };
+        }
+        if (replaceBtn) {
+          replaceBtn.onclick = () => {
+            const cnt = DCAU.Store.importSyncCode(code, 'replace');
+            DCAU.$('askYes').click();
+            this.toast(`Replaced progress with ${cnt} checkpoints.`, true);
+          };
+        }
+      }, 20);
+    },
+
+    showSyncCodeModal() {
+      const code = DCAU.Store.exportSyncCode();
+      const baseOrigin = window.location.protocol === 'file:'
+        ? 'https://dcauvault.com/'
+        : `${window.location.origin}${window.location.pathname}`;
+      const transferUrl = `${baseOrigin}#sync=${encodeURIComponent(code)}`;
+      const qrSvg = DCAU.qrToSVG ? DCAU.qrToSVG(transferUrl, 196) : '';
+
+      this.ask({
+        title: 'Transfer Progress (Phone ↔ PC)',
+        yesLabel: 'Done',
+        showCancel: false,
+        bodyHTML: `
+          <p style="margin-bottom:12px">Scan the QR code with your phone or copy the transfer link to mirror your watched episodes, comics read, collector shelf &amp; preferences — zero account needed.</p>
+          ${qrSvg ? `<div class="sync-qr-wrap">${qrSvg}<small>Point your phone camera here to open &amp; sync</small></div>` : ''}
+          <div style="display:grid;gap:8px;margin-bottom:14px">
+            <button type="button" class="primary" id="copySyncLinkBtn">Copy Instant Transfer Link</button>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="syncCodeOut" class="sync-code-box" style="flex:1;min-width:0" value="${DCAU.esc(code)}" readonly aria-label="Compact sync code">
+              <button type="button" id="copySyncCodeBtn">Copy Code</button>
+            </div>
+          </div>
+          <div style="display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)">
+            <label for="syncCodeIn" style="font-size:12px;color:var(--muted)">Paste a transfer link or sync code from another device:</label>
+            <textarea id="syncCodeIn" class="sync-code-box" rows="2" placeholder="Paste https://dcauvault.com/#sync=… or DCAU2:…"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="primary" id="mergeSyncCodeBtn" style="flex:1">Merge</button>
+              <button type="button" id="applySyncCodeBtn" style="flex:1">Replace</button>
+            </div>
+          </div>`
+      });
+      setTimeout(() => {
+        const copyLinkBtn = DCAU.$('copySyncLinkBtn');
         const copyBtn = DCAU.$('copySyncCodeBtn');
+        const mergeBtn = DCAU.$('mergeSyncCodeBtn');
         const applyBtn = DCAU.$('applySyncCodeBtn');
         const outEl = DCAU.$('syncCodeOut');
         const inEl = DCAU.$('syncCodeIn');
+
+        const extractCode = raw => {
+          const v = String(raw || '').trim();
+          const m = v.match(/#sync=([^\s]+)/i);
+          return m ? decodeURIComponent(m[1]).trim() : v;
+        };
+
+        if (copyLinkBtn) {
+          copyLinkBtn.onclick = () => {
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(transferUrl)
+                .then(() => this.toast('Transfer link copied! Open it on your other device.'))
+                .catch(() => this.toast('Could not auto-copy — scan the QR or copy the code below.'));
+            } else {
+              this.toast('Scan the QR or copy the code below.');
+            }
+          };
+        }
         if (copyBtn && outEl) {
           copyBtn.onclick = () => {
             outEl.select();
             if (navigator.clipboard) {
               navigator.clipboard.writeText(outEl.value)
-                .then(() => this.toast('Sync code copied! Paste it on your other device.'))
+                .then(() => this.toast('Sync code copied!'))
                 .catch(() => this.toast('Selected code — press Ctrl+C / Cmd+C to copy.'));
             } else {
               this.toast('Selected code — press Ctrl+C / Cmd+C to copy.');
             }
           };
         }
-        if (applyBtn && inEl) {
-          applyBtn.onclick = () => {
-            try {
-              const cnt = DCAU.Store.importSyncCode(inEl.value);
-              DCAU.$('askYes').click();
-              this.toast(`Synced ${cnt} completed checkpoints from code.`, true);
-            } catch (err) {
-              this.toast(err.message || 'Invalid sync code.');
-            }
-          };
-        }
+        const runImport = mode => {
+          try {
+            const cnt = DCAU.Store.importSyncCode(extractCode(inEl.value), mode);
+            DCAU.$('askYes').click();
+            this.toast(mode === 'merge' ? `Merged ${cnt} checkpoints onto this device.` : `Restored ${cnt} checkpoints from code.`, true);
+          } catch (err) {
+            this.toast(err.message || 'Invalid sync link or code.');
+          }
+        };
+        if (mergeBtn && inEl) mergeBtn.onclick = () => runImport('merge');
+        if (applyBtn && inEl) applyBtn.onclick = () => runImport('replace');
       }, 20);
     },
 
@@ -691,6 +810,30 @@
         const pEra = e.target.closest('[data-prod-era]');
         if (pEra) {
           Store.prodEra = pEra.dataset.prodEra;
+          DCAU.renderWatchView();
+          return;
+        }
+
+        if (e.target.closest('[data-toggle-extended]')) {
+          const on = Store.toggleExtendedMode();
+          this.toast(on
+            ? 'Extended DCAU ON — Static Shock, The Zeta Project & 2017/2019 films added (+80).'
+            : 'Core Bruce Timm Canon active (313 screen entries). Your Extended progress is preserved.');
+          return;
+        }
+
+        if (e.target.closest('[data-toggle-watch-filters]')) {
+          Store.watchFiltersOpen = !Store.watchFiltersOpen;
+          DCAU.renderWatchView();
+          return;
+        }
+
+        if (e.target.closest('[data-clear-watch-filters]')) {
+          Store.watchFilter = 'all';
+          Store.watchEra = 'all';
+          Store.prodEra = 'all';
+          Store.airdateYear = 'all';
+          Store.airdateShow = 'all';
           DCAU.renderWatchView();
           return;
         }

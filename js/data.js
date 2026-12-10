@@ -62,45 +62,50 @@
     batwoman: 'Film', tribute: 'Short', joker: 'Film', epilogue: 'Finale'
   };
 
-  /* Amazon Associates Tracking Tag & Verified Edition / Release Links */
+  /* Amazon Associates Tracking Tag & Verified Edition / Release Links (Direct US ASIN / ISBN-10) */
   DCAU.AMAZON_TAG = 'dcauvault-20';
-  const amzBook = isbn10 => `https://www.amazon.com/dp/${isbn10}?tag=${DCAU.AMAZON_TAG}`;
+  const amzBook = id => `https://www.amazon.com/dp/${id}?tag=${DCAU.AMAZON_TAG}`;
   const amzFind = q => `https://www.amazon.com/s?k=${encodeURIComponent(q)}&tag=${DCAU.AMAZON_TAG}`;
 
   DCAU.SHOP_BY_GROUP = {
-    ba:       { url: amzBook('1779521197'), label: 'Own Omnibus on Amazon' },
-    bra:      { url: amzBook('1779527373'), label: 'Own Omnibus on Amazon' },
-    sa1:      { url: amzBook('1799501868'), label: 'Own Compendium on Amazon' },
-    sa2:      { url: amzBook('179950834X'), label: 'Own Compendium on Amazon' },
-    ga:       { url: amzBook('1799509230'), label: 'Own Omnibus on Amazon' },
-    bb:       { url: amzBook('1779525699'), label: 'Own Compendium on Amazon' },
-    jokerc:   { url: amzFind('Batman Beyond Return of the Joker comic book'), label: 'Find Issue on Amazon' },
-    btas1:    { url: amzFind('Batman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    btas2:    { url: amzFind('Batman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    tnba:     { url: amzFind('Batman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    mask:     { url: amzFind('Batman Mask of the Phantasm 4K Blu-ray'), label: 'Own 4K / Stream' },
-    stas1:    { url: amzFind('Superman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    stas2:    { url: amzFind('Superman The Complete Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    subzero:  { url: amzFind('Batman Mr Freeze SubZero Blu-ray'), label: 'Own Blu-ray / Stream' },
-    batwoman: { url: amzFind('Batman Mystery of the Batwoman Blu-ray'), label: 'Own / Stream' },
-    jl:       { url: amzFind('Justice League Animated Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    jlu1:     { url: amzFind('Justice League Unlimited The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    jlu2:     { url: amzFind('Justice League Unlimited The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    epilogue: { url: amzFind('Justice League Unlimited The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    bb1:      { url: amzFind('Batman Beyond The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    bb2:      { url: amzFind('Batman Beyond The Complete Series Blu-ray'), label: 'Own Blu-ray / Stream' },
-    joker:    { url: amzFind('Batman Beyond Return of the Joker Blu-ray'), label: 'Own Blu-ray / Stream' }
+    ba:       { url: amzBook('1779521197'), label: 'Own Omnibus on Amazon',          edition: 'The Batman Adventures Omnibus (HC)' },
+    bra:      { url: amzBook('1779527373'), label: 'Own Omnibus on Amazon',          edition: 'Batman & Robin Adventures Omnibus (HC)' },
+    sa1:      { url: amzBook('1799501868'), label: 'Own Compendium on Amazon',       edition: 'Superman Adventures Compendium One' },
+    sa2:      { url: amzBook('179950834X'), label: 'Own Compendium on Amazon',       edition: 'Superman Adventures Compendium Two' },
+    ga:       { url: amzBook('1799509230'), label: 'Own Omnibus on Amazon',          edition: 'Batman: Gotham Adventures Omnibus Vol. 1' },
+    bb:       { url: amzBook('1779525699'), label: 'Own Compendium on Amazon',       edition: 'Batman Beyond: Classics Compendium' },
+    jokerc:   { url: amzFind('Batman Beyond Return of the Joker comic book'), label: 'Find Issue on Amazon', edition: 'Return of the Joker Comic Adaptation' },
+    btas1:    { url: amzBook('B07J33MNCV'), label: 'Own Complete Blu-ray',           edition: 'Batman: The Complete Animated Series (Blu-ray)' },
+    btas2:    { url: amzBook('B07J33MNCV'), label: 'Own Complete Blu-ray',           edition: 'Batman: The Complete Animated Series (Blu-ray)' },
+    tnba:     { url: amzBook('B07J33MNCV'), label: 'Own Complete Blu-ray',           edition: 'Batman: The Complete Animated Series (Blu-ray)' },
+    mask:     { url: amzBook('B0CBQPHLG9'), label: 'Own 4K UHD on Amazon',           edition: 'Batman: Mask of the Phantasm (4K Ultra HD)' },
+    stas1:    { url: amzBook('B09CXQCPCS'), label: 'Own Complete Blu-ray',           edition: 'Superman: The Complete Animated Series (Blu-ray)' },
+    stas2:    { url: amzBook('B09CXQCPCS'), label: 'Own Complete Blu-ray',           edition: 'Superman: The Complete Animated Series (Blu-ray)' },
+    subzero:  { url: amzBook('B079Z1QXD9'), label: 'Own Blu-ray on Amazon',          edition: 'Batman & Mr. Freeze: SubZero (Blu-ray)' },
+    batwoman: { url: amzBook('B005HN69G4'), label: 'Own Blu-ray on Amazon',          edition: 'Batman: Mystery of the Batwoman (Blu-ray)' },
+    chase:    { url: amzBook('B005HN69G4'), label: 'On Batwoman Blu-ray',            edition: 'Batman: Mystery of the Batwoman (Blu-ray)' },
+    jl:       { url: amzBook('B0758GTBXL'), label: 'Own Complete Box Set',           edition: 'Justice League: The Complete Series' },
+    jlu1:     { url: amzBook('B015WU6DQW'), label: 'Own Complete Blu-ray',           edition: 'Justice League Unlimited: Complete Series (Blu-ray)' },
+    jlu2:     { url: amzBook('B015WU6DQW'), label: 'Own Complete Blu-ray',           edition: 'Justice League Unlimited: Complete Series (Blu-ray)' },
+    epilogue: { url: amzBook('B015WU6DQW'), label: 'Own Complete Blu-ray',           edition: 'Justice League Unlimited: Complete Series (Blu-ray)' },
+    bb1:      { url: amzBook('B07YTD41C2'), label: 'Own Complete Blu-ray',           edition: 'Batman Beyond: The Complete Series (Blu-ray)' },
+    bb2:      { url: amzBook('B07YTD41C2'), label: 'Own Complete Blu-ray',           edition: 'Batman Beyond: The Complete Series (Blu-ray)' },
+    joker:    { url: amzBook('B005ERITDO'), label: 'Own Uncut Blu-ray',              edition: 'Batman Beyond: Return of the Joker (Uncut Blu-ray)' },
+    static:   { url: amzFind('Static Shock Complete Series DVD'), label: 'Find Series on Amazon', edition: 'Static Shock: The Complete Series' },
+    zeta:     { url: amzFind('The Zeta Project Complete Series DVD'), label: 'Find Series on Amazon', edition: 'The Zeta Project: Complete Series' },
+    harley:   { url: amzBook('B071FQB63G'), label: 'Own 4K / Blu-ray',               edition: 'Batman and Harley Quinn (4K / Blu-ray)' },
+    fatalfive:{ url: amzBook('B07KZHVHV6'), label: 'Own Blu-ray on Amazon',          edition: 'Justice League vs. the Fatal Five (Blu-ray)' }
   };
 
-  /* Complete Curated Physical Library (Collector's Shelf: 6 Omnibuses/Compendiums + 5 Blu-ray/4K Sets) */
+  /* Complete Curated Physical Library (Collector's Shelf: 7 Blu-ray/4K Sets + 6 Omnibuses/Compendiums) */
   DCAU.PHYSICAL_LIBRARY = [
-    { id: 'phys-btas', kind: 'video', caseType: 'bluray',     thickness: 30, spineColor: '#7a1c19', spineAccent: '#e6655a', spineTitle: 'BATMAN: ANIMATED SERIES',   title: 'Batman: The Complete Animated Series',     format: 'Blu-ray Box Set · BTAS + TNBA + Films', cover: 'assets/images/chapter-btas.webp',  groups: ['btas1','btas2','tnba','mask','subzero'], url: amzFind('Batman The Complete Animated Series Blu-ray') },
-    { id: 'phys-mask', kind: 'video', caseType: 'uhd4k',      thickness: 18, spineColor: '#161820', spineAccent: '#d8b36a', spineTitle: 'MASK OF THE PHANTASM',       title: 'Batman: Mask of the Phantasm (4K)',        format: '4K Ultra HD + Blu-ray · 1993 Film',     cover: 'assets/images/covers/mask.webp',   groups: ['mask'],                               url: amzFind('Batman Mask of the Phantasm 4K Blu-ray') },
-    { id: 'phys-stas',     kind: 'video', caseType: 'bluray',     thickness: 28, spineColor: '#18376b', spineAccent: '#eab95e', spineTitle: 'SUPERMAN: ANIMATED',         title: 'Superman: The Complete Animated Series',   format: 'Blu-ray Box Set · 54 Episodes',         cover: 'assets/images/covers/stas.webp',     groups: ['stas1','stas2'],                      url: amzFind('Superman The Complete Animated Series Blu-ray') },
-    { id: 'phys-batwoman', kind: 'video', caseType: 'bluray',     thickness: 18, spineColor: '#3a162d', spineAccent: '#e7bd70', spineTitle: 'MYSTERY OF BATWOMAN',        title: 'Batman: Mystery of the Batwoman',          format: 'Blu-ray · 2003 Film + Chase Me Short',  cover: 'assets/images/covers/batwoman.webp', groups: ['batwoman','chase'],                   url: amzFind('Batman Mystery of the Batwoman Blu-ray') },
-    { id: 'phys-jl',       kind: 'video', caseType: 'bluray',     thickness: 28, spineColor: '#14334d', spineAccent: '#72c5f0', spineTitle: 'JUSTICE LEAGUE',             title: 'Justice League: The Animated Series',      format: 'Blu-ray Seasons 1–2 · 52 Episodes',     cover: 'assets/images/covers/jl.webp',       groups: ['jl'],                                 url: amzFind('Justice League Animated Series Blu-ray') },
-    { id: 'phys-jlu',  kind: 'video', caseType: 'bluray',     thickness: 26, spineColor: '#1f2659', spineAccent: '#8b80ff', spineTitle: 'JL UNLIMITED SERIES',        title: 'Justice League Unlimited: Complete Series',format: 'Blu-ray Box Set · 39 Episodes',         cover: 'assets/images/covers/jlu.webp',    groups: ['jlu1','jlu2','epilogue'],             url: amzFind('Justice League Unlimited The Complete Series Blu-ray') },
-    { id: 'phys-bbtv', kind: 'video', caseType: 'bluray',     thickness: 28, spineColor: '#24121d', spineAccent: '#f25d8e', spineTitle: 'BATMAN BEYOND SERIES',       title: 'Batman Beyond: The Complete Series',       format: 'Blu-ray Box Set · 52 Eps + Movie',      cover: 'assets/images/chapter-beyond.webp',groups: ['bb1','bb2','joker'],                  url: amzFind('Batman Beyond The Complete Series Blu-ray') },
+    { id: 'phys-btas',     kind: 'video', caseType: 'bluray',     thickness: 30, spineColor: '#7a1c19', spineAccent: '#e6655a', spineTitle: 'BATMAN: ANIMATED SERIES',   title: 'Batman: The Complete Animated Series',     format: 'Blu-ray Box Set · BTAS + TNBA + Films', cover: 'assets/images/chapter-btas.webp',   groups: ['btas1','btas2','tnba','mask','subzero'], url: amzBook('B07J33MNCV') },
+    { id: 'phys-mask',     kind: 'video', caseType: 'uhd4k',      thickness: 18, spineColor: '#161820', spineAccent: '#d8b36a', spineTitle: 'MASK OF THE PHANTASM',       title: 'Batman: Mask of the Phantasm (4K)',        format: '4K Ultra HD + Blu-ray · 1993 Film',     cover: 'assets/images/covers/mask.webp',    groups: ['mask'],                                  url: amzBook('B0CBQPHLG9') },
+    { id: 'phys-stas',     kind: 'video', caseType: 'bluray',     thickness: 28, spineColor: '#18376b', spineAccent: '#eab95e', spineTitle: 'SUPERMAN: ANIMATED',         title: 'Superman: The Complete Animated Series',   format: 'Blu-ray Box Set · 54 Episodes',         cover: 'assets/images/covers/stas.webp',    groups: ['stas1','stas2'],                         url: amzBook('B09CXQCPCS') },
+    { id: 'phys-batwoman', kind: 'video', caseType: 'bluray',     thickness: 18, spineColor: '#3a162d', spineAccent: '#e7bd70', spineTitle: 'MYSTERY OF BATWOMAN',        title: 'Batman: Mystery of the Batwoman',          format: 'Blu-ray · 2003 Film + Chase Me Short',  cover: 'assets/images/covers/batwoman.webp',groups: ['batwoman','chase'],                      url: amzBook('B005HN69G4') },
+    { id: 'phys-jl',       kind: 'video', caseType: 'bluray',     thickness: 28, spineColor: '#14334d', spineAccent: '#72c5f0', spineTitle: 'JUSTICE LEAGUE',             title: 'Justice League: The Complete Series',      format: 'Complete Box Set · Seasons 1–2 & Beyond',cover: 'assets/images/covers/jl.webp',      groups: ['jl'],                                    url: amzBook('B0758GTBXL') },
+    { id: 'phys-jlu',      kind: 'video', caseType: 'bluray',     thickness: 26, spineColor: '#1f2659', spineAccent: '#8b80ff', spineTitle: 'JL UNLIMITED SERIES',        title: 'Justice League Unlimited: Complete Series',format: 'Warner Archive Blu-ray · 39 Episodes',  cover: 'assets/images/covers/jlu.webp',     groups: ['jlu1','jlu2','epilogue'],                url: amzBook('B015WU6DQW') },
+    { id: 'phys-bbtv',     kind: 'video', caseType: 'bluray',     thickness: 28, spineColor: '#24121d', spineAccent: '#f25d8e', spineTitle: 'BATMAN BEYOND SERIES',       title: 'Batman Beyond: The Complete Series',       format: 'Blu-ray Box Set · 52 Eps + Movie',      cover: 'assets/images/chapter-beyond.webp', groups: ['bb1','bb2','joker'],                     url: amzBook('B07YTD41C2') },
     { id: 'phys-ba',   kind: 'book',  caseType: 'omnibus',    thickness: 54, spineColor: '#821c18', spineAccent: '#f0be5b', spineTitle: 'THE BATMAN ADVENTURES',      title: 'The Batman Adventures Omnibus',            format: 'Hardcover Omnibus · 42 Issues',         cover: 'assets/images/covers/ba.webp',     groups: ['ba'],                                 url: amzBook('1779521197') },
     { id: 'phys-bra',  kind: 'book',  caseType: 'omnibus',    thickness: 50, spineColor: '#1d2230', spineAccent: '#e6655a', spineTitle: 'BATMAN & ROBIN ADV.',        title: 'The Batman & Robin Adventures Omnibus',    format: 'Hardcover Omnibus · 33 Issues',         cover: 'assets/images/covers/bra.webp',    groups: ['bra'],                                url: amzBook('1779527373') },
     { id: 'phys-sa1',  kind: 'book',  caseType: 'compendium', thickness: 42, spineColor: '#183f85', spineAccent: '#f5c74d', spineTitle: 'SUPERMAN ADV. VOL. 1',       title: 'Superman Adventures Compendium One',       format: 'Compendium · 33 Issues',                cover: 'assets/images/covers/sa1.webp',    groups: ['sa1'],                                url: amzBook('1799501868') },
@@ -203,11 +208,11 @@
 
   DCAU.orderedWatchGroups = (groups, order = 'chronological') => {
     if (order !== 'production') return groups;
-    return [...groups].sort((a, b) => {
-      const ra = PROD_GROUP_RANK.has(a.id) ? PROD_GROUP_RANK.get(a.id) : 999;
-      const rb = PROD_GROUP_RANK.has(b.id) ? PROD_GROUP_RANK.get(b.id) : 999;
-      return ra - rb;
-    });
+    const rankOf = id => {
+      const idx = DCAU.PRODUCTION_GROUP_ORDER.indexOf(id);
+      return idx >= 0 ? idx : 999;
+    };
+    return [...groups].sort((a, b) => rankOf(a.id) - rankOf(b.id));
   };
 
   DCAU.orderedGroupItems = (g, order = 'chronological') => {

@@ -263,10 +263,11 @@
   }
 
   /* Reusable Watch Series Block */
-  function renderWatchGroupBlock(g, filter, q, showProdMeta = false) {
+  function renderWatchGroupBlock(g, filter, q, showProdMeta = false, prodSlotNum = 0) {
     const { Store, CHAPTERS, esc, nice, bar, coverHTML, formatDuration, ICONS } = DCAU;
     const isProd = showProdMeta && Store.watchOrder === 'production';
     const prodMeta = isProd && DCAU.PRODUCTION_META ? DCAU.PRODUCTION_META[g.id] : null;
+    const slotDisplay = prodSlotNum || (prodMeta ? prodMeta.slot : 0);
     const hasProdReorder = isProd && Boolean(DCAU.PRODUCTION_ITEM_ORDER && DCAU.PRODUCTION_ITEM_ORDER[g.id]);
     const orderedItems = DCAU.orderedGroupItems ? DCAU.orderedGroupItems(g, isProd ? 'production' : 'chronological') : g.items.map(i => DCAU.ITEM_MAP.get(i.id));
     const prodBase = g.id === 'bb2' ? 34 : 1;
@@ -315,7 +316,7 @@
         ${coverHTML(g)}
         <div class="series-meta">
           <div class="series-title-line">
-            ${prodMeta ? `<span class="prod-slot-badge">#${String(prodMeta.slot).padStart(2, '0')} · ${esc(prodMeta.years)}</span>` : ''}
+            ${prodMeta ? `<span class="prod-slot-badge">#${String(slotDisplay).padStart(2, '0')} · ${esc(prodMeta.years)}</span>` : ''}
             <strong>${nice(g.title)}</strong>
             <span class="media-tag">${esc(g.mediaBadge)}</span>
             ${prodMeta && prodMeta.diff ? `<span class="prod-diff-pill">✦ ${esc(prodMeta.diff)}</span>` : ''}
@@ -458,7 +459,7 @@
     const ch = CHAPTERS[idx];
     if (!ch) return;
 
-    const chGroups = GROUPS.filter(g => g.ch === idx);
+    const chGroups = GROUPS.filter(g => g.ch === idx && (!g.extended || Store.extendedMode));
     const watchGroups = chGroups.filter(g => g.kind === 'watch');
     const readGroups = chGroups.filter(g => g.kind === 'read');
 
@@ -611,7 +612,7 @@
     const root = $('view-watch');
     if (!root) return;
 
-    const allWatch = GROUPS.filter(g => g.kind === 'watch');
+    const allWatch = GROUPS.filter(g => g.kind === 'watch' && (!g.extended || Store.extendedMode));
     const [wDone, wTot] = Store.totals(allWatch);
     const wTime = Store.timeTotals(allWatch);
 
@@ -620,6 +621,7 @@
     const isAirdate = orderMode === 'airdate';
 
     const orderedAllWatch = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(allWatch, orderMode) : allWatch;
+    const prodSlotMap = new Map(orderedAllWatch.map((g, idx) => [g.id, idx + 1]));
     let eraGroups = orderedAllWatch;
     if (isProd) {
       const pEra = Store.prodEra || 'all';
@@ -641,13 +643,14 @@
     ];
 
     const prodShiftedCount = allWatch.filter(g => DCAU.PRODUCTION_META && DCAU.PRODUCTION_META[g.id] && DCAU.PRODUCTION_META[g.id].shifted).length;
+    const yearRange = Store.extendedMode ? '1991–2019' : '1991–2014';
     const prodEraPills = [
-      ['all', 'All Slates (1991–2014)'],
+      ['all', `All Slates (${yearRange})`],
       ['shifted', `✦ Differs from Canonical (${prodShiftedCount})`],
       ['91-95', '1991–1995 · BTAS'],
       ['96-00', '1996–2000 · STAS & TNBA'],
-      ['99-01', '1999–2001 · Beyond'],
-      ['01-06', '2001–2014 · JL / JLU']
+      ['99-01', Store.extendedMode ? '1999–2004 · Beyond, Static & Zeta' : '1999–2001 · Beyond'],
+      ['01-06', Store.extendedMode ? '2001–2019 · JL / JLU & Films' : '2001–2014 · JL / JLU']
     ];
 
     const filterPills = [
@@ -731,22 +734,33 @@
     const buildWatchResults = queryStr => {
       if (isAirdate) return buildAirdateFeedHTML(queryStr);
       const ql = queryStr.toLowerCase().trim();
-      return eraGroups.map(g => renderWatchGroupBlock(g, Store.watchFilter, ql, isProd)).join('')
+      return eraGroups.map(g => renderWatchGroupBlock(g, Store.watchFilter, ql, isProd, prodSlotMap.get(g.id) || 0)).join('')
         || '<div class="empty">No matching episodes, films, or shorts for this filter.</div>';
     };
 
     const airdateYears = isAirdate && DCAU.getAirdateYears ? DCAU.getAirdateYears() : [];
-    const showFilters = isAirdate && DCAU.SHOW_FILTERS ? DCAU.SHOW_FILTERS : [];
+    const showFilters = isAirdate && DCAU.getShowFilters ? DCAU.getShowFilters() : [];
     const headLabel = isAirdate
-      ? 'Original US Release & Airdate Feed · 1991–2014'
-      : (isProd ? 'WB Production Order · 1991–2014' : 'Canonical Chronological Viewing Order');
+      ? `Original US Release & Airdate Feed · ${yearRange}`
+      : (isProd ? `WB Production Order · ${yearRange}` : (Store.extendedMode ? 'Canonical + Extended DCAU Viewing Order' : 'Canonical Chronological Viewing Order'));
+
+    let activeFilterCount = 0;
+    if (Store.watchFilter !== 'all') activeFilterCount++;
+    if (isAirdate) {
+      if (Store.airdateYear !== 'all') activeFilterCount++;
+      if (Store.airdateShow !== 'all') activeFilterCount++;
+    } else if (isProd) {
+      if ((Store.prodEra || 'all') !== 'all') activeFilterCount++;
+    } else if (Store.watchEra !== 'all') {
+      activeFilterCount++;
+    }
 
     root.innerHTML = `
       <div class="page-head">
         <div>
           <p class="lab">${headLabel}</p>
           <h1>Episodes &amp; Films</h1>
-          <p>${wDone} of ${wTot} watched · ${formatDuration(wTime.doneMins)} invested · ${formatDuration(wTime.remMins)} remaining across all shows, features, and shorts.</p>
+          <p>${wDone} of ${wTot} watched · ${formatDuration(wTime.doneMins)} invested · ${formatDuration(wTime.remMins)} remaining${Store.extendedMode ? ' (Core + Extended DCAU).' : ' across Core Bruce Timm canon.'}</p>
         </div>
         <div class="page-head-right">
           <div class="seg" role="group" aria-label="Watch list order">
@@ -754,6 +768,9 @@
             <button type="button" class="${isProd ? 'selected' : ''}" data-watch-order="production">Production</button>
             <button type="button" class="${isAirdate ? 'selected' : ''}" data-watch-order="airdate">Airdate Feed</button>
           </div>
+          <button type="button" class="ext-dcau-btn ${Store.extendedMode ? 'active' : ''}" data-toggle-extended="1" aria-pressed="${Store.extendedMode}" title="Include Static Shock, The Zeta Project, Batman and Harley Quinn &amp; Justice League vs. the Fatal Five">
+            <span class="ext-dot"></span><span>${Store.extendedMode ? 'Extended DCAU: ON (+80)' : '+ Extended DCAU'}</span>
+          </button>
           ${!isAirdate ? `<button type="button" id="toggleAllWatchGroups" data-mode="${allOpen ? 'collapse' : 'expand'}">${allOpen ? 'Collapse all' : 'Expand all'}</button>` : ''}
         </div>
       </div>
@@ -765,31 +782,40 @@
 
       ${isAirdate ? `
         <div class="order-banner" role="note">
-          <strong>Interleaved Airdate Feed:</strong> All 313 episodes, films &amp; shorts sorted chronologically by original US release date, color-coded by series, with same-day ties sorted alphabetically by show. Use the year or show filters below to jump straight to any era.
+          <strong>Interleaved Airdate Feed:</strong> All ${wTot} episodes, films &amp; shorts sorted chronologically by original US release date, color-coded by series, with same-day ties sorted alphabetically by show. Use the year or show filters below to jump straight to any era.
         </div>` : ''}
 
-      <div class="toolbar">
-        ${isAirdate ? `
-          <div class="pill-strip" role="group" aria-label="Filter by release year">
-            <button type="button" class="pill-btn ${Store.airdateYear === 'all' ? 'active' : ''}" data-airdate-year="all">All Years</button>
-            ${airdateYears.map(yr => `<button type="button" class="pill-btn ${Store.airdateYear === yr ? 'active' : ''}" data-airdate-year="${yr}">${yr}</button>`).join('')}
-          </div>
-          <div class="pill-strip" role="group" aria-label="Filter by show">
-            ${showFilters.map(sh => `<button type="button" class="pill-btn show-pill-btn ${Store.airdateShow === sh.key ? 'active' : ''}" data-airdate-show="${sh.key}" style="--sc:${sh.color}"><i class="show-dot"></i><span>${esc(sh.label)}</span></button>`).join('')}
-          </div>` : isProd ? `
-          <div class="pill-strip" role="group" aria-label="Filter by WB production slate">
-            ${prodEraPills.map(([val, label]) => `<button type="button" class="pill-btn ${val === 'shifted' ? 'prod-diff-btn' : ''} ${(Store.prodEra || 'all') === val ? 'active' : ''}" data-prod-era="${val}">${label}</button>`).join('')}
-          </div>` : `
-          <div class="pill-strip" role="group" aria-label="Filter by era">
-            ${eraPills.map(([val, label]) => `<button type="button" class="pill-btn ${String(Store.watchEra) === val ? 'active' : ''}" data-watch-era="${val}">${label}</button>`).join('')}
-          </div>`}
-        <div class="toolbar-row">
-          <div class="seg" role="group" aria-label="Filter watch status">
-            ${filterPills.map(([val, label]) => `<button type="button" class="${Store.watchFilter === val ? 'selected' : ''}" data-watch-filter="${val}">${label}</button>`).join('')}
-          </div>
+      <div class="toolbar watch-toolbar ${Store.watchFiltersOpen ? 'filters-open' : ''}">
+        <div class="watch-mobile-bar">
           <div class="search-box">
             <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="watchSearchInput" class="inline-search" type="search" value="${esc(Store.watchSearch)}" placeholder="${isAirdate ? 'Filter title, show, year (1998…), or notes…' : 'Filter episodes, story threads, or notes…'}" aria-label="Filter episodes">
+          </div>
+          <button type="button" class="watch-filter-toggle ${activeFilterCount ? 'has-active' : ''}" data-toggle-watch-filters="1" aria-expanded="${Boolean(Store.watchFiltersOpen)}">
+            <span>Filters${activeFilterCount ? ` (${activeFilterCount})` : ''}</span>
+            ${ICONS.chevronDown}
+          </button>
+          ${activeFilterCount ? `<button type="button" class="watch-filter-clear" data-clear-watch-filters="1" title="Clear active filters">Reset</button>` : ''}
+        </div>
+        <div class="watch-filters-drawer">
+          ${isAirdate ? `
+            <div class="pill-strip" role="group" aria-label="Filter by release year">
+              <button type="button" class="pill-btn ${Store.airdateYear === 'all' ? 'active' : ''}" data-airdate-year="all">All Years</button>
+              ${airdateYears.map(yr => `<button type="button" class="pill-btn ${Store.airdateYear === yr ? 'active' : ''}" data-airdate-year="${yr}">${yr}</button>`).join('')}
+            </div>
+            <div class="pill-strip" role="group" aria-label="Filter by show">
+              ${showFilters.map(sh => `<button type="button" class="pill-btn show-pill-btn ${Store.airdateShow === sh.key ? 'active' : ''}" data-airdate-show="${sh.key}" style="--sc:${sh.color}"><i class="show-dot"></i><span>${esc(sh.label)}</span></button>`).join('')}
+            </div>` : isProd ? `
+            <div class="pill-strip" role="group" aria-label="Filter by WB production slate">
+              ${prodEraPills.map(([val, label]) => `<button type="button" class="pill-btn ${val === 'shifted' ? 'prod-diff-btn' : ''} ${(Store.prodEra || 'all') === val ? 'active' : ''}" data-prod-era="${val}">${label}</button>`).join('')}
+            </div>` : `
+            <div class="pill-strip" role="group" aria-label="Filter by era">
+              ${eraPills.map(([val, label]) => `<button type="button" class="pill-btn ${String(Store.watchEra) === val ? 'active' : ''}" data-watch-era="${val}">${label}</button>`).join('')}
+            </div>`}
+          <div class="toolbar-row">
+            <div class="seg" role="group" aria-label="Filter watch status">
+              ${filterPills.map(([val, label]) => `<button type="button" class="${Store.watchFilter === val ? 'selected' : ''}" data-watch-filter="${val}">${label}</button>`).join('')}
+            </div>
           </div>
         </div>
       </div>

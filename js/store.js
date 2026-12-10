@@ -16,7 +16,8 @@
     ownedPhysical: new Set(),
     activeChapter: 0,
     spoilerShield: false,
-    watchOrder: 'chronological', // 'chronological' | 'production'
+    extendedMode: false,         // opt-in Extended DCAU (Static Shock, Zeta Project, 2017/2019 films)
+    watchOrder: 'chronological', // 'chronological' | 'production' | 'airdate'
     updatedAt: 0,
 
     // UI navigation & view state
@@ -36,8 +37,9 @@
     prodEra: 'all',         // 'all' | 'shifted' | '91-95' | '96-00' | '99-01' | '01-06'
     watchFilter: 'all',     // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
     watchSearch: '',
-    airdateYear: 'all',     // 'all' | '1991'..'2014'
-    airdateShow: 'all',     // 'all' | 'btas' | 'stas' | 'tnba' | 'bb' | 'jl' | 'jlu' | 'films'
+    watchFiltersOpen: false,// mobile collapsible filter drawer state
+    airdateYear: 'all',     // 'all' | '1991'..'2019'
+    airdateShow: 'all',     // 'all' | 'btas' | 'stas' | 'tnba' | 'bb' | 'static' | 'zeta' | 'jl' | 'jlu' | 'films'
     openWatchGroups: new Set(),
 
     comicEdition: 'all',    // 'all' | 'ba' | 'bra' | 'sa1' | 'sa2' | 'ga' | 'bb' | 'jokerc'
@@ -92,6 +94,7 @@
       this.done = new Set((Array.isArray(d.done) ? d.done : []).filter(id => typeof id === 'string' && valid.has(id)));
       this.activeChapter = Number.isInteger(d.active) && d.active >= 0 && d.active < 4 ? d.active : 0;
       this.spoilerShield = Boolean(d.spoilerShield);
+      this.extendedMode = Boolean(d.extendedMode);
       this.watchOrder = (d.watchOrder === 'production' || d.watchOrder === 'airdate') ? d.watchOrder : 'chronological';
       this.updatedAt = Number(d.updatedAt) || 0;
 
@@ -138,6 +141,7 @@
         ownedPhysical: [...this.ownedPhysical],
         active: this.activeChapter,
         spoilerShield: this.spoilerShield,
+        extendedMode: this.extendedMode,
         watchOrder: this.watchOrder,
         updatedAt: this.updatedAt
       };
@@ -268,6 +272,16 @@
       return this.spoilerShield;
     },
 
+    toggleExtendedMode() {
+      this.extendedMode = !this.extendedMode;
+      if (!this.extendedMode && (this.airdateShow === 'static' || this.airdateShow === 'zeta')) {
+        this.airdateShow = 'all';
+      }
+      this.save();
+      this.emit();
+      return this.extendedMode;
+    },
+
     setWatchOrder(mode) {
       const next = (mode === 'production' || mode === 'airdate') ? mode : 'chronological';
       if (this.watchOrder === next) return;
@@ -300,44 +314,111 @@
 
     exportSyncCode() {
       const items = DCAU.ALL_ITEMS;
-      const byteLen = Math.ceil(items.length / 8);
-      const bytes = new Uint8Array(byteLen + 1);
-      bytes[0] = (this.activeChapter & 0x07) | (this.spoilerShield ? 0x08 : 0);
+      const phys = DCAU.PHYSICAL_LIBRARY || [];
+      const itemBytes = Math.ceil(items.length / 8);
+      const physBytes = Math.ceil(phys.length / 8);
+      const bytes = new Uint8Array(2 + physBytes + itemBytes);
+      const orderBits = this.watchOrder === 'production' ? 1 : (this.watchOrder === 'airdate' ? 2 : 0);
+      bytes[0] = (this.activeChapter & 0x07) | (this.spoilerShield ? 0x08 : 0) | (this.extendedMode ? 0x10 : 0) | ((orderBits & 0x03) << 5);
+      bytes[1] = physBytes & 0xff;
+      for (let i = 0; i < phys.length; i++) {
+        if (this.ownedPhysical.has(phys[i].id)) bytes[2 + (i >> 3)] |= (1 << (i & 7));
+      }
+      const base = 2 + physBytes;
       for (let i = 0; i < items.length; i++) {
-        if (this.done.has(items[i].id)) {
-          bytes[1 + (i >> 3)] |= (1 << (i & 7));
-        }
+        if (this.done.has(items[i].id)) bytes[base + (i >> 3)] |= (1 << (i & 7));
       }
       let bin = '';
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      return 'DCAU1:' + b64;
+      return 'DCAU2:' + b64;
     },
 
-    importSyncCode(raw) {
+    parseSyncCode(raw) {
       const str = String(raw || '').trim();
-      if (!str.startsWith('DCAU1:')) throw new Error('Sync code must start with DCAU1:');
+      const isV2 = str.startsWith('DCAU2:');
+      const isV1 = str.startsWith('DCAU1:');
+      if (!isV2 && !isV1) throw new Error('Sync code must start with DCAU2: or DCAU1:');
       const b64 = str.slice(6).replace(/-/g, '+').replace(/_/g, '/');
       const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
       const bin = atob(b64 + pad);
       const items = DCAU.ALL_ITEMS;
-      const expected = Math.ceil(items.length / 8) + 1;
-      if (bin.length !== expected) throw new Error('Sync code length does not match this DCAU checklist');
-      const meta = bin.charCodeAt(0);
-      const nextDone = [];
-      for (let i = 0; i < items.length; i++) {
-        const b = bin.charCodeAt(1 + (i >> 3));
-        if (b & (1 << (i & 7))) nextDone.push(items[i].id);
+      const phys = DCAU.PHYSICAL_LIBRARY || [];
+
+      if (isV1) {
+        const meta = bin.charCodeAt(0);
+        const bitBytes = bin.length - 1;
+        if (bitBytes < 60 || bitBytes > Math.ceil(items.length / 8) + 2) {
+          throw new Error('Sync code length does not match this DCAU checklist');
+        }
+        const maxBits = Math.min(items.length, bitBytes * 8);
+        const doneIds = [];
+        for (let i = 0; i < maxBits; i++) {
+          if (bin.charCodeAt(1 + (i >> 3)) & (1 << (i & 7))) doneIds.push(items[i].id);
+        }
+        return {
+          doneIds,
+          ownedIds: [],
+          activeChapter: Math.min(3, meta & 0x07),
+          spoilerShield: Boolean(meta & 0x08),
+          extendedMode: null,
+          watchOrder: null
+        };
       }
-      this.pushUndo('Restored Sync Code');
-      this.done = new Set(nextDone);
+
+      const meta = bin.charCodeAt(0);
+      const physBytes = bin.charCodeAt(1);
+      const base = 2 + physBytes;
+      if (bin.length < base + 60) throw new Error('Invalid DCAU2 sync code');
+      const ownedIds = [];
+      for (let i = 0; i < Math.min(phys.length, physBytes * 8); i++) {
+        if (bin.charCodeAt(2 + (i >> 3)) & (1 << (i & 7))) ownedIds.push(phys[i].id);
+      }
+      const doneIds = [];
+      const maxBits = Math.min(items.length, (bin.length - base) * 8);
+      for (let i = 0; i < maxBits; i++) {
+        if (bin.charCodeAt(base + (i >> 3)) & (1 << (i & 7))) doneIds.push(items[i].id);
+      }
+      const orderBits = (meta >> 5) & 0x03;
+      const watchOrder = orderBits === 1 ? 'production' : (orderBits === 2 ? 'airdate' : 'chronological');
+      return {
+        doneIds,
+        ownedIds,
+        activeChapter: Math.min(3, meta & 0x07),
+        spoilerShield: Boolean(meta & 0x08),
+        extendedMode: Boolean(meta & 0x10),
+        watchOrder
+      };
+    },
+
+    importSyncCode(raw, mode = 'replace') {
+      const parsed = this.parseSyncCode(raw);
+      const isMerge = mode === 'merge';
+      this.pushUndo(isMerge ? 'Merged Sync Code' : 'Restored Sync Code');
+      if (isMerge) {
+        for (const id of parsed.doneIds) this.done.add(id);
+        for (const pid of parsed.ownedIds) this.ownedPhysical.add(pid);
+      } else {
+        this.done = new Set(parsed.doneIds);
+        if (parsed.ownedIds.length || String(raw).startsWith('DCAU2:')) {
+          this.ownedPhysical = new Set(parsed.ownedIds);
+        }
+      }
       const now = Date.now();
-      for (const id of nextDone) if (!this.completedAt[id]) this.completedAt[id] = now;
-      this.activeChapter = Math.min(3, meta & 0x07);
-      this.spoilerShield = Boolean(meta & 0x08);
+      for (const id of parsed.doneIds) if (!this.completedAt[id]) this.completedAt[id] = now;
+      if (!isMerge) {
+        this.activeChapter = parsed.activeChapter;
+        this.spoilerShield = parsed.spoilerShield;
+        if (parsed.watchOrder) this.watchOrder = parsed.watchOrder;
+      }
+      if (parsed.extendedMode === true || parsed.doneIds.some(id => DCAU.ITEM_MAP.get(id)?.extended)) {
+        this.extendedMode = true;
+      } else if (!isMerge && parsed.extendedMode === false) {
+        this.extendedMode = false;
+      }
       this.save();
       this.emit();
-      return nextDone.length;
+      return parsed.doneIds.length;
     },
 
     resetAll() {
@@ -364,6 +445,7 @@
     totals(groups) {
       let a = 0, b = 0;
       for (const g of groups) {
+        if (g.extended && !this.extendedMode) continue;
         a += this.groupDoneCount(g);
         b += g.items.length;
       }
@@ -373,6 +455,7 @@
     timeTotals(groups) {
       let doneMins = 0, totalMins = 0;
       for (const g of groups) {
+        if (g.extended && !this.extendedMode) continue;
         const d = this.groupDoneCount(g);
         doneMins += d * g.minutesPerItem;
         totalMins += g.items.length * g.minutesPerItem;
@@ -392,7 +475,7 @@
         const entry = DCAU.getAirdateFeed().find(e => !this.done.has(e.item.id));
         return entry ? entry.item : null;
       }
-      const watchGroups = DCAU.GROUPS.filter(g => g.kind === 'watch' && (this.watchOrder === 'production' || g.ch !== 4));
+      const watchGroups = DCAU.GROUPS.filter(g => g.kind === 'watch' && (!g.extended || this.extendedMode) && (this.watchOrder === 'production' || g.ch !== 4));
       const ordered = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(watchGroups, this.watchOrder) : watchGroups;
       for (const g of ordered) {
         const item = this.firstUnfinishedInGroup(g);

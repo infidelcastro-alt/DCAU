@@ -4,35 +4,46 @@
   const DCAU = (global.DCAU = global.DCAU || {});
 
   DCAU.SHOW_FILTERS = [
-    { key: 'all',   label: 'All Shows',                  short: 'ALL',    color: '#f3eee4' },
-    { key: 'btas',  label: 'Batman: TAS',                short: 'BTAS',   color: '#e6655a' },
-    { key: 'stas',  label: 'Superman: TAS',              short: 'STAS',   color: '#eab95e' },
-    { key: 'tnba',  label: 'New Batman Adventures',      short: 'TNBA',   color: '#e8824c' },
-    { key: 'bb',    label: 'Batman Beyond',              short: 'BEYOND', color: '#f25d8e' },
-    { key: 'jl',    label: 'Justice League',             short: 'JL',     color: '#6cc4f0' },
-    { key: 'jlu',   label: 'Justice League Unlimited',   short: 'JLU',    color: '#8b80ff' },
-    { key: 'films', label: 'Films & Shorts',             short: 'FILM',   color: '#d8b36a' }
+    { key: 'all',    label: 'All Shows',                  short: 'ALL',    color: '#f3eee4' },
+    { key: 'btas',   label: 'Batman: TAS',                short: 'BTAS',   color: '#e6655a' },
+    { key: 'stas',   label: 'Superman: TAS',              short: 'STAS',   color: '#eab95e' },
+    { key: 'tnba',   label: 'New Batman Adventures',      short: 'TNBA',   color: '#e8824c' },
+    { key: 'bb',     label: 'Batman Beyond',              short: 'BEYOND', color: '#f25d8e' },
+    { key: 'static', label: 'Static Shock',               short: 'STATIC', color: '#f5d04c', extended: true },
+    { key: 'zeta',   label: 'The Zeta Project',           short: 'ZETA',   color: '#38d9a9', extended: true },
+    { key: 'jl',     label: 'Justice League',             short: 'JL',     color: '#6cc4f0' },
+    { key: 'jlu',    label: 'Justice League Unlimited',   short: 'JLU',    color: '#8b80ff' },
+    { key: 'films',  label: 'Films & Shorts',             short: 'FILM',   color: '#d8b36a' }
   ];
 
+  DCAU.getShowFilters = () => {
+    const ext = Boolean(DCAU.Store && DCAU.Store.extendedMode);
+    return DCAU.SHOW_FILTERS.filter(s => !s.extended || ext);
+  };
+
   DCAU.SHOW_BY_GROUP = {
-    first:    { key: 'films', name: 'Batman: The Dark Knight’s First Night', short: 'SHORT',  color: '#d8b36a' },
-    btas1:    { key: 'btas',  name: 'Batman: The Animated Series',           short: 'BTAS',   color: '#e6655a' },
-    btas2:    { key: 'btas',  name: 'Batman: The Animated Series',           short: 'BTAS',   color: '#e6655a' },
-    mask:     { key: 'films', name: 'Batman: Mask of the Phantasm',          short: 'FILM',   color: '#d8b36a' },
-    stas1:    { key: 'stas',  name: 'Superman: The Animated Series',         short: 'STAS',   color: '#eab95e' },
-    stas2:    { key: 'stas',  name: 'Superman: The Animated Series',         short: 'STAS',   color: '#eab95e' },
-    subzero:  { key: 'films', name: 'Batman & Mr. Freeze: SubZero',          short: 'FILM',   color: '#d8b36a' },
-    tnba:     { key: 'tnba',  name: 'The New Batman Adventures',             short: 'TNBA',   color: '#e8824c' },
-    chase:    { key: 'films', name: 'Chase Me',                              short: 'SHORT',  color: '#d8b36a' },
-    batwoman: { key: 'films', name: 'Batman: Mystery of the Batwoman',       short: 'FILM',   color: '#d8b36a' },
-    bb1:      { key: 'bb',    name: 'Batman Beyond',                         short: 'BEYOND', color: '#f25d8e' },
-    bb2:      { key: 'bb',    name: 'Batman Beyond',                         short: 'BEYOND', color: '#f25d8e' },
-    joker:    { key: 'films', name: 'Batman Beyond: Return of the Joker',    short: 'FILM',   color: '#d8b36a' },
-    tribute:  { key: 'films', name: 'Batman Beyond: 75th Anniversary Short', short: 'SHORT',  color: '#d8b36a' },
-    jl:       { key: 'jl',    name: 'Justice League',                        short: 'JL',     color: '#6cc4f0' },
-    jlu1:     { key: 'jlu',   name: 'Justice League Unlimited',              short: 'JLU',    color: '#8b80ff' },
-    jlu2:     { key: 'jlu',   name: 'Justice League Unlimited',              short: 'JLU',    color: '#8b80ff' },
-    epilogue: { key: 'jlu',   name: 'Justice League Unlimited',              short: 'JLU',    color: '#8b80ff' }
+    first:    { key: 'films',  name: 'Batman: The Dark Knight’s First Night', short: 'SHORT',  color: '#d8b36a' },
+    btas1:    { key: 'btas',   name: 'Batman: The Animated Series',           short: 'BTAS',   color: '#e6655a' },
+    btas2:    { key: 'btas',   name: 'Batman: The Animated Series',           short: 'BTAS',   color: '#e6655a' },
+    mask:     { key: 'films',  name: 'Batman: Mask of the Phantasm',          short: 'FILM',   color: '#d8b36a' },
+    stas1:    { key: 'stas',   name: 'Superman: The Animated Series',         short: 'STAS',   color: '#eab95e' },
+    stas2:    { key: 'stas',   name: 'Superman: The Animated Series',         short: 'STAS',   color: '#eab95e' },
+    subzero:  { key: 'films',  name: 'Batman & Mr. Freeze: SubZero',          short: 'FILM',   color: '#d8b36a' },
+    tnba:     { key: 'tnba',   name: 'The New Batman Adventures',             short: 'TNBA',   color: '#e8824c' },
+    chase:    { key: 'films',  name: 'Chase Me',                              short: 'SHORT',  color: '#d8b36a' },
+    batwoman: { key: 'films',  name: 'Batman: Mystery of the Batwoman',       short: 'FILM',   color: '#d8b36a' },
+    bb1:      { key: 'bb',     name: 'Batman Beyond',                         short: 'BEYOND', color: '#f25d8e' },
+    bb2:      { key: 'bb',     name: 'Batman Beyond',                         short: 'BEYOND', color: '#f25d8e' },
+    joker:    { key: 'films',  name: 'Batman Beyond: Return of the Joker',    short: 'FILM',   color: '#d8b36a' },
+    tribute:  { key: 'films',  name: 'Batman Beyond: 75th Anniversary Short', short: 'SHORT',  color: '#d8b36a' },
+    jl:       { key: 'jl',     name: 'Justice League',                        short: 'JL',     color: '#6cc4f0' },
+    jlu1:     { key: 'jlu',    name: 'Justice League Unlimited',              short: 'JLU',    color: '#8b80ff' },
+    jlu2:     { key: 'jlu',    name: 'Justice League Unlimited',              short: 'JLU',    color: '#8b80ff' },
+    epilogue: { key: 'jlu',    name: 'Justice League Unlimited',              short: 'JLU',    color: '#8b80ff' },
+    static:   { key: 'static', name: 'Static Shock',                          short: 'STATIC', color: '#f5d04c' },
+    zeta:     { key: 'zeta',   name: 'The Zeta Project',                      short: 'ZETA',   color: '#38d9a9' },
+    harley:   { key: 'films',  name: 'Batman and Harley Quinn',               short: 'FILM',   color: '#d8b36a' },
+    fatalfive:{ key: 'films',  name: 'Justice League vs. the Fatal Five',     short: 'FILM',   color: '#d8b36a' }
   };
 
   DCAU.AIRDATES = {
@@ -351,6 +362,10 @@
     'epilogue-1': '2005-07-23'
   };
 
+  if (DCAU.EXTENDED_AIRDATES) {
+    Object.assign(DCAU.AIRDATES, DCAU.EXTENDED_AIRDATES);
+  }
+
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   DCAU.formatAirdate = iso => {
@@ -374,11 +389,13 @@
     return out;
   };
 
-  let _cachedAirdateFeed = null;
+  const _airdateCache = { core: null, ext: null };
   DCAU.getAirdateFeed = () => {
-    if (_cachedAirdateFeed) return _cachedAirdateFeed;
-    const watchItems = DCAU.ALL_ITEMS.filter(i => i.kind === 'watch');
-    _cachedAirdateFeed = watchItems.map(item => {
+    const extOn = Boolean(DCAU.Store && DCAU.Store.extendedMode);
+    const key = extOn ? 'ext' : 'core';
+    if (_airdateCache[key]) return _airdateCache[key];
+    const watchItems = DCAU.ALL_ITEMS.filter(i => i.kind === 'watch' && (!i.extended || extOn));
+    _airdateCache[key] = watchItems.map(item => {
       const iso = DCAU.AIRDATES[item.id] || '9999-99-99';
       const show = DCAU.SHOW_BY_GROUP[item.groupId] || { key: 'films', name: item.group.title, short: 'DCAU', color: '#d8b36a' };
       return {
@@ -398,6 +415,6 @@
       if (a.item.group.order !== b.item.group.order) return a.item.group.order - b.item.group.order;
       return a.item.indexInGroup - b.item.indexInGroup;
     });
-    return _cachedAirdateFeed;
+    return _airdateCache[key];
   };
 })(window);

@@ -154,7 +154,7 @@
         <details>
           <summary>Colophon — Viewing order, comic covers &amp; sources</summary>
           <div class="footer-grid">
-            <p>The viewing sequence reproduces your canonical DCAU order across all four eras, films, shorts, and <em>Justice League Unlimited</em> Episode 26 (<em>Epilogue</em>) as the final curtain. <em>The New Batman Adventures</em> corresponds to Batman digital-release episodes 86–109 (numbered 1–24 here). <em>Static Shock</em>, <em>The Zeta Project</em>, and the <em>Unlimited Compendium</em> are intentionally omitted.</p>
+            <p>The viewing sequence reproduces your canonical DCAU order across all four eras, films, shorts, and <em>Justice League Unlimited</em> Episode 26 (<em>Epilogue</em>) as the final curtain. <em>The New Batman Adventures</em> corresponds to Batman digital-release episodes 86–109 (numbered 1–24 here). Core Bruce Timm canon is active by default; enable the opt-in <strong>Extended DCAU</strong> toggle in Episodes &amp; Films to add <em>Static Shock</em>, <em>The Zeta Project</em>, <em>Batman and Harley Quinn</em>, and <em>Justice League vs. the Fatal Five</em>.</p>
             <p>The <strong>Comic Vault</strong> includes all six collected editions plus the <em>Return of the Joker</em> single issue, displaying 226 individual issue covers stored locally for offline browsing. Estimated times use 22 min per episode, official film/short runtimes, and ~15 min per comic issue.</p>
             <p>Progress, personal notes, 5-star ratings, favorites, and completion timestamps save automatically in your browser and cache offline via Service Worker. Use Quick Sync Code or JSON backup anytime to move across devices.</p>
             <p class="footer-links"><strong>Guides:</strong>
@@ -261,9 +261,18 @@
     <button type="button" id="toastUndo" class="toast-undo hidden">Undo</button>
   </div>
 
+  <!-- Service Worker Live Update Banner -->
+  <div id="swUpdateToast" class="toast sw-update-toast hidden" role="status" aria-live="polite">
+    <span>New Vault update ready</span>
+    <button type="button" id="swRefreshBtn" class="toast-undo">Refresh</button>
+    <button type="button" id="swDismissBtn" class="sw-dismiss-btn" aria-label="Dismiss update notice">×</button>
+  </div>
+
   <!-- Modular Application Scripts -->
   <script defer src="js/data.js"></script>
+  <script defer src="js/extended.js"></script>
   <script defer src="js/airdates.js"></script>
+  <script defer src="js/qr.js"></script>
   <script defer src="js/issue-covers.js"></script>
   <script defer src="js/icons.js"></script>
   <script defer src="js/utils.js"></script>

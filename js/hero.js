@@ -74,7 +74,7 @@
 
     const epGroup = GROUP_MAP.get('epilogue');
     const epDone = Store.done.has('epilogue-1');
-    const remBeforeEp = ALL_ITEMS.filter(i => i.ch !== 4 && !Store.done.has(i.id)).length;
+    const remBeforeEp = ALL_ITEMS.filter(i => i.ch !== 4 && (!i.extended || Store.extendedMode) && !Store.done.has(i.id)).length;
     const nw = Store.nextWatch();
 
     const primaryHeroCTA = doneAll > 0 && nw

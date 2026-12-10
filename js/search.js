@@ -9,7 +9,8 @@
     { id: 'act-queues',   title: 'Open Storyline Binge Queues',       sub: '10 character & storyline playlists', keywords: 'queues playlists binge watch order storylines', badge: 'View', color: '#8b80ff', run: () => { DCAU.Store.treeTab = 'queues'; DCAU.App.navigate('tree'); } },
     { id: 'act-dossiers', title: 'Open Watchtower Character Dossiers', sub: '15 iconic heroes & villains with voice cast tributes', keywords: 'characters dossiers cast voice actors villains heroes', badge: 'View', color: '#fb923c', run: () => { DCAU.Store.treeTab = 'dossiers'; DCAU.App.navigate('tree'); } },
     { id: 'act-stats',    title: 'Open Stats, Pace & Milestones',     sub: 'Completion rings, runtime, and Watchtower ranks', keywords: 'stats pace progress milestones rings telemetry', badge: 'View', color: '#ef6356', run: () => DCAU.App.navigate('stats') },
-    { id: 'act-sync',     title: 'Quick Sync Code (Phone ↔ PC)',      sub: 'Copy or paste compact DCAU1 progress code', keywords: 'sync code phone mobile transfer backup', badge: 'Tool', color: '#4ade80', run: () => DCAU.App.showSyncCodeModal() },
+    { id: 'act-sync',     title: 'Transfer Progress (Link & QR)',     sub: 'Instant phone ↔ PC transfer link, QR code & sync code', keywords: 'sync code phone mobile qr transfer link backup', badge: 'Tool', color: '#4ade80', run: () => DCAU.App.showSyncCodeModal() },
+    { id: 'act-ext',      title: 'Toggle Extended DCAU',              sub: 'Include Static Shock, The Zeta Project & 2017/2019 films', keywords: 'extended static shock zeta project harley quinn fatal five canon', badge: 'Mode', color: '#f5d04c', run: () => { const on = DCAU.Store.toggleExtendedMode(); DCAU.App.toast(on ? 'Extended DCAU ON — Static Shock, Zeta Project & films added (+80).' : 'Core Bruce Timm Canon active.'); } },
     { id: 'act-dossier',  title: 'Download Watchtower Dossier (.png)', sub: 'Export shareable dark-deco progress poster card', keywords: 'download export poster card png dossier share', badge: 'Export', color: '#f0be5b', run: () => DCAU.exportDossierPNG && DCAU.exportDossierPNG() }
   ];
 
@@ -94,9 +95,10 @@
         }
       }
 
-      // 2. All 539 Episodes, Films & Comics (with Story Arc & Thread indexing!)
+      // 2. All active Episodes, Films & Comics (with Story Arc & Thread indexing!)
       if (this.scope !== 'commands') {
         for (const item of ALL_ITEMS) {
+          if (item.extended && !Store.extendedMode) continue;
           if (this.scope === 'remaining' && Store.done.has(item.id)) continue;
           if (this.scope === 'watch' && item.kind !== 'watch') continue;
           if (this.scope === 'read' && item.kind !== 'read') continue;

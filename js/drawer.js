@@ -164,6 +164,7 @@
               ${item.kind === 'watch' && DCAU.AIRDATES && DCAU.AIRDATES[id]
                 ? `<span class="pill-chip">${esc(DCAU.formatAirdate(DCAU.AIRDATES[id]))}</span>`
                 : (cred ? `<span class="pill-chip">${esc(cred.year)}</span>` : '')}
+              ${g.extended ? `<span class="pill-chip" style="color:var(--gold);border-color:color-mix(in oklab,var(--gold) 45%,var(--line))">Extended DCAU</span>` : ''}
               ${isDone
                 ? `<span class="pill-chip" style="color:var(--ok);border-color:color-mix(in oklab,var(--ok) 40%,var(--line))">${ICONS.check} ${completedDate ? formatDate(completedDate) : 'Completed'}</span>`
                 : '<span class="pill-chip">Unfinished</span>'}
@@ -184,6 +185,17 @@
 
         ${showCatchUp ? `<button type="button" class="drawer-catchup-btn" data-catchup-to="${id}">${ICONS.check}<span>Mark all up to here (#1–${item.indexInGroup + 1}) ${item.kind === 'watch' ? 'watched' : 'read'}</span></button>` : ''}
 
+        ${g.shop ? `
+          <div class="drawer-own-card">
+            <div class="drawer-own-info">
+              <span class="sec-label">${item.kind === 'watch' ? 'Where to Own / Watch' : 'Collected Physical Edition'}</span>
+              <strong>${esc(g.shop.edition || g.title)}</strong>
+            </div>
+            <a class="shop-link drawer-own-btn" href="${esc(g.shop.url)}" target="_blank" rel="noopener sponsored">
+              <span>${esc(g.shop.label)}</span>${ICONS.external}
+            </a>
+          </div>` : ''}
+
         ${continuityHTML}
 
         <div class="drawer-section">
@@ -203,13 +215,6 @@
           </div>
           <textarea id="drawerNote" class="note-textarea" placeholder="Favorite quotes, animation highlights, comic art impressions, or continuity thoughts…">${esc(note)}</textarea>
         </div>
-
-        ${g.shop ? `
-          <div class="drawer-shop-wrap">
-            <a class="shop-link drawer-shop-link" href="${esc(g.shop.url)}" target="_blank" rel="noopener sponsored">
-              <span>${esc(g.shop.label)}</span>${ICONS.external}
-            </a>
-          </div>` : ''}
       </div>
 
       <div class="drawer-foot">
