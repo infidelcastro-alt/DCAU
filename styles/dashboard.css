@@ -7,13 +7,13 @@
 }
 
 .dash-card {
-  background: var(--panel);
+  background: color-mix(in oklab, var(--panel) 58%, transparent);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 22px;
   display: grid;
   gap: 16px;
-  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: none;
 }
 
 .dash-card-head {
@@ -89,8 +89,8 @@
 .curate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .curate-stat {
   padding: 13px;
-  border-radius: 12px;
-  background: var(--bg);
+  border-radius: var(--radius-sm);
+  background: transparent;
   border: 1px solid var(--line);
   display: grid;
   gap: 2px;
@@ -106,7 +106,7 @@
 }
 
 .ch-ring-card {
-  background: var(--panel);
+  background: color-mix(in oklab, var(--panel) 54%, transparent);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 18px;
@@ -115,7 +115,7 @@
   text-align: left;
   align-items: start;
   justify-content: stretch;
-  transition: border-color 0.18s, transform 0.2s var(--ease-out);
+  transition: border-color 0.18s, background-color 0.18s, transform 0.2s var(--ease-out);
 }
 .ch-ring-card:hover:not(:disabled) {
   border-color: var(--c);

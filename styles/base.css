@@ -32,16 +32,16 @@ a:hover { text-decoration: underline; }
 }
 .skip-link:focus { left: 16px; }
 
-/* Restrained Atmospheric Era Wash & Subtle Film Grain */
+/* Whisper-Quiet Atmospheric Wash & Subtle Film Grain */
 .ambient-glow {
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(82% 54% at 50% -10%, color-mix(in oklab, var(--sky) 68%, transparent) 0%, transparent 66%),
-    radial-gradient(50% 42% at 90% 12%, color-mix(in oklab, var(--accent) 11%, transparent) 0%, transparent 70%),
-    radial-gradient(48% 40% at 10% 90%, color-mix(in oklab, var(--gold) 6%, transparent) 0%, transparent 72%);
+    radial-gradient(76% 48% at 50% -14%, color-mix(in oklab, var(--sky) 38%, transparent) 0%, transparent 64%),
+    radial-gradient(44% 36% at 90% 10%, color-mix(in oklab, var(--accent) 5%, transparent) 0%, transparent 72%),
+    radial-gradient(42% 36% at 10% 90%, color-mix(in oklab, var(--gold) 3.5%, transparent) 0%, transparent 74%);
   transition: background 0.7s var(--ease-out);
 }
 .film-grain {
@@ -49,7 +49,7 @@ a:hover { text-decoration: underline; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.028;
+  opacity: 0.02;
   background-image: radial-gradient(rgba(255, 255, 255, 0.8) 0.5px, transparent 0.5px);
   background-size: 4px 4px;
 }
@@ -138,21 +138,21 @@ button.primary:hover:not(:disabled) {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 6px 13px;
+  min-height: 34px;
+  padding: 5px 12px;
   border-radius: var(--radius-sm);
-  border: 1px solid color-mix(in oklab, var(--gold) 44%, var(--line));
-  background: color-mix(in oklab, var(--gold) 9%, transparent);
+  border: 1px solid color-mix(in oklab, var(--gold) 34%, var(--line));
+  background: transparent;
   color: var(--gold);
   font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 550;
+  letter-spacing: 0.015em;
   text-decoration: none;
   white-space: nowrap;
   transition: background-color 0.16s, border-color 0.16s, color 0.16s;
 }
 .shop-link:hover {
-  background: color-mix(in oklab, var(--gold) 18%, transparent);
+  background: color-mix(in oklab, var(--gold) 10%, transparent);
   border-color: var(--gold);
   color: #f9e4b2;
   text-decoration: none;
@@ -164,10 +164,10 @@ button.primary:hover:not(:disabled) {
 /* Sharp Hairline Segmented Controls */
 .seg {
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   gap: 2px;
   border-radius: var(--radius-sm);
-  background: rgba(243, 238, 228, 0.03);
+  background: transparent;
   border: 1px solid var(--line);
 }
 .seg button {
@@ -178,13 +178,13 @@ button.primary:hover:not(:disabled) {
   background: transparent;
   color: var(--muted);
   font-size: 12.5px;
-  font-weight: 550;
+  font-weight: 500;
 }
-.seg button:hover:not(:disabled) { color: var(--text); background: rgba(243, 238, 228, 0.04); }
+.seg button:hover:not(:disabled) { color: var(--text); background: rgba(243, 238, 228, 0.035); }
 .seg button.selected {
-  background: rgba(243, 238, 228, 0.11);
+  background: rgba(243, 238, 228, 0.095);
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* Hairline Progress Bar */
@@ -554,7 +554,7 @@ button.primary:hover:not(:disabled) {
 /* ==================== FULL-WIDTH WIDESCREEN EDITORIAL STAGE ==================== */
 .stage {
   min-width: 0;
-  padding: clamp(22px, 3vw, 42px) clamp(16px, 2.8vw, 40px) 80px;
+  padding: clamp(26px, 3.4vw, 48px) clamp(16px, 2.8vw, 40px) 88px;
 }
 .stage-inner {
   max-width: 1400px;

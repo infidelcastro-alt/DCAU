@@ -559,6 +559,11 @@
         if (menu && menu.open && (!menu.contains(e.target) || e.target.closest('.menu-pop button'))) {
           menu.open = false;
         }
+        document.querySelectorAll('details.watch-options-pop[open]').forEach(pop => {
+          if (!pop.contains(e.target) || e.target.closest('.watch-options-menu button')) {
+            pop.open = false;
+          }
+        });
 
         // Dismiss in-tree search dropdown when clicking outside .tree-search-box
         if (DCAU.ReadingTree && DCAU.ReadingTree.searchQuery && !e.target.closest('.tree-search-box')) {
@@ -1136,7 +1141,11 @@
         }
 
         // Backup Menu Actions
-        if (e.target.closest('#syncCodeBtn')) { this.showSyncCodeModal(); return; }
+        if (e.target.closest('#syncCodeBtn') || e.target.closest('[data-open-sync]')) {
+          document.querySelectorAll('details.watch-options-pop[open]').forEach(d => { d.open = false; });
+          this.showSyncCodeModal();
+          return;
+        }
         if (e.target.closest('#exportBtn')) { this.exportBackup(); return; }
         if (e.target.closest('#importBtn')) { $('fileInput').click(); return; }
         if (e.target.closest('#shortcutsBtn')) { this.showShortcutsModal(); return; }

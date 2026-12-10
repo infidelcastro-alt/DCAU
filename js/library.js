@@ -316,10 +316,10 @@
         ${coverHTML(g)}
         <div class="series-meta">
           <div class="series-title-line">
-            ${prodMeta ? `<span class="prod-slot-badge">#${String(slotDisplay).padStart(2, '0')} · ${esc(prodMeta.years)}</span>` : ''}
+            ${prodMeta ? `<span class="prod-slot-badge">${String(slotDisplay).padStart(2, '0')} · ${esc(prodMeta.years)}</span>` : ''}
             <strong>${nice(g.title)}</strong>
             <span class="media-tag">${esc(g.mediaBadge)}</span>
-            ${prodMeta && prodMeta.diff ? `<span class="prod-diff-pill">✦ ${esc(prodMeta.diff)}</span>` : ''}
+            ${prodMeta && prodMeta.diff ? `<span class="prod-diff-pill">${esc(prodMeta.diff)}</span>` : ''}
           </div>
           <small>${nice(g.sub)} · ${doneCnt === len ? formatDuration(len * g.minutesPerItem) + ' complete' : formatDuration(remMins) + ' remaining'}</small>
         </div>
@@ -758,9 +758,9 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <p class="lab">${headLabel}</p>
+          <p class="lab">${headLabel}${Store.extendedMode ? ' · Extended DCAU' : ''}</p>
           <h1>Episodes &amp; Films</h1>
-          <p>${wDone} of ${wTot} watched · ${formatDuration(wTime.doneMins)} invested · ${formatDuration(wTime.remMins)} remaining${Store.extendedMode ? ' (Core + Extended DCAU).' : ' across Core Bruce Timm canon.'}</p>
+          <p>${wDone} / ${wTot} watched · ${formatDuration(wTime.doneMins)} invested · ${formatDuration(wTime.remMins)} left</p>
         </div>
         <div class="page-head-right">
           <div class="seg" role="group" aria-label="Watch list order">
@@ -768,22 +768,35 @@
             <button type="button" class="${isProd ? 'selected' : ''}" data-watch-order="production">Production</button>
             <button type="button" class="${isAirdate ? 'selected' : ''}" data-watch-order="airdate">Airdate Feed</button>
           </div>
-          <button type="button" class="ext-dcau-btn ${Store.extendedMode ? 'active' : ''}" data-toggle-extended="1" aria-pressed="${Store.extendedMode}" title="Include Static Shock, The Zeta Project, Batman and Harley Quinn &amp; Justice League vs. the Fatal Five">
-            <span class="ext-dot"></span><span>${Store.extendedMode ? 'Extended DCAU: ON (+80)' : '+ Extended DCAU'}</span>
-          </button>
-          ${!isAirdate ? `<button type="button" id="toggleAllWatchGroups" data-mode="${allOpen ? 'collapse' : 'expand'}">${allOpen ? 'Collapse all' : 'Expand all'}</button>` : ''}
+          <details class="watch-options-pop">
+            <summary class="watch-options-trigger ${Store.extendedMode ? 'has-ext' : ''}" aria-label="Watch list options">
+              <span>Options</span>${ICONS.chevronDown}
+            </summary>
+            <div class="menu-pop watch-options-menu" role="menu">
+              <button type="button" data-toggle-extended="1" aria-pressed="${Store.extendedMode}">
+                <span class="opt-label">Extended DCAU (+80)<small>Static Shock, Zeta &amp; films</small></span>
+                <span class="opt-state ${Store.extendedMode ? 'on' : ''}">${Store.extendedMode ? 'ON' : 'OFF'}</span>
+              </button>
+              <button type="button" data-toggle-spoiler="1" aria-pressed="${Store.spoilerShield}">
+                <span class="opt-label">Spoiler Shield<small>Classify unwatched twists</small></span>
+                <span class="opt-state ${Store.spoilerShield ? 'on' : ''}">${Store.spoilerShield ? 'ON' : 'OFF'}</span>
+              </button>
+              ${!isAirdate ? `
+                <div class="menu-divider"></div>
+                <button type="button" id="toggleAllWatchGroups" data-mode="${allOpen ? 'collapse' : 'expand'}">
+                  <span class="opt-label">${allOpen ? 'Collapse all series' : 'Expand all series'}</span>
+                </button>` : ''}
+              <div class="menu-divider"></div>
+              <button type="button" data-open-sync="1">
+                <span class="opt-label">Transfer Progress<small>QR code &amp; sync link</small></span>
+              </button>
+            </div>
+          </details>
         </div>
       </div>
 
-      ${isProd ? `
-        <div class="order-banner" role="note">
-          <strong>Production Order active:</strong> <em>Batman Beyond</em> &amp; <em>Return of the Joker</em> precede <em>Justice League</em>, <em>TNBA</em> &amp; <em>Batman Beyond</em> follow WB production numbering (ending on <em>Mad Love</em> &amp; <em>Countdown</em>), and <em>Epilogue</em> sits in its original JLU Episode 26 slot. All checkmarks stay synced across all three orders.
-        </div>` : ''}
-
-      ${isAirdate ? `
-        <div class="order-banner" role="note">
-          <strong>Interleaved Airdate Feed:</strong> All ${wTot} episodes, films &amp; shorts sorted chronologically by original US release date, color-coded by series, with same-day ties sorted alphabetically by show. Use the year or show filters below to jump straight to any era.
-        </div>` : ''}
+      ${isProd ? `<p class="order-caption">WB Production Order — <em>Batman Beyond</em> precedes <em>Justice League</em> · <em>TNBA</em> &amp; <em>Beyond</em> follow studio production numbers · <em>Epilogue</em> sits at JLU Ep. 26.</p>` : ''}
+      ${isAirdate ? `<p class="order-caption">Original US Release Feed — All ${wTot} screen entries sorted chronologically, with same-day ties ordered alphabetically by series.</p>` : ''}
 
       <div class="toolbar watch-toolbar ${Store.watchFiltersOpen ? 'filters-open' : ''}">
         <div class="watch-mobile-bar">
@@ -911,7 +924,7 @@
         <div>
           <p class="lab">Collected Editions &amp; Issue Gallery</p>
           <h1>Comic Vault</h1>
-          <p>${rDone} of ${rTot} issues read · ${formatDuration(rTime.remMins)} remaining. Click any cover for full-size art, ratings &amp; notes, or tap the top-right check badge to mark read.</p>
+          <p>${rDone} / ${rTot} issues read · ${formatDuration(rTime.remMins)} remaining</p>
         </div>
         <div class="page-head-right">
           <div class="seg" role="group" aria-label="Display style">

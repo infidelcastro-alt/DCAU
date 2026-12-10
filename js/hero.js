@@ -134,7 +134,7 @@
               <span>313 Screen · 226 Comics · 60 Arcs</span>
             </div>
             <h1>The Animated<br>Universe</h1>
-            <p class="cinema-sub">A canonical screening room, 226-issue visual comic vault, and interactive continuity archive spanning the noir shadows of Gotham to the neon skyline of tomorrow.</p>
+            <p class="cinema-sub">Every episode, film, and tie-in comic from Gotham’s noir skies to Neo-Gotham.</p>
             <div class="hero-cta-row">
               ${primaryHeroCTA}
               <button type="button" class="hero-cta-secondary" data-route="tree">${ICONS.compass}<span>Continuity Tree</span></button>

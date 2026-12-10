@@ -11,19 +11,19 @@
   --ink: #0a0908;
 
   /* Deep Gallery Obsidian Surfaces */
-  --bg: #050608;
-  --bg-deep: #030406;
+  --bg: #07080b;
+  --bg-deep: #040507;
   --rail: #090a0e;
-  --panel: #0d0e13;
-  --panel-2: #13151d;
-  --raised: #1a1d28;
-  --glass: rgba(8, 9, 13, 0.82);
-  --line: rgba(243, 238, 228, 0.085);
-  --line2: rgba(243, 238, 228, 0.17);
-  --muted: #8d8a84;
-  --muted-dim: #5e5c58;
-  --sky: #3d1518;
-  --far: #100c0f;
+  --panel: #0c0d11;
+  --panel-2: #12141a;
+  --raised: #181b23;
+  --glass: rgba(7, 8, 11, 0.86);
+  --line: rgba(243, 238, 228, 0.072);
+  --line2: rgba(243, 238, 228, 0.145);
+  --muted: #8a8780;
+  --muted-dim: #5a5853;
+  --sky: #251316;
+  --far: #0e0b0d;
 
   --ok: #5cd68d;
   --warn: #e9b949;
@@ -40,25 +40,25 @@
   --nav-h: 64px;
   --radius-xs: 3px;
   --radius-sm: 5px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
+  --radius-md: 7px;
+  --radius-lg: 9px;
+  --radius-xl: 11px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-card: 0 24px 60px -28px rgba(0, 0, 0, 0.94);
-  --shadow-cover: 0 20px 42px -16px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(243, 238, 228, 0.1);
-  --shadow-pop: 0 36px 96px rgba(0, 0, 0, 0.9);
+  --shadow-card: 0 18px 44px -28px rgba(0, 0, 0, 0.85);
+  --shadow-cover: 0 20px 42px -16px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(243, 238, 228, 0.09);
+  --shadow-pop: 0 30px 80px rgba(0, 0, 0, 0.92);
 }
 
 @supports (color: oklch(0 0 0)) {
   :root {
-    --bg: oklch(0.105 0.006 var(--h));
-    --bg-deep: oklch(0.082 0.005 var(--h));
-    --rail: oklch(0.118 0.007 var(--h));
-    --panel: oklch(0.142 0.009 var(--h));
-    --panel-2: oklch(0.172 0.011 var(--h));
-    --raised: oklch(0.21 0.013 var(--h));
-    --sky: oklch(0.31 0.095 var(--h));
-    --far: oklch(0.155 0.022 var(--h));
+    --bg: oklch(0.102 0.004 var(--h));
+    --bg-deep: oklch(0.08 0.003 var(--h));
+    --rail: oklch(0.114 0.005 var(--h));
+    --panel: oklch(0.136 0.006 var(--h));
+    --panel-2: oklch(0.164 0.007 var(--h));
+    --raised: oklch(0.198 0.009 var(--h));
+    --sky: oklch(0.24 0.048 var(--h));
+    --far: oklch(0.14 0.012 var(--h));
   }
 }
