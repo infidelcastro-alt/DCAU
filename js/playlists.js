@@ -10,7 +10,7 @@
       tagline: 'The acclaimed political thriller spanning STAS, Justice League, JLU, and Epilogue.',
       color: '#8b80ff',
       threadId: 'cadmus',
-      arcIds: ['arc-legacy', 'arc-origins', 'arc-betterworld', 'arc-starcrossed', 'arc-init', 'arc-symmetry', 'arc-doomsday', 'arc-taskforcex', 'arc-question', 'arc-flashpoint', 'arc-divided', 'arc-epilogue']
+      arcIds: ['arc-legacy', 'arc-origins', 'arc-betterworld', 'arc-starcrossed', 'arc-init', 'arc-symmetry', 'arc-darkheart', 'arc-doomsday', 'arc-taskforcex', 'arc-question', 'arc-flashpoint', 'arc-divided', 'arc-epilogue']
     },
     {
       id: 'freeze',

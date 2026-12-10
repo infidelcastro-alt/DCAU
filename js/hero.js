@@ -131,7 +131,7 @@
               <i></i>
               <span>Era ${ch.tag} · ${esc(ch.name)}</span>
               <span class="sep">/</span>
-              <span>313 Screen · 226 Comics · 59 Arcs</span>
+              <span>313 Screen · 226 Comics · 60 Arcs</span>
             </div>
             <h1>The Animated<br>Universe</h1>
             <p class="cinema-sub">A canonical screening room, 226-issue visual comic vault, and interactive continuity archive spanning the noir shadows of Gotham to the neon skyline of tomorrow.</p>

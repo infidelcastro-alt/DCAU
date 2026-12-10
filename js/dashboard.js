@@ -16,7 +16,7 @@
         <div>
           <p class="lab">Chronology, Storylines &amp; Watchtower Files</p>
           <h1>Continuity Tree</h1>
-          <p>Trace 59 canonical arcs, 53 annotated continuity links, 10 storyline queues, and 15 Watchtower character dossiers.</p>
+          <p>Trace 60 canonical arcs, 55 annotated continuity links, 10 storyline queues, and 15 Watchtower character dossiers.</p>
         </div>
         <div class="page-head-right">
           <div class="seg" role="tablist" aria-label="Continuity Tree mode">

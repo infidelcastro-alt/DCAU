@@ -32,7 +32,7 @@
     jokerc:   { year: '2001', creators: ['Hilary J. Bader', 'Paul Dini', 'Craig Rousseau'], role: 'Adapted by Hilary J. Bader from Paul Dini’s screenplay' }
   };
 
-  /* Exact episode / arc credits for all 59 canonical Story Arcs (verified DCAU credits) */
+  /* Exact episode / arc credits for all 60 canonical Story Arcs (verified DCAU credits) */
   const ARC_CREDITS = {
     'arc-first':        { year: '1991', writer: 'Bruce Timm & Eric Radomski', director: 'Bruce Timm & Eric Radomski', creators: ['Bruce Timm', 'Eric Radomski'] },
     'arc-twoface':      { year: '1992', writer: 'Randy Rogel (Story: Alan Burnett)', director: 'Kevin Altieri', creators: ['Alan Burnett', 'Kevin Altieri'] },
@@ -80,6 +80,7 @@
 
     'arc-init':         { year: '2004', writer: 'Stan Berkowitz', director: 'Joaquim Dos Santos', creators: ['Dwayne McDuffie', 'Joaquim Dos Santos'] },
     'arc-symmetry':     { year: '2004', writer: 'Robert Goodman (Story: Stan Berkowitz)', director: 'Dan Riba', creators: ['Dan Riba', 'Dwayne McDuffie'] },
+    'arc-darkheart':    { year: '2004', writer: 'Warren Ellis', director: 'Dan Riba', creators: ['Dan Riba', 'Dwayne McDuffie'] },
     'arc-wakethedead':  { year: '2004', writer: 'Dwayne McDuffie', director: 'Joaquim Dos Santos', creators: ['Dwayne McDuffie', 'Joaquim Dos Santos'] },
     'arc-oncefuture':   { year: '2005', writer: 'Dwayne McDuffie', director: 'Joaquim Dos Santos', creators: ['Dwayne McDuffie', 'Joaquim Dos Santos'] },
     'arc-doomsday':     { year: '2005', writer: 'Robert Goodman', director: 'Dan Riba', creators: ['Dan Riba', 'Dwayne McDuffie'] },

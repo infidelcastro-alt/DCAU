@@ -78,9 +78,10 @@
     'arc-wildcards':    { title: 'Wild Cards (Parts 1–2)', items: ['jl-47', 'jl-48'], threads: ['joker'], blurb: 'Joker & Harley hijack Las Vegas with Ace and the Royal Flush Gang.' },
     'arc-starcrossed':  { title: 'Starcrossed (1–3)', items: ['jl-50', 'jl-51', 'jl-52'], threads: ['cadmus', 'hawkgirl'], star: true, spoiler: true, blurb: 'The Thanagarian invasion shatters Hawkgirl’s place on Earth and accelerates Project Cadmus.' },
 
-    // Column 5: Justice League Unlimited (12 watch)
+    // Column 5: Justice League Unlimited (13 watch)
     'arc-init':         { title: 'Initiation', items: ['jlu1-1'], threads: ['cadmus'], blurb: 'The League expands into a global Watchtower force — alarming world governments.' },
     'arc-symmetry':     { title: 'Fearful Symmetry', items: ['jlu1-6'], threads: ['cadmus'], blurb: 'Supergirl’s clone Galatea reveals Project Cadmus’ hidden metahuman program.' },
+    'arc-darkheart':    { title: 'Dark Heart', items: ['jlu1-10'], threads: ['cadmus'], spoiler: true, blurb: 'The League fires the Watchtower fusion cannon at Earth for the first time — and General Eiling confiscates the alien Dark Heart nanotech for Project Cadmus.' },
     'arc-wakethedead':  { title: 'Wake the Dead', items: ['jlu1-11'], threads: ['hawkgirl'], spoiler: true, blurb: 'A resurrected Grundy forces Shayera Hol out of exile and back onto the League.' },
     'arc-oncefuture':   { title: 'Once & Future Thing (1–2)', items: ['jlu1-12', 'jlu1-13'], threads: ['batfam'], blurb: 'Time-travel crossover bridging the Justice League directly into Neo-Gotham.' },
     'arc-doomsday':     { title: 'The Doomsday Sanction', items: ['jlu1-16'], threads: ['cadmus', 'lords'], spoiler: true, blurb: 'Batman confronts Amanda Waller — revealing she knows his secret identity and the Justice Lords.' },
@@ -113,7 +114,7 @@
 
     { id: 'ag-jl',     title: 'Justice League',              color: '#6cc4f0', kind: 'watch', x: 984,  y: 94,  nodes: ['arc-origins','arc-injustice','arc-twilight','arc-betterworld','arc-terror','arc-wildcards','arc-starcrossed'] },
 
-    { id: 'ag-jlu',    title: 'Justice League Unlimited',    color: '#7c8cf8', kind: 'watch', x: 1302, y: 44,  nodes: ['arc-init','arc-symmetry','arc-wakethedead','arc-oncefuture','arc-doomsday','arc-taskforcex','arc-huntersmoon','arc-question','arc-flashpoint','arc-divided','arc-ancient','arc-destroyer'] },
+    { id: 'ag-jlu',    title: 'Justice League Unlimited',    color: '#7c8cf8', kind: 'watch', x: 1302, y: 44,  nodes: ['arc-init','arc-symmetry','arc-darkheart','arc-wakethedead','arc-oncefuture','arc-doomsday','arc-taskforcex','arc-huntersmoon','arc-question','arc-flashpoint','arc-divided','arc-ancient','arc-destroyer'] },
 
     { id: 'ag-bb',     title: 'Batman Beyond',               color: '#f25d8e', kind: 'watch', x: 1620, y: 94,  nodes: ['arc-rebirth','arc-meltdown','arc-outofpast','arc-thecall','arc-rotj'] },
     { id: 'ag-bb-c',   title: 'Beyond Comic Tie',            color: '#c46df2', kind: 'read',  x: 1620, y: 432, nodes: ['arc-rotj-comic'] },
@@ -187,7 +188,9 @@
     { from: 'arc-legacy',      to: 'arc-origins',     thread: 'cadmus',   color: '#8b80ff', midRatio: 0.62, why: 'Humanity’s fear after Legacy accelerates global disarmament—leaving Earth exposed to the Imperium.' },
     { from: 'arc-betterworld', to: 'arc-symmetry',    thread: 'cadmus',   color: '#8b80ff', midRatio: 0.44, why: 'Fearing a rogue Justice League, Project Cadmus clones Supergirl into Galatea as a living countermeasure.' },
     { from: 'arc-starcrossed', to: 'arc-init',        thread: 'cadmus',   color: '#8b80ff', midRatio: 0.48, why: 'The Thanagarian invasion prompts the League to build an orbital Watchtower with a binary fusion cannon—alarming Cadmus.' },
+    { from: 'arc-init',        to: 'arc-darkheart',   thread: 'cadmus',   color: '#8b80ff', loopRight: 28, why: 'To stop the self-replicating Dark Heart, the League fires the Watchtower’s orbital fusion cannon at Earth—alarming the military while General Eiling salvages the alien tech for Cadmus.' },
     { from: 'arc-symmetry',    to: 'arc-doomsday',    thread: 'cadmus',   color: '#8b80ff', loopLeft: 14, why: 'Cadmus’ cloning program escalates from Galatea to weaponizing Doomsday himself.' },
+    { from: 'arc-darkheart',   to: 'arc-doomsday',    thread: 'cadmus',   color: '#8b80ff', loopLeft: 28, spoiler: true, why: 'Alarmed by the League’s orbital weapon in Dark Heart, General Eiling and Cadmus escalate their contingency plans with Doomsday.' },
     { from: 'arc-doomsday',    to: 'arc-taskforcex',  thread: 'cadmus',   color: '#8b80ff', vertical: true, why: 'With tensions boiling, Waller dispatches covert supervillains to steal the Annihilator armor from the Watchtower.' },
     { from: 'arc-taskforcex',  to: 'arc-question',    thread: 'cadmus',   color: '#8b80ff', loopRight: 14, why: 'Investigating Cadmus’ raids, The Question uncovers the direct link between Luthor, Cadmus, and the Justice Lords.' },
     { from: 'arc-question',    to: 'arc-flashpoint',  thread: 'cadmus',   color: '#8b80ff', vertical: true, spoiler: true, why: 'Luthor hijacks the Watchtower’s fusion cannon and fires on Cadmus HQ—making the League look like the Justice Lords.' },
