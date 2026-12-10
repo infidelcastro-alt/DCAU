@@ -35,6 +35,8 @@
     watchEra: 'all',        // 'all' | 0 | 1 | 2 | 3 | 4
     watchFilter: 'all',     // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
     watchSearch: '',
+    airdateYear: 'all',     // 'all' | '1991'..'2014'
+    airdateShow: 'all',     // 'all' | 'btas' | 'stas' | 'tnba' | 'bb' | 'jl' | 'jlu' | 'films'
     openWatchGroups: new Set(),
 
     comicEdition: 'all',    // 'all' | 'ba' | 'bra' | 'sa1' | 'sa2' | 'ga' | 'bb' | 'jokerc'
@@ -89,7 +91,7 @@
       this.done = new Set((Array.isArray(d.done) ? d.done : []).filter(id => typeof id === 'string' && valid.has(id)));
       this.activeChapter = Number.isInteger(d.active) && d.active >= 0 && d.active < 4 ? d.active : 0;
       this.spoilerShield = Boolean(d.spoilerShield);
-      this.watchOrder = d.watchOrder === 'production' ? 'production' : 'chronological';
+      this.watchOrder = (d.watchOrder === 'production' || d.watchOrder === 'airdate') ? d.watchOrder : 'chronological';
       this.updatedAt = Number(d.updatedAt) || 0;
 
       this.completedAt = {};
@@ -266,7 +268,7 @@
     },
 
     setWatchOrder(mode) {
-      const next = mode === 'production' ? 'production' : 'chronological';
+      const next = (mode === 'production' || mode === 'airdate') ? mode : 'chronological';
       if (this.watchOrder === next) return;
       this.watchOrder = next;
       this.save();
@@ -385,6 +387,10 @@
     },
 
     nextWatch() {
+      if (this.watchOrder === 'airdate' && DCAU.getAirdateFeed) {
+        const entry = DCAU.getAirdateFeed().find(e => !this.done.has(e.item.id));
+        return entry ? entry.item : null;
+      }
       const watchGroups = DCAU.GROUPS.filter(g => g.kind === 'watch' && (this.watchOrder === 'production' || g.ch !== 4));
       const ordered = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(watchGroups, this.watchOrder) : watchGroups;
       for (const g of ordered) {

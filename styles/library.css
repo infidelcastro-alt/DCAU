@@ -948,6 +948,149 @@
 }
 .order-banner strong { color: var(--gold); }
 
+/* ==================== INTERLEAVED COLOR-CODED AIRDATE FEED ==================== */
+.show-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.show-pill-btn.active {
+  background: color-mix(in oklab, var(--sc, var(--accent)) 18%, var(--panel-2));
+  border-color: var(--sc, var(--accent));
+}
+.show-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sc, var(--text));
+  box-shadow: 0 0 8px color-mix(in oklab, var(--sc, var(--text)) 65%, transparent);
+  flex: none;
+}
+
+.feed-year-group {
+  display: grid;
+  gap: 10px;
+}
+.feed-year-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.feed-year-head h2 {
+  font: 800 28px / 0.96 var(--heading);
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.feed-year-head small {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.feed-list {
+  display: grid;
+  gap: 6px;
+}
+.feed-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px 6px 11px;
+  border-radius: 9px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--sc, var(--accent));
+  transition: border-color 0.14s, background-color 0.14s;
+}
+.feed-row:hover {
+  background: var(--panel-2);
+  border-color: color-mix(in oklab, var(--sc, var(--accent)) 45%, var(--line2));
+  border-left-color: var(--sc, var(--accent));
+}
+.feed-row.done {
+  background: color-mix(in oklab, var(--ok) 6%, var(--panel));
+  opacity: 0.78;
+}
+.feed-row.done .feed-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.feed-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ok);
+  cursor: pointer;
+  flex: none;
+}
+.feed-num {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+  width: 34px;
+  flex: none;
+}
+.feed-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  width: 92px;
+  flex: none;
+}
+.feed-show-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--sc, var(--accent)) 16%, transparent);
+  border: 1px solid color-mix(in oklab, var(--sc, var(--accent)) 46%, transparent);
+  color: color-mix(in oklab, var(--sc, var(--accent)) 88%, #fff);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex: none;
+}
+.feed-open {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 30px;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 8px;
+}
+.feed-open:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+}
+.feed-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-ep-tag {
+  font-size: 11px;
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.feed-row:hover .item-fav-btn,
+.feed-row:focus-within .item-fav-btn { opacity: 1; }
+
 .vault-edition-more {
   display: flex;
   justify-content: center;
@@ -1134,4 +1277,17 @@
   .ep-card { min-height: 48px; padding: 8px 10px; gap: 10px; }
   .ep-card input[type="checkbox"] { width: 24px; height: 24px; }
   .item-fav-btn { width: 36px; height: 36px; opacity: 0.65; }
+
+  .feed-row {
+    flex-wrap: wrap;
+    padding: 9px 10px;
+    gap: 6px 8px;
+  }
+  .feed-row input[type="checkbox"] { width: 22px; height: 22px; }
+  .feed-num { display: none; }
+  .feed-date { width: auto; font-size: 11.5px; }
+  .feed-show-pill { min-width: 48px; font-size: 9.5px; padding: 2px 6px; }
+  .feed-open { flex: 1 1 100%; order: 5; min-height: 24px; padding-left: 30px; }
+  .feed-title { white-space: normal; font-size: 13.5px; }
+  .feed-row .item-badges { margin-left: auto; }
 }

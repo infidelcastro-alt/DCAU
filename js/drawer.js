@@ -161,7 +161,9 @@
             <p class="drawer-sub">${nice(g.title)}${item.episodeNum ? ' · Episode ' + item.episodeNum : ''}</p>
             <div class="drawer-pills">
               <span class="pill-chip">${ICONS.clock} ${formatDuration(item.minutes)}</span>
-              ${cred ? `<span class="pill-chip">${esc(cred.year)}</span>` : ''}
+              ${item.kind === 'watch' && DCAU.AIRDATES && DCAU.AIRDATES[id]
+                ? `<span class="pill-chip">${esc(DCAU.formatAirdate(DCAU.AIRDATES[id]))}</span>`
+                : (cred ? `<span class="pill-chip">${esc(cred.year)}</span>` : '')}
               ${isDone
                 ? `<span class="pill-chip" style="color:var(--ok);border-color:color-mix(in oklab,var(--ok) 40%,var(--line))">${ICONS.check} ${completedDate ? formatDate(completedDate) : 'Completed'}</span>`
                 : '<span class="pill-chip">Unfinished</span>'}

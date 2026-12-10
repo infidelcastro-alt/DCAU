@@ -226,7 +226,7 @@
       const { Store, ALL_ITEMS } = DCAU;
       if (
         itemId === 'epilogue-1' &&
-        Store.watchOrder !== 'production' &&
+        Store.watchOrder === 'chronological' &&
         !Store.done.has(itemId) &&
         ALL_ITEMS.some(i => i.ch !== 4 && !Store.done.has(i.id))
       ) {
@@ -665,7 +665,26 @@
         if (wOrder) {
           const mode = wOrder.dataset.watchOrder;
           Store.setWatchOrder(mode);
-          this.toast(mode === 'production' ? 'Switched to WB Production Order (1991–2014).' : 'Switched to Canonical Chronological Order.');
+          const labels = {
+            chronological: 'Switched to Canonical Chronological Order.',
+            production: 'Switched to WB Production Order (1991–2014).',
+            airdate: 'Switched to Interleaved Airdate Feed (1991–2014).'
+          };
+          this.toast(labels[mode] || labels.chronological);
+          return;
+        }
+
+        const adYear = e.target.closest('[data-airdate-year]');
+        if (adYear) {
+          Store.airdateYear = adYear.dataset.airdateYear;
+          DCAU.renderWatchView();
+          return;
+        }
+
+        const adShow = e.target.closest('[data-airdate-show]');
+        if (adShow) {
+          Store.airdateShow = adShow.dataset.airdateShow;
+          DCAU.renderWatchView();
           return;
         }
 
@@ -999,17 +1018,29 @@
 
         if (shiftHeldOnClick && Store.lastCheckedItemId) {
           const prev = ITEM_MAP.get(Store.lastCheckedItemId);
-          if (prev && prev.groupId === item.groupId && prev.id !== item.id) {
-            const ordered = item.kind === 'watch' && DCAU.orderedGroupItems
-              ? DCAU.orderedGroupItems(item.group, Store.watchOrder)
-              : item.group.items;
-            const prevIdx = ordered.findIndex(x => x.id === prev.id);
-            const curIdx = ordered.findIndex(x => x.id === item.id);
-            if (prevIdx >= 0 && curIdx >= 0) {
-              const lo = Math.min(prevIdx, curIdx);
-              const hi = Math.max(prevIdx, curIdx);
-              idsToSet = ordered.slice(lo, hi + 1).map(i => i.id);
-              label = `${input.checked ? 'Completed' : 'Unchecked'} ${idsToSet.length} items (#${lo + 1}–${hi + 1})`;
+          if (prev && prev.id !== item.id) {
+            if (Store.route === 'watch' && Store.watchOrder === 'airdate' && DCAU.getAirdateFeed) {
+              const feed = DCAU.getAirdateFeed().map(e => e.item);
+              const prevIdx = feed.findIndex(x => x.id === prev.id);
+              const curIdx = feed.findIndex(x => x.id === item.id);
+              if (prevIdx >= 0 && curIdx >= 0) {
+                const lo = Math.min(prevIdx, curIdx);
+                const hi = Math.max(prevIdx, curIdx);
+                idsToSet = feed.slice(lo, hi + 1).map(i => i.id);
+                label = `${input.checked ? 'Completed' : 'Unchecked'} ${idsToSet.length} items (#${lo + 1}–${hi + 1})`;
+              }
+            } else if (prev.groupId === item.groupId) {
+              const ordered = item.kind === 'watch' && DCAU.orderedGroupItems
+                ? DCAU.orderedGroupItems(item.group, Store.watchOrder)
+                : item.group.items;
+              const prevIdx = ordered.findIndex(x => x.id === prev.id);
+              const curIdx = ordered.findIndex(x => x.id === item.id);
+              if (prevIdx >= 0 && curIdx >= 0) {
+                const lo = Math.min(prevIdx, curIdx);
+                const hi = Math.max(prevIdx, curIdx);
+                idsToSet = ordered.slice(lo, hi + 1).map(i => i.id);
+                label = `${input.checked ? 'Completed' : 'Unchecked'} ${idsToSet.length} items (#${lo + 1}–${hi + 1})`;
+              }
             }
           }
         }

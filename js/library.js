@@ -604,7 +604,7 @@
 
   /* ==================== SCREENING ROOM (ALL EPISODES, FILMS & SHORTS) ==================== */
   DCAU.renderWatchView = function renderWatchView() {
-    const { Store, GROUPS, CHAPTERS, $, esc, formatDuration } = DCAU;
+    const { Store, GROUPS, CHAPTERS, $, esc, formatDuration, ICONS } = DCAU;
     const root = $('view-watch');
     if (!root) return;
 
@@ -612,13 +612,15 @@
     const [wDone, wTot] = Store.totals(allWatch);
     const wTime = Store.timeTotals(allWatch);
 
-    const isProd = Store.watchOrder === 'production';
+    const orderMode = Store.watchOrder || 'chronological';
+    const isProd = orderMode === 'production';
+    const isAirdate = orderMode === 'airdate';
+
     const baseEraGroups = Store.watchEra === 'all'
       ? allWatch
       : allWatch.filter(g => g.ch === Number(Store.watchEra));
-    const eraGroups = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(baseEraGroups, Store.watchOrder) : baseEraGroups;
+    const eraGroups = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(baseEraGroups, orderMode) : baseEraGroups;
 
-    const q = Store.watchSearch.toLowerCase().trim();
     const allOpen = eraGroups.length > 0 && eraGroups.every(g => Store.openWatchGroups.has(g.id));
 
     const eraPills = [
@@ -637,44 +639,133 @@
       ['notes', 'Notes']
     ];
 
+    const buildAirdateFeedHTML = queryStr => {
+      const ql = queryStr.toLowerCase().trim();
+      const feed = DCAU.getAirdateFeed ? DCAU.getAirdateFeed() : [];
+      const filtered = [];
+      for (let idx = 0; idx < feed.length; idx++) {
+        const entry = feed[idx];
+        if (Store.airdateYear !== 'all' && entry.year !== Store.airdateYear) continue;
+        if (Store.airdateShow !== 'all' && entry.show.key !== Store.airdateShow) continue;
+        if (!matchesStatus(entry.item, Store.watchFilter)) continue;
+        if (ql) {
+          const dateHit = entry.dateLabel.toLowerCase().includes(ql) || entry.year.includes(ql) || entry.show.name.toLowerCase().includes(ql) || entry.show.short.toLowerCase().includes(ql);
+          if (!dateHit && !matchesSearch(entry.item, ql)) continue;
+        }
+        filtered.push({ ...entry, feedNum: idx + 1 });
+      }
+
+      if (!filtered.length) {
+        return '<div class="empty">No matching episodes, films, or shorts for this date/show filter.</div>';
+      }
+
+      // Group smoothly by year with crisp year dividers
+      const byYear = new Map();
+      for (const row of filtered) {
+        if (!byYear.has(row.year)) byYear.set(row.year, []);
+        byYear.get(row.year).push(row);
+      }
+
+      let out = '';
+      for (const [yr, rows] of byYear.entries()) {
+        const yrDone = rows.filter(r => Store.done.has(r.item.id)).length;
+        out += `<section class="feed-year-group" aria-label="${yr} releases">
+          <div class="feed-year-head">
+            <h2>${yr}</h2>
+            <small>${yrDone} / ${rows.length} watched</small>
+          </div>
+          <div class="feed-list">
+            ${rows.map(({ item, dateLabel, show, feedNum }) => {
+              const isDone = Store.done.has(item.id);
+              const isFav = Store.favorites.has(item.id);
+              const rating = Store.ratings[item.id] || 0;
+              const hasNote = Boolean(Store.notes[item.id]);
+              const dots = renderThreadDotsHTML(item.id);
+              const badges = [];
+              if (dots) badges.push(dots);
+              if (rating) badges.push(`<span class="mini-pill">${ICONS.starFilled}${rating}</span>`);
+              if (hasNote) badges.push(`<span class="mini-pill note-pill">${ICONS.note}</span>`);
+
+              return `<div class="feed-row ${isDone ? 'done' : ''} ${dots ? 'is-key-arc' : ''}" style="--sc:${show.color}">
+                <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} watched">
+                <span class="feed-num">#${String(feedNum).padStart(3, '0')}</span>
+                <span class="feed-date">${esc(dateLabel)}</span>
+                <span class="feed-show-pill">${esc(show.short)}</span>
+                <button type="button" class="feed-open" data-inspect="${item.id}" title="${esc(show.name)} — ${esc(item.label)}">
+                  <span class="feed-title">${esc(item.shortTitle)}</span>
+                  ${item.episodeNum ? `<small class="feed-ep-tag">Ep ${esc(item.episodeNum)}</small>` : ''}
+                </button>
+                ${badges.length ? `<span class="item-badges">${badges.join('')}</span>` : ''}
+                <button type="button" class="item-fav-btn ${isFav ? 'active' : ''}" data-fav="${item.id}" title="Toggle favorite" aria-label="Toggle favorite">
+                  ${isFav ? ICONS.starFilled : ICONS.starOutline}
+                </button>
+              </div>`;
+            }).join('')}
+          </div>
+        </section>`;
+      }
+      return out;
+    };
+
     const buildWatchResults = queryStr => {
+      if (isAirdate) return buildAirdateFeedHTML(queryStr);
       const ql = queryStr.toLowerCase().trim();
       return eraGroups.map(g => renderWatchGroupBlock(g, Store.watchFilter, ql)).join('')
         || '<div class="empty">No matching episodes, films, or shorts for this filter.</div>';
     };
 
+    const airdateYears = isAirdate && DCAU.getAirdateYears ? DCAU.getAirdateYears() : [];
+    const showFilters = isAirdate && DCAU.SHOW_FILTERS ? DCAU.SHOW_FILTERS : [];
+    const headLabel = isAirdate
+      ? 'Original US Release & Airdate Feed · 1991–2014'
+      : (isProd ? 'WB Production Order · 1991–2014' : 'Canonical Chronological Viewing Order');
+
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <p class="lab">${isProd ? 'WB Production & Release Order · 1991–2014' : 'Canonical Chronological Viewing Order'}</p>
+          <p class="lab">${headLabel}</p>
           <h1>Episodes &amp; Films</h1>
           <p>${wDone} of ${wTot} watched · ${formatDuration(wTime.doneMins)} invested · ${formatDuration(wTime.remMins)} remaining across all shows, features, and shorts.</p>
         </div>
         <div class="page-head-right">
           <div class="seg" role="group" aria-label="Watch list order">
-            <button type="button" class="${!isProd ? 'selected' : ''}" data-watch-order="chronological">Canonical Order</button>
-            <button type="button" class="${isProd ? 'selected' : ''}" data-watch-order="production">Production Order</button>
+            <button type="button" class="${orderMode === 'chronological' ? 'selected' : ''}" data-watch-order="chronological">Canonical</button>
+            <button type="button" class="${isProd ? 'selected' : ''}" data-watch-order="production">Production</button>
+            <button type="button" class="${isAirdate ? 'selected' : ''}" data-watch-order="airdate">Airdate Feed</button>
           </div>
-          <button type="button" id="toggleAllWatchGroups" data-mode="${allOpen ? 'collapse' : 'expand'}">${allOpen ? 'Collapse all' : 'Expand all'}</button>
+          ${!isAirdate ? `<button type="button" id="toggleAllWatchGroups" data-mode="${allOpen ? 'collapse' : 'expand'}">${allOpen ? 'Collapse all' : 'Expand all'}</button>` : ''}
         </div>
       </div>
 
       ${isProd ? `
         <div class="order-banner" role="note">
-          <strong>Production Order active:</strong> <em>Batman Beyond</em> &amp; <em>Return of the Joker</em> precede <em>Justice League</em>, <em>TNBA</em> &amp; <em>Batman Beyond</em> follow WB production numbering (ending on <em>Mad Love</em> &amp; <em>Countdown</em>), and <em>Epilogue</em> sits in its original JLU Episode 26 slot. All checkmarks stay synced between orders.
+          <strong>Production Order active:</strong> <em>Batman Beyond</em> &amp; <em>Return of the Joker</em> precede <em>Justice League</em>, <em>TNBA</em> &amp; <em>Batman Beyond</em> follow WB production numbering (ending on <em>Mad Love</em> &amp; <em>Countdown</em>), and <em>Epilogue</em> sits in its original JLU Episode 26 slot. All checkmarks stay synced across all three orders.
+        </div>` : ''}
+
+      ${isAirdate ? `
+        <div class="order-banner" role="note">
+          <strong>Interleaved Airdate Feed:</strong> All 313 episodes, films &amp; shorts sorted chronologically by original US release date, color-coded by series, with same-day ties sorted alphabetically by show. Use the year or show filters below to jump straight to any era.
         </div>` : ''}
 
       <div class="toolbar">
-        <div class="pill-strip" role="group" aria-label="Filter by era">
-          ${eraPills.map(([val, label]) => `<button type="button" class="pill-btn ${String(Store.watchEra) === val ? 'active' : ''}" data-watch-era="${val}">${label}</button>`).join('')}
-        </div>
+        ${isAirdate ? `
+          <div class="pill-strip" role="group" aria-label="Filter by release year">
+            <button type="button" class="pill-btn ${Store.airdateYear === 'all' ? 'active' : ''}" data-airdate-year="all">All Years</button>
+            ${airdateYears.map(yr => `<button type="button" class="pill-btn ${Store.airdateYear === yr ? 'active' : ''}" data-airdate-year="${yr}">${yr}</button>`).join('')}
+          </div>
+          <div class="pill-strip" role="group" aria-label="Filter by show">
+            ${showFilters.map(sh => `<button type="button" class="pill-btn show-pill-btn ${Store.airdateShow === sh.key ? 'active' : ''}" data-airdate-show="${sh.key}" style="--sc:${sh.color}"><i class="show-dot"></i><span>${esc(sh.label)}</span></button>`).join('')}
+          </div>` : `
+          <div class="pill-strip" role="group" aria-label="Filter by era">
+            ${eraPills.map(([val, label]) => `<button type="button" class="pill-btn ${String(Store.watchEra) === val ? 'active' : ''}" data-watch-era="${val}">${label}</button>`).join('')}
+          </div>`}
         <div class="toolbar-row">
           <div class="seg" role="group" aria-label="Filter watch status">
             ${filterPills.map(([val, label]) => `<button type="button" class="${Store.watchFilter === val ? 'selected' : ''}" data-watch-filter="${val}">${label}</button>`).join('')}
           </div>
           <div class="search-box">
             <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="watchSearchInput" class="inline-search" type="search" value="${esc(Store.watchSearch)}" placeholder="Filter episodes, story threads, or notes…" aria-label="Filter episodes">
+            <input id="watchSearchInput" class="inline-search" type="search" value="${esc(Store.watchSearch)}" placeholder="${isAirdate ? 'Filter title, show, year (1998…), or notes…' : 'Filter episodes, story threads, or notes…'}" aria-label="Filter episodes">
           </div>
         </div>
       </div>
