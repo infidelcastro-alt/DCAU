@@ -263,11 +263,12 @@
   }
 
   /* Reusable Watch Series Block */
-  function renderWatchGroupBlock(g, filter, q) {
+  function renderWatchGroupBlock(g, filter, q, showProdMeta = false) {
     const { Store, CHAPTERS, esc, nice, bar, coverHTML, formatDuration, ICONS } = DCAU;
-    const isProd = Store.watchOrder === 'production';
+    const isProd = showProdMeta && Store.watchOrder === 'production';
+    const prodMeta = isProd && DCAU.PRODUCTION_META ? DCAU.PRODUCTION_META[g.id] : null;
     const hasProdReorder = isProd && Boolean(DCAU.PRODUCTION_ITEM_ORDER && DCAU.PRODUCTION_ITEM_ORDER[g.id]);
-    const orderedItems = DCAU.orderedGroupItems ? DCAU.orderedGroupItems(g, Store.watchOrder) : g.items.map(i => DCAU.ITEM_MAP.get(i.id));
+    const orderedItems = DCAU.orderedGroupItems ? DCAU.orderedGroupItems(g, isProd ? 'production' : 'chronological') : g.items.map(i => DCAU.ITEM_MAP.get(i.id));
     const prodBase = g.id === 'bb2' ? 34 : 1;
     const items = orderedItems
       .map((item, idx) => ({ item, prodNum: prodBase + idx }))
@@ -299,7 +300,7 @@
       return `<div class="ep-card ${isDone ? 'done' : ''} ${dots ? 'is-key-arc' : ''}">
         <input type="checkbox" data-item="${item.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${esc(item.label)} watched">
         <button type="button" class="ep-open" data-inspect="${item.id}" title="${esc(item.label)} — Notes &amp; rating">
-          ${numText ? `<span class="ep-num">${numText}</span>` : ''}
+          ${numText ? `<span class="ep-num ${hasProdReorder ? 'is-prod-num' : ''}">${numText}</span>` : ''}
           <span class="ep-title">${esc(item.shortTitle)}</span>
         </button>
         ${badges.length ? `<span class="item-badges">${badges.join('')}</span>` : ''}
@@ -309,13 +310,15 @@
       </div>`;
     }).join('');
 
-    return `<details class="series-block ${doneCnt === len ? 'complete' : ''}" data-watch-group="${g.id}" style="--c:${chColor}" ${isOpen ? 'open' : ''}>
+    return `<details class="series-block ${doneCnt === len ? 'complete' : ''} ${isProd ? 'is-prod-mode' : ''} ${prodMeta && prodMeta.shifted ? 'is-prod-shifted' : ''}" data-watch-group="${g.id}" style="--c:${chColor}" ${isOpen ? 'open' : ''}>
       <summary>
         ${coverHTML(g)}
         <div class="series-meta">
           <div class="series-title-line">
+            ${prodMeta ? `<span class="prod-slot-badge">#${String(prodMeta.slot).padStart(2, '0')} · ${esc(prodMeta.years)}</span>` : ''}
             <strong>${nice(g.title)}</strong>
             <span class="media-tag">${esc(g.mediaBadge)}</span>
+            ${prodMeta && prodMeta.diff ? `<span class="prod-diff-pill">✦ ${esc(prodMeta.diff)}</span>` : ''}
           </div>
           <small>${nice(g.sub)} · ${doneCnt === len ? formatDuration(len * g.minutesPerItem) + ' complete' : formatDuration(remMins) + ' remaining'}</small>
         </div>
@@ -616,17 +619,35 @@
     const isProd = orderMode === 'production';
     const isAirdate = orderMode === 'airdate';
 
-    const baseEraGroups = Store.watchEra === 'all'
-      ? allWatch
-      : allWatch.filter(g => g.ch === Number(Store.watchEra));
-    const eraGroups = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(baseEraGroups, orderMode) : baseEraGroups;
+    const orderedAllWatch = DCAU.orderedWatchGroups ? DCAU.orderedWatchGroups(allWatch, orderMode) : allWatch;
+    let eraGroups = orderedAllWatch;
+    if (isProd) {
+      const pEra = Store.prodEra || 'all';
+      if (pEra === 'shifted') {
+        eraGroups = orderedAllWatch.filter(g => DCAU.PRODUCTION_META && DCAU.PRODUCTION_META[g.id] && DCAU.PRODUCTION_META[g.id].shifted);
+      } else if (pEra !== 'all') {
+        eraGroups = orderedAllWatch.filter(g => DCAU.PRODUCTION_META && DCAU.PRODUCTION_META[g.id] && DCAU.PRODUCTION_META[g.id].era === pEra);
+      }
+    } else if (!isAirdate && Store.watchEra !== 'all') {
+      eraGroups = orderedAllWatch.filter(g => g.ch === Number(Store.watchEra));
+    }
 
     const allOpen = eraGroups.length > 0 && eraGroups.every(g => Store.openWatchGroups.has(g.id));
 
     const eraPills = [
-      ['all', isProd ? 'All (1991–2014)' : 'All Eras'],
+      ['all', 'All Eras'],
       ...CHAPTERS.map((c, idx) => [String(idx), `${c.tag}. ${c.name}`]),
       ['4', '★ Epilogue']
+    ];
+
+    const prodShiftedCount = allWatch.filter(g => DCAU.PRODUCTION_META && DCAU.PRODUCTION_META[g.id] && DCAU.PRODUCTION_META[g.id].shifted).length;
+    const prodEraPills = [
+      ['all', 'All Slates (1991–2014)'],
+      ['shifted', `✦ Differs from Canonical (${prodShiftedCount})`],
+      ['91-95', '1991–1995 · BTAS'],
+      ['96-00', '1996–2000 · STAS & TNBA'],
+      ['99-01', '1999–2001 · Beyond'],
+      ['01-06', '2001–2014 · JL / JLU']
     ];
 
     const filterPills = [
@@ -710,7 +731,7 @@
     const buildWatchResults = queryStr => {
       if (isAirdate) return buildAirdateFeedHTML(queryStr);
       const ql = queryStr.toLowerCase().trim();
-      return eraGroups.map(g => renderWatchGroupBlock(g, Store.watchFilter, ql)).join('')
+      return eraGroups.map(g => renderWatchGroupBlock(g, Store.watchFilter, ql, isProd)).join('')
         || '<div class="empty">No matching episodes, films, or shorts for this filter.</div>';
     };
 
@@ -755,6 +776,9 @@
           </div>
           <div class="pill-strip" role="group" aria-label="Filter by show">
             ${showFilters.map(sh => `<button type="button" class="pill-btn show-pill-btn ${Store.airdateShow === sh.key ? 'active' : ''}" data-airdate-show="${sh.key}" style="--sc:${sh.color}"><i class="show-dot"></i><span>${esc(sh.label)}</span></button>`).join('')}
+          </div>` : isProd ? `
+          <div class="pill-strip" role="group" aria-label="Filter by WB production slate">
+            ${prodEraPills.map(([val, label]) => `<button type="button" class="pill-btn ${val === 'shifted' ? 'prod-diff-btn' : ''} ${(Store.prodEra || 'all') === val ? 'active' : ''}" data-prod-era="${val}">${label}</button>`).join('')}
           </div>` : `
           <div class="pill-strip" role="group" aria-label="Filter by era">
             ${eraPills.map(([val, label]) => `<button type="button" class="pill-btn ${String(Store.watchEra) === val ? 'active' : ''}" data-watch-era="${val}">${label}</button>`).join('')}

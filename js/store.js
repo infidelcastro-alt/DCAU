@@ -33,6 +33,7 @@
     chapterSearch: '',
 
     watchEra: 'all',        // 'all' | 0 | 1 | 2 | 3 | 4
+    prodEra: 'all',         // 'all' | 'shifted' | '91-95' | '96-00' | '99-01' | '01-06'
     watchFilter: 'all',     // 'all' | 'remaining' | 'done' | 'favorites' | 'rated' | 'notes'
     watchSearch: '',
     airdateYear: 'all',     // 'all' | '1991'..'2014'

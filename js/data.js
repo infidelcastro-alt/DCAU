@@ -162,6 +162,28 @@
   ];
   const PROD_GROUP_RANK = new Map(DCAU.PRODUCTION_GROUP_ORDER.map((id, idx) => [id, idx]));
 
+  /* Per-group WB Production Slate metadata (years, era bucket, & Canonical diff callouts) */
+  DCAU.PRODUCTION_META = {
+    first:    { slot: 1,  years: '1991',      era: '91-95', shifted: false },
+    btas1:    { slot: 2,  years: '1992–1993', era: '91-95', shifted: false },
+    mask:     { slot: 3,  years: '1993',      era: '91-95', shifted: false },
+    btas2:    { slot: 4,  years: '1993–1995', era: '91-95', shifted: false },
+    stas1:    { slot: 5,  years: '1996–1998', era: '96-00', shifted: false },
+    subzero:  { slot: 6,  years: '1998',      era: '96-00', shifted: false },
+    tnba:     { slot: 7,  years: '1997–1999', era: '96-00', shifted: true,  diff: 'WB Prod #86–#109 · Ends on Mad Love' },
+    stas2:    { slot: 8,  years: '1998–2000', era: '96-00', shifted: false },
+    bb1:      { slot: 9,  years: '1999–2000', era: '99-01', shifted: true,  diff: 'Moved before Justice League' },
+    joker:    { slot: 10, years: '2000',      era: '99-01', shifted: true,  diff: 'Moved before Justice League' },
+    bb2:      { slot: 11, years: '2000–2001', era: '99-01', shifted: true,  diff: 'Moved before JL · WB Prod Order' },
+    jl:       { slot: 12, years: '2001–2004', era: '01-06', shifted: false },
+    batwoman: { slot: 13, years: '2003',      era: '01-06', shifted: true,  diff: 'Moved after Justice League' },
+    chase:    { slot: 14, years: '2003',      era: '01-06', shifted: true,  diff: 'Moved after Justice League' },
+    jlu1:     { slot: 15, years: '2004–2005', era: '01-06', shifted: false },
+    epilogue: { slot: 16, years: '2005',      era: '01-06', shifted: true,  diff: 'Original JLU Ep. 26 Slot' },
+    jlu2:     { slot: 17, years: '2005–2006', era: '01-06', shifted: false },
+    tribute:  { slot: 18, years: '2014',      era: '01-06', shifted: true,  diff: 'Moved to 2014 Release' }
+  };
+
   /* Verified WB Production Number Order for series whose airdate/digital sequence differs */
   DCAU.PRODUCTION_ITEM_ORDER = {
     // TNBA Prod #86–#109 (culminating in Mad Love #109)

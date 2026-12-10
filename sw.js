@@ -1,5 +1,5 @@
 /* The Animated Universe — Offline-First Service Worker (App Shell + Fonts + Dynamic Comic Cover Cache) */
-const CACHE_NAME = 'dcau-vault-v19';
+const CACHE_NAME = 'dcau-vault-v20';
 
 const APP_SHELL = [
   './',

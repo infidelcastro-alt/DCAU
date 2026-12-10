@@ -688,6 +688,13 @@
           return;
         }
 
+        const pEra = e.target.closest('[data-prod-era]');
+        if (pEra) {
+          Store.prodEra = pEra.dataset.prodEra;
+          DCAU.renderWatchView();
+          return;
+        }
+
         const wEra = e.target.closest('[data-watch-era]');
         if (wEra) {
           Store.watchEra = wEra.dataset.watchEra;
