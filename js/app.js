@@ -537,15 +537,16 @@
           return;
         }
 
-        // Open Slide-Over Detail Drawer (or center tilted side cover first in mobile Cover Flow)
+        // Open Slide-Over Detail Drawer (or center tilted side cover first in 3D Cover Flow)
         const inspectBtn = e.target.closest('[data-inspect]');
         if (inspectBtn) {
+          const cfWall = inspectBtn.closest('.cover-wall[data-cf-group]');
+          if (cfWall && cfWall.dataset.skipClick === '1') return;
           const cfCard = inspectBtn.closest('.cover-wall[data-cf-group] .comic-card');
-          if (cfCard && window.matchMedia('(max-width: 720px)').matches && !cfCard.classList.contains('is-cf-center')) {
-            const wall = cfCard.closest('.cover-wall');
-            if (wall) {
-              const targetLeft = cfCard.offsetLeft - (wall.clientWidth - cfCard.offsetWidth) * 0.5;
-              wall.scrollTo({ left: Math.max(0, targetLeft), behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
+          if (cfCard && !cfCard.classList.contains('is-cf-center')) {
+            if (cfWall) {
+              const targetLeft = cfCard.offsetLeft - (cfWall.clientWidth - cfCard.offsetWidth) * 0.5;
+              cfWall.scrollTo({ left: Math.max(0, targetLeft), behavior: this.prefersReducedMotion() ? 'instant' : 'smooth' });
               return;
             }
           }
